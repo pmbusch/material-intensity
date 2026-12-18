@@ -1,5 +1,5 @@
 ## =============================================================================
-## S13-S14 - MaterialContribution.R  -> Supporting Figures S13, S14
+## S10 - MaterialContribution.R  -> Supporting Figure S10 (+ Figures/Simulation/MaterialContribution_2050.png)
 ## Material composition figures across the MC uncertainty space.
 ##
 ## Part A — Contribution by DMC level: stacked area showing how material
@@ -294,11 +294,11 @@ ggplot(binned_2050_d, aes(x = x_mid, y = share_pct, fill = cat_label)) +
   )
 
 # fmt: skip
-ggsave("Figures/Supporting-Figures/S13_MaterialContribution_2050.png",ggplot2::last_plot(),units = "cm",dpi = 600,width = 8.7 * 2.3,height = 8.7)
-ggsave("Figures/SVG/Supporting-Figures/S13_MaterialContribution_2050.svg",ggplot2::last_plot(),units = "cm",width = 8.7 * 2.3,height = 8.7)
-clean_svg("Figures/SVG/Supporting-Figures/S13_MaterialContribution_2050.svg")
-dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-write_csv(binned_2050_d, "Figures/Supporting-Figures/RawData/S13_MaterialContribution_2050.csv")
+ggsave("Figures/Simulation/MaterialContribution_2050.png",ggplot2::last_plot(),units = "cm",dpi = 600,width = 8.7 * 2.3,height = 8.7)
+ggsave("Figures/SVG/Simulation/MaterialContribution_2050.svg",ggplot2::last_plot(),units = "cm",width = 8.7 * 2.3,height = 8.7)
+clean_svg("Figures/SVG/Simulation/MaterialContribution_2050.svg")
+dir.create("Figures/Simulation/RawData/", showWarnings = FALSE, recursive = TRUE)
+write_csv(binned_2050_d, "Figures/Simulation/RawData/MaterialContribution_2050.csv")
 
 # =============================================================================
 # BASE AGGREGATION — cumulative 2025–2060
@@ -449,7 +449,7 @@ labels_d_cumul <- binned_cumul_d |>
   filter(bin == N_BINS %/% 2) |>
   arrange(desc(cat_label)) |>
   mutate(cum_top = cumsum(share_pct), cum_bot = lag(cum_top, default = 0), label_y = (cum_top + cum_bot) / 2) |>
-  filter(share_pct >= 0.1)
+  filter(share_pct >= 2.5) # label only bands tall enough to hold the text
 
 x_breaks_cumul_d <- range(binned_cumul_d$x_mid)
 
@@ -497,10 +497,10 @@ ggplot(binned_cumul_d, aes(x = x_mid, y = share_pct, fill = cat_label)) +
   )
 
 # fmt: skip
-ggsave("Figures/Supporting-Figures/S14_MaterialContribution_Cumulative.png",ggplot2::last_plot(),units = "cm",dpi = 600,width = 8.7 * 2.3,height = 8.7)
-ggsave("Figures/SVG/Supporting-Figures/S14_MaterialContribution_Cumulative.svg",ggplot2::last_plot(),units = "cm",width = 8.7 * 2.3,height = 8.7)
-clean_svg("Figures/SVG/Supporting-Figures/S14_MaterialContribution_Cumulative.svg")
-write_csv(binned_cumul_d, "Figures/Supporting-Figures/RawData/S14_MaterialContribution_Cumulative.csv")
+ggsave("Figures/Supporting-Figures/S10_MaterialContribution_Cumulative.png",ggplot2::last_plot(),units = "cm",dpi = 600,width = 8.7 * 2.3,height = 8.7)
+ggsave("Figures/SVG/Supporting-Figures/S10_MaterialContribution_Cumulative.svg",ggplot2::last_plot(),units = "cm",width = 8.7 * 2.3,height = 8.7)
+clean_svg("Figures/SVG/Supporting-Figures/S10_MaterialContribution_Cumulative.svg")
+write_csv(binned_cumul_d, "Figures/Supporting-Figures/RawData/S10_MaterialContribution_Cumulative.csv")
 
 cat("\n=== Material Contribution done ===\n\n")
 

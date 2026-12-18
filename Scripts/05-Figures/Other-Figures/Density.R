@@ -1,5 +1,5 @@
 ## =============================================================================
-## S16 - Density.R  -> Supporting Figure S16
+## Density.R  -> Figures/Simulation/DensityByRegion.png (not in SI)
 ## Density / distribution plots of global flows and in-use stock
 ## across MC runs at TARGET_YEAR. Four figures:
 ##   (A) 07_density_global       – global totals (primary, secondary, stock)
@@ -210,13 +210,13 @@ ggplot(region_target, aes(x = Gt, y = region, fill = region)) +
   theme_pb_large()
 
 # fmt: skip
-ggsave("Figures/Supporting-Figures/S16_DensityByRegion.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7 * 1.5)
-ggsave("Figures/SVG/Supporting-Figures/S16_DensityByRegion.svg", ggplot2::last_plot(), units = "cm", width = 8.7 * 2, height = 8.7 * 1.5)
-clean_svg("Figures/SVG/Supporting-Figures/S16_DensityByRegion.svg")
-dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-write_csv(region_target, "Figures/Supporting-Figures/RawData/S16_DensityByRegion_runs.csv")
-write_csv(present_regional, "Figures/Supporting-Figures/RawData/S16_DensityByRegion_2024.csv")
-cat("    Saved: Figures/Supporting-Figures/S16_DensityByRegion.png\n")
+ggsave("Figures/Simulation/DensityByRegion.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7 * 1.5)
+ggsave("Figures/SVG/Simulation/DensityByRegion.svg", ggplot2::last_plot(), units = "cm", width = 8.7 * 2, height = 8.7 * 1.5)
+clean_svg("Figures/SVG/Simulation/DensityByRegion.svg")
+dir.create("Figures/Simulation/RawData/", showWarnings = FALSE, recursive = TRUE)
+write_csv(region_target, "Figures/Simulation/RawData/DensityByRegion_runs.csv")
+write_csv(present_regional, "Figures/Simulation/RawData/DensityByRegion_2024.csv")
+cat("    Saved: Figures/Simulation/DensityByRegion.png\n")
 
 # =============================================================================
 # (C) By material group (density)
@@ -356,7 +356,7 @@ param_labels <- c(
   max_secondary_roads                     = "Max secondary share – Roads",
   share_concrete_buildings                = "Concrete share – Buildings",
   share_concrete_civil                    = "Concrete share – Civil engineering",
-  share_agg_concrete                      = "Aggregate share of concrete",
+  share_agg_concrete                      = "Coarse aggregate share of concrete",
   share_granular_road                     = "Granular share – Roads",
   grade_ore_fe                            = "Ore grade – Fe",
   grade_ore_cu                            = "Ore grade – Cu",

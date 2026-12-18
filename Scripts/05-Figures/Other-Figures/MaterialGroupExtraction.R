@@ -1,13 +1,13 @@
-## S31 - MaterialGroupExtraction.R (supporting figure S31)
-## Same figures as S30 - MetalOreExtraction.R for the other three material groups
+## MaterialGroupExtraction.R  -> Figures/MaterialFlows/OtherMaterials_DE_World.png (not in SI)
+## Same figures as Supporting-Figures/S17 - MetalOreExtraction.R for the other three material groups
 ## (biomass, fossil fuels, non-metallic minerals): domestic extraction by Level 3
 ## material, world and by region, stacked areas sorted largest (bottom) to
 ## smallest (top), plus a stacked bar with latest-year shares.
 ##
 ## Input:   Parameters/MaterialFlows/DE_detail_region.csv (06-Aggregate_MaterialFlows.R)
-## Outputs: Figures/Supporting-Figures/S31_OtherMaterials_DE_World.png (+ SVG): world panels
+## Outputs: Figures/MaterialFlows/OtherMaterials_DE_World.png (+ SVG): world panels
 ##          of the three groups (supporting figure S31)
-##          Figures/Supporting-Figures/RawData/S31_OtherMaterials_DE_World.csv
+##          Figures/MaterialFlows/RawData/OtherMaterials_DE_World.csv
 ##          Figures/MaterialFlows/{Biomass,FossilFuels,NonMetallicMinerals}_DE_Region.png
 ##          (regional versions, exploratory)
 
@@ -151,8 +151,8 @@ LAST_YEAR <- max(de_all$year)
 BAR_X <- LAST_YEAR + BAR_GAP
 
 dir.create("Figures/MaterialFlows", showWarnings = FALSE, recursive = TRUE)
-dir.create("Figures/Supporting-Figures/RawData", showWarnings = FALSE, recursive = TRUE)
-dir.create("Figures/SVG/Supporting-Figures", showWarnings = FALSE, recursive = TRUE)
+dir.create("Figures/MaterialFlows/RawData", showWarnings = FALSE, recursive = TRUE)
+dir.create("Figures/SVG/MaterialFlows", showWarnings = FALSE, recursive = TRUE)
 p_world_list <- list()
 s31_data <- list()
 
@@ -260,9 +260,9 @@ for (grp in names(GROUP_PARENTS)) {
 # Save (S31): world panels of the three groups ----------------------------
 
 wrap_plots(p_world_list, ncol = 1) + plot_annotation(tag_levels = "a")
-ggsave("Figures/Supporting-Figures/S31_OtherMaterials_DE_World.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 17, height = 24)
-ggsave("Figures/SVG/Supporting-Figures/S31_OtherMaterials_DE_World.svg", ggplot2::last_plot(), units = "cm", width = 17, height = 24)
-clean_svg("Figures/SVG/Supporting-Figures/S31_OtherMaterials_DE_World.svg")
-write_csv(bind_rows(s31_data), "Figures/Supporting-Figures/RawData/S31_OtherMaterials_DE_World.csv")
+ggsave("Figures/MaterialFlows/OtherMaterials_DE_World.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 17, height = 24)
+ggsave("Figures/SVG/MaterialFlows/OtherMaterials_DE_World.svg", ggplot2::last_plot(), units = "cm", width = 17, height = 24)
+clean_svg("Figures/SVG/MaterialFlows/OtherMaterials_DE_World.svg")
+write_csv(bind_rows(s31_data), "Figures/MaterialFlows/RawData/OtherMaterials_DE_World.csv")
 
 # EoF

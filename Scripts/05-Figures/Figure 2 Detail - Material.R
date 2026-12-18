@@ -254,7 +254,7 @@ p_biomass <- ggplot() +
   scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
   scale_colour_manual(values = PALETTE_REGIONS) +
   region_legend +
-  labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "M/G Biomass — by region") +
+  labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "Biomass material flow intensity — by region") +
   theme_pb_wide() +
   legend_bottom
 
@@ -267,7 +267,7 @@ p_fossil <- ggplot() +
   scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
   scale_colour_manual(values = PALETTE_REGIONS) +
   region_legend +
-  labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "M/G Fossil fuels — by region") +
+  labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "Fossil fuels material flow intensity — by region") +
   theme_pb_wide() +
   legend_bottom
 
@@ -280,7 +280,7 @@ p_metal <- ggplot() +
   scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
   scale_colour_manual(values = PALETTE_REGIONS) +
   region_legend +
-  labs(x = NULL, y = "Stock per GDP (kg/$)", title = "S/G Metal ores — by region") +
+  labs(x = NULL, y = "Stock per GDP (kg/$)", title = "Metals stock intensity — by region") +
   theme_pb_wide() +
   legend_bottom
 
@@ -293,7 +293,7 @@ p_nonmet <- ggplot() +
   scale_y_continuous(expand = expansion(mult = c(0, 0.08))) +
   scale_colour_manual(values = PALETTE_REGIONS) +
   region_legend +
-  labs(x = NULL, y = "Stock per GDP (kg/$)", title = "S/G Non-metallic minerals — by region") +
+  labs(x = NULL, y = "Stock per GDP (kg/$)", title = "Non-metallic minerals stock intensity — by region") +
   theme_pb_wide() +
   legend_bottom
 

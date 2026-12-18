@@ -64,22 +64,32 @@ scripts <- c(
   "Scripts/05-Figures/Figure 5 - Sensitivity.R",
   "Scripts/05-Figures/Figure 5 - Alt1 - PrepareData.R",
   "Scripts/05-Figures/Figure 5 - Alt1.R",
+  "Scripts/05-Figures/Figure 5 - Historical - PrepareData.R",
+  "Scripts/05-Figures/Figure 5 - Drivers.R",
   "Scripts/05-Figures/Table 1 - Results.R",
 
-  # Stage 6: supporting figures not produced above (-> Figures/Supporting-Figures)
-  "Scripts/05-Figures/Supporting-Figures/S01-S02 - CumulativeIntensityCurve.R",
-  "Scripts/05-Figures/Supporting-Figures/S10 - SamplingBounds.R",
-  "Scripts/05-Figures/Supporting-Figures/S11 - FlowTimeSeries.R",
-  "Scripts/05-Figures/Supporting-Figures/S12 - TimeSeriesProjection.R",
-  "Scripts/05-Figures/Supporting-Figures/S13-S14 - MaterialContribution.R",
-  "Scripts/05-Figures/Supporting-Figures/S15 - RegionContribution.R",
-  "Scripts/05-Figures/Supporting-Figures/S16 - Density.R",
-  "Scripts/05-Figures/Supporting-Figures/S18 - RegionalAnalysis.R",
-  "Scripts/05-Figures/Supporting-Figures/S19 - CumulativeExtraction.R",
-  "Scripts/05-Figures/Supporting-Figures/S27-S28 - RegionalTimeseries.R",
-  "Scripts/05-Figures/Supporting-Figures/S29 - CircularityStockGrowth.R",
-  "Scripts/05-Figures/Supporting-Figures/S30 - MetalOreExtraction.R",
-  "Scripts/05-Figures/Supporting-Figures/S31 - MaterialGroupExtraction.R"
+  # Stage 6: figures not produced above (-> Figures/Supporting-Figures, Figures/Ext-Data-Figures, Figures/<category>)
+  "Scripts/05-Figures/Ext-Data-Figures/ExtFig01 - CumulativeIntensityCurve.R",
+  "Scripts/05-Figures/Ext-Data-Figures/ExtFig02 - SamplingBounds.R",
+  "Scripts/05-Figures/Ext-Data-Figures/ExtFig02 - SamplingBounds_Table.R",
+  "Scripts/05-Figures/Other-Figures/FlowTimeSeries.R",
+  "Scripts/05-Figures/Other-Figures/TimeSeriesProjection.R",
+  "Scripts/05-Figures/Supporting-Figures/S10 - MaterialContribution.R",
+  "Scripts/05-Figures/Other-Figures/RegionContribution.R",
+  "Scripts/05-Figures/Other-Figures/Density.R",
+  "Scripts/05-Figures/Ext-Data-Figures/ExtFig07 - RegionalAnalysis.R",
+  "Scripts/05-Figures/Other-Figures/CumulativeExtraction.R",
+  "Scripts/05-Figures/Supporting-Figures/S05-S07 - RegionalTimeseries.R",
+  "Scripts/05-Figures/Ext-Data-Figures/ExtFig10 - CircularityStockGrowth.R",
+  "Scripts/05-Figures/Supporting-Figures/S17 - MetalOreExtraction.R",
+  "Scripts/05-Figures/Other-Figures/MaterialGroupExtraction.R",
+  "Scripts/05-Figures/Other-Figures/PhaseSpaceProjection.R", # reads Figure 1's RawData
+  "Scripts/05-Figures/Other-Figures/AssumptionsSpaghetti.R",
+  "Scripts/05-Figures/Supporting-Figures/S02 - EndUseShares8.R",
+  "Scripts/05-Figures/Supporting-Figures/S04 - GradeCurves.R",
+  "Scripts/05-Figures/Supporting-Figures/S16 - MetalStockIntensity.R",
+  "Scripts/05-Figures/Supporting-Figures/S15 - StockIntensityRegion.R",
+  "Scripts/05-Figures/Supporting-Figures/S18 - RecoveredSurplus.R"
 )
 
 start_from <- if (length(commandArgs(TRUE)) > 0) as.integer(commandArgs(TRUE)[1]) else 1L

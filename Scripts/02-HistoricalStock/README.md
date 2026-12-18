@@ -24,7 +24,7 @@ Run order by number. Each script reads files written by earlier ones.
 6. Plots the end-use shares (world and by region).
 
 - **Inputs**: `Parameters/MaterialFlows/materials_region_DMC_exGold.csv`, `Parameters/MISO-Stock/MISO_flows_regional.csv`.
-- **Outputs**: `Parameters/Intermediate/UNEP_flows_enduse.csv` (Region, material, end_use, year, flow_Mt); figures S03, S04.
+- **Outputs**: `Parameters/Intermediate/UNEP_flows_enduse.csv` (Region, material, end_use, year, flow_Mt); figure S01.
 
 ## `02-UNEP_enduse_detail.R`: 4 end uses → 8 sub-uses
 
@@ -83,7 +83,7 @@ Total metal is rescaled to MISO2 by A (`04`) and calibrated by λ (`05`), and pr
 5. Saves the global series. The first year (no lagged outflow) is filled from the next year.
 
 - **Inputs**: `Parameters/MISO-Stock/MISO_flows_regional.csv`, `MISO_outflows_regional.csv`, `Parameters/MaterialFlows/materials_region_DMC_exGold.csv`.
-- **Outputs**: `Parameters/MISO-Stock/metal_grade_ore.csv` (year, group = Ferrous/Non-ferrous, g); figure S05; `Figures/Inputs/MISO/02-ore_grade_g_{sensitivity,regional}.png`.
+- **Outputs**: `Parameters/MISO-Stock/metal_grade_ore.csv` (year, group = Ferrous/Non-ferrous, g); figure S03; `Figures/Inputs/MISO/02-ore_grade_g_{sensitivity,regional}.png`.
 
 ## `04-MISO_scope_factor.R`: scope factor A for metal inflows
 
@@ -139,7 +139,7 @@ Turns [UNEP] sub-use flows into metal and mineral inflows, and runs a Weibull dy
    - Prints λ values outside [0.7, 1.3] and metal groups still far from 1.
 6. **Non-primary share 2024** (step 5b, diagnostic): `s_2024 = 1 − primary metal / inflow` per metal, with primary metal = 2024 ore DMC × 2024 grade.
 7. **2024 age profile**: surviving stock of each cohort in 2024, including the pre-1970 cohorts.
-8. Plots the stock (S06), stock by end use, and outflows, and prints summaries.
+8. Plots the stock (S09), stock by end use, and outflows, and prints summaries.
 
 - **Inputs**: `Parameters/Intermediate/UNEP_flows_subenduse.csv`, `miso_unep_scope_factor_A.csv`; `Parameters/MaterialFlows/materials_region_DMC_exGold.csv`, `nonfe_split_region.csv`; `Parameters/MISO-Stock/MISO_stock_regional.csv`, `metal_grade_ore.csv`; `Inputs/MC_Assumptions.xlsx` (`Lifetimes`).
 - **Outputs** (Fe, Cu, Al and other non-Fe separate unless stated):
@@ -149,17 +149,17 @@ Turns [UNEP] sub-use flows into metal and mineral inflows, and runs a Weibull dy
   - `Parameters/Intermediate/nonprimary_share_2024.csv`.
   - `Parameters/MISO-Stock/stock_2024_age_profile.csv`: surviving stock per cohort in 2024.
   - `Parameters/MISO-Stock/stock_2024_total.csv`: 2024 stock per Region × material × sub-use.
-  - Figure S06; `Figures/Stocks/stock_trajectory_endUSE_1970_2024.png`, `outflow_trajectory.png`.
+  - Figure S09; `Figures/Stocks/stock_trajectory_endUSE_1970_2024.png`, `outflow_trajectory.png`.
 
 ## `06-AgePyramid.R`: 2024 age pyramids (figures only)
 
 1. Bins the 2024 cohorts by age: 5-year classes up to 55, then 55-64, 65-79, 80-99 and 100+.
-2. Non-metallic minerals: buildings (left) vs civil infrastructure (right), stacked by region → S07.
+2. Non-metallic minerals: buildings (left) vs civil infrastructure (right), stacked by region → ExtFig03.
 3. Machinery (left) vs short-lived products (right) → S08.
 4. A third version (one panel per region, buildings vs civil infrastructure) is saved as an exploratory figure, not a supporting figure.
 
 - **Inputs**: `Parameters/MISO-Stock/stock_2024_age_profile.csv`.
-- **Outputs**: figures S07, S08; `Figures/Stocks/AgePyramid_2024_Region.png`.
+- **Outputs**: figure ExtFig03; `Figures/Stocks/AgePyramid_2024_Region.png`.
 
 ## `07-HistoricalSecondaryFlows.R`: historical secondary flows
 

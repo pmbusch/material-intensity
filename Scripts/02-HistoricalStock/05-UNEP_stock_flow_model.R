@@ -31,7 +31,7 @@
 ##   Parameters/Intermediate/nonprimary_share_2024.csv
 ##   Parameters/MISO-Stock/stock_2024_age_profile.csv   -- cohort-level stock at 2024
 ##   Parameters/MISO-Stock/stock_2024_total.csv         -- calibrated total stock at 2024
-##   Figures/Supporting-Figures/S06_StockTrajectory_1970_2024.png
+##   Figures/Supporting-Figures/S09_StockTrajectory_1970_2024.png
 ##   Figures/Stocks/stock_trajectory_endUSE_1970_2024.png
 ##   Figures/Stocks/outflow_trajectory.png
 ## =============================================================================
@@ -691,16 +691,16 @@ p_traj <- dsm_calibrated %>%
 p_traj
 
 # fmt: skip
-ggsave("Figures/Supporting-Figures/S06_StockTrajectory_1970_2024.png", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
-ggsave("Figures/SVG/Supporting-Figures/S06_StockTrajectory_1970_2024.svg", ggplot2::last_plot(), units = 'cm', width = 8.7*2, height = 8.7)
-clean_svg("Figures/SVG/Supporting-Figures/S06_StockTrajectory_1970_2024.svg")
+ggsave("Figures/Supporting-Figures/S09_StockTrajectory_1970_2024.png", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
+ggsave("Figures/SVG/Supporting-Figures/S09_StockTrajectory_1970_2024.svg", ggplot2::last_plot(), units = 'cm', width = 8.7*2, height = 8.7)
+clean_svg("Figures/SVG/Supporting-Figures/S09_StockTrajectory_1970_2024.svg")
 dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
 readr::write_csv(
   bind_rows(
     p_traj$data |> mutate(source = "Calibrated DSM"),
     p_traj$layers[[2]]$data |> mutate(source = "MISO2")
   ),
-  "Figures/Supporting-Figures/RawData/S06_StockTrajectory_1970_2024.csv"
+  "Figures/Supporting-Figures/RawData/S09_StockTrajectory_1970_2024.csv"
 )
 
 SUPER_LABELS <- c(

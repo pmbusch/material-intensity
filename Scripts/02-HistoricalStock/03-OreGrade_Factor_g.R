@@ -176,12 +176,6 @@ ggplot(global_g_long, aes(year, g, colour = group)) +
   scale_x_continuous(breaks = seq(min(WINDOW_YEARS), max(WINDOW_YEARS), by = 5)) +
   labs(
     title = "Ore-to-metal conversion factor g (global)",
-    subtitle = sprintf(
-      "g(t) = [share·M(t) − rr·Out(t−1)] / Ore(t)   |   φ_Fe = %.1f,  RR_Fe = %.2f,  RR_nFe = %.2f",
-      PHI_FE,
-      RR_FE,
-      RR_NF
-    ),
     x = NULL,
     y = "g  (metal mass per unit ore mass)"
   ) +
@@ -190,11 +184,11 @@ ggplot(global_g_long, aes(year, g, colour = group)) +
   theme(panel.spacing = unit(0.8, "lines"))
 
 # fmt: skip
-ggsave("Figures/Supporting-Figures/S05_OreGrade_g_Global.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7)
-ggsave("Figures/SVG/Supporting-Figures/S05_OreGrade_g_Global.svg", ggplot2::last_plot(), units = "cm", width = 8.7 * 2, height = 8.7)
-clean_svg("Figures/SVG/Supporting-Figures/S05_OreGrade_g_Global.svg")
+ggsave("Figures/Supporting-Figures/S03_OreGrade_g_Global.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7)
+ggsave("Figures/SVG/Supporting-Figures/S03_OreGrade_g_Global.svg", ggplot2::last_plot(), units = "cm", width = 8.7 * 2, height = 8.7)
+clean_svg("Figures/SVG/Supporting-Figures/S03_OreGrade_g_Global.svg")
 dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-readr::write_csv(global_g_long, "Figures/Supporting-Figures/RawData/S05_OreGrade_g_Global.csv")
+readr::write_csv(global_g_long, "Figures/Supporting-Figures/RawData/S03_OreGrade_g_Global.csv")
 cat("  Saved: ore_grade_g_global.png\n")
 
 

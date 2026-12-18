@@ -1,4 +1,4 @@
-## S19 - CumulativeExtraction.R  -> Supporting Figure S19
+## CumulativeExtraction.R  -> Figures/Simulation/CumulativeExtraction.png (not in SI)
 ## Four-panel MC figure, one panel per material group, X = year (2025-2060):
 ##   a) Biomass:               ANNUAL primary consumption (Gt/yr, not
 ##                              cumulative -- flow-through material, no stock
@@ -300,21 +300,21 @@ fig5 <- (p_a + p_b + p_c + p_d) + patchwork::plot_layout(ncol = 2)
 
 # Save ------------------------------------------------------------------
 
-ggsave("Figures/Supporting-Figures/S19_CumulativeExtraction.png", fig5, units = "cm", dpi = 600, width = 17.4, height = 17.4)
-ggsave("Figures/SVG/Supporting-Figures/S19_CumulativeExtraction.svg", fig5, units = "cm", width = 17.4, height = 17.4)
-clean_svg("Figures/SVG/Supporting-Figures/S19_CumulativeExtraction.svg")
+ggsave("Figures/Simulation/CumulativeExtraction.png", fig5, units = "cm", dpi = 600, width = 17.4, height = 17.4)
+ggsave("Figures/SVG/Simulation/CumulativeExtraction.svg", fig5, units = "cm", width = 17.4, height = 17.4)
+clean_svg("Figures/SVG/Simulation/CumulativeExtraction.svg")
 
-cat("  Saved: Figures/Supporting-Figures/S19_CumulativeExtraction.png, Figures/SVG/Supporting-Figures/S19_CumulativeExtraction.svg\n")
+cat("  Saved: Figures/Simulation/CumulativeExtraction.png, Figures/SVG/Simulation/CumulativeExtraction.svg\n")
 
 ## Save figure data, one file per panel ----------------------------------
 
-dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
+dir.create("Figures/Simulation/RawData/", showWarnings = FALSE, recursive = TRUE)
 
-readr::write_csv(panel_a_df, "Figures/Supporting-Figures/RawData/S19a_biomass.csv")
-readr::write_csv(panel_b_df, "Figures/Supporting-Figures/RawData/S19b_fossil.csv")
-readr::write_csv(panel_c_df, "Figures/Supporting-Figures/RawData/S19c_metals.csv")
-readr::write_csv(panel_d_df, "Figures/Supporting-Figures/RawData/S19d_minerals.csv")
-cat("  Saved: Figures/Supporting-Figures/RawData/S19{a,b,c,d}_*.csv\n")
+readr::write_csv(panel_a_df, "Figures/Simulation/RawData/CumulativeExtraction_a_biomass.csv")
+readr::write_csv(panel_b_df, "Figures/Simulation/RawData/CumulativeExtraction_b_fossil.csv")
+readr::write_csv(panel_c_df, "Figures/Simulation/RawData/CumulativeExtraction_c_metals.csv")
+readr::write_csv(panel_d_df, "Figures/Simulation/RawData/CumulativeExtraction_d_minerals.csv")
+cat("  Saved: Figures/Supporting-Figures/Simulation/RawData/CumulativeExtraction_{a,b,c,d}_*.csv\n")
 
 cat("=== Figure 5 done ===\n")
 

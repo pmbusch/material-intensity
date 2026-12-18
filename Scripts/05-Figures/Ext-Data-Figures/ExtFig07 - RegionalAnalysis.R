@@ -1,5 +1,5 @@
 ## =============================================================================
-## S18 - RegionalAnalysis.R  -> Supporting Figure S18
+## ExtFig07 - RegionalAnalysis.R  -> Extended Data Figure 7
 ## 2 rows x 3 columns, all panels by region (8 regions, PALETTE_REGIONS), all at
 ## FIG_YEAR (2060). Kaya decomposition M = P x (G/P) x (M/G), shown as P, G/P,
 ## and M (primary material mass -- NOT divided by GDP) per material group:
@@ -10,8 +10,8 @@
 ## own panel per material group -- 2 + 4 = 6 panels.
 ##
 ## Each panel: horizontal bars (one per region, sorted high-to-low, high at
-## top), no y-axis text -- region name direct-labelled inside the bar (white
-## text) if the bar is long, outside (dark text) if short. Bar = median across
+## top), no y-axis text -- region name direct-labelled above its bar,
+## left-aligned (never over the bar, CI or point). Bar = median across
 ## MC runs; error bar = 5th-95th percentile (90% CI); open-circle point = the
 ## same median statistic one year earlier (FIG_YEAR_BASE = 2025, the model's
 ## first simulated year) -- NOT a historical actual: Biomass/Fossil fuels have
@@ -165,22 +165,15 @@ region_point <- region_total_long |>
   dplyr::group_by(panel, region) |>
   dplyr::summarise(point = median(value), .groups = "drop")
 
-# STEP 7: Label placement -- inside (white) if the bar covers >= 60% of the
-# panel's tallest bar, else outside (dark), positioned past the CI/point ------
+# STEP 7: Label placement -- region name above its bar, left-aligned at the
+# panel's left edge (the bar, CI and point sit in the lower half of each row) --
 
 region_total_stats <- region_total_stats |>
   dplyr::left_join(region_point, by = c("panel", "region")) |>
   dplyr::group_by(panel) |>
   dplyr::mutate(
     panel_max = max(bar_med, na.rm = TRUE),
-    label_inside = bar_med >= 0.6 * panel_max,
-    label_x = dplyr::if_else(
-      label_inside,
-      bar_med * 0.97,
-      pmax(bar_med, p95, point, na.rm = TRUE) * 1.04
-    ),
-    label_hjust = dplyr::if_else(label_inside, 1, 0),
-    label_col = dplyr::if_else(label_inside, "white", "#222222")
+    label_x = 0.015 * max(p95, na.rm = TRUE)
   ) |>
   dplyr::ungroup()
 
@@ -214,28 +207,31 @@ point_a <- region_point |>
   dplyr::mutate(region_fct = factor(region, levels = levels(totals_a$region_fct)))
 
 p_a <- ggplot(totals_a, aes(x = bar_med, y = region_fct)) +
-  geom_col(aes(fill = region), width = 0.7, colour = "black", linewidth = 0.15, show.legend = FALSE) +
-  geom_errorbar(aes(xmin = p05, xmax = p95), width = 0.3, linewidth = 0.35) +
+  geom_col(aes(fill = region), width = 0.36, colour = "black", linewidth = 0.15, show.legend = FALSE, position = position_nudge(y = -0.18)) +
+  geom_errorbar(aes(xmin = p05, xmax = p95), width = 0.2, linewidth = 0.35, position = position_nudge(y = -0.18)) +
   geom_point(
     data = point_a,
     aes(x = point, y = region_fct),
     shape = 21,
     fill = NA,
     colour = "black",
-    size = 1.8,
-    stroke = 0.7
+    size = 1.5,
+    stroke = 0.7,
+    position = position_nudge(y = -0.18)
   ) +
-  geom_text(aes(x = label_x, label = region, hjust = label_hjust, colour = label_col), size = pb_annot_size("largeFont")) +
+  geom_text(aes(x = label_x, label = region), hjust = 0, nudge_y = 0.25, colour = "#222222", size = pb_annot_size("largeFont")) +
   scale_fill_manual(values = PALETTE_REGIONS) +
-  scale_colour_identity() +
-  scale_x_continuous(labels = scales::label_comma(accuracy = 1), expand = expansion(mult = c(0, 0.18))) +
+  scale_x_continuous(labels = scales::label_comma(accuracy = 1), expand = expansion(mult = c(0, 0.12))) +
+  # Direct label of the open circle: right of the bottom (smallest) region's point, bar and CI
+  annotate("text", x = max(totals_a$bar_med[which.min(totals_a$bar_med)], totals_a$p95[which.min(totals_a$bar_med)], totals_a$point[which.min(totals_a$bar_med)]) + 0.04 * max(totals_a$p95), y = 1 - 0.18, label = paste0(FIG_YEAR_BASE, " level"), hjust = 0, colour = "#222222", size = pb_annot_size("largeFont")) +
   labs(tag = "a", title = "Population (P)", x = X_LAB[["P"]], y = NULL) +
   theme_pb_large() +
   theme(
     axis.text.y = element_blank(),
     axis.ticks.y = element_blank(),
     plot.tag = element_text(face = "bold"),
-    plot.tag.location = "panel"
+    plot.tag.location = "panel",
+    plot.tag.position = c(0.96, 0.94) # top-right corner, inside the panel
   )
 
 # Panel b: GDP per capita -- fill = region.
@@ -247,28 +243,29 @@ point_b <- region_point |>
   dplyr::mutate(region_fct = factor(region, levels = levels(totals_b$region_fct)))
 
 p_b <- ggplot(totals_b, aes(x = bar_med, y = region_fct)) +
-  geom_col(aes(fill = region), width = 0.7, colour = "black", linewidth = 0.15, show.legend = FALSE) +
-  geom_errorbar(aes(xmin = p05, xmax = p95), width = 0.3, linewidth = 0.35) +
+  geom_col(aes(fill = region), width = 0.36, colour = "black", linewidth = 0.15, show.legend = FALSE, position = position_nudge(y = -0.18)) +
+  geom_errorbar(aes(xmin = p05, xmax = p95), width = 0.2, linewidth = 0.35, position = position_nudge(y = -0.18)) +
   geom_point(
     data = point_b,
     aes(x = point, y = region_fct),
     shape = 21,
     fill = NA,
     colour = "black",
-    size = 1.8,
-    stroke = 0.7
+    size = 1.5,
+    stroke = 0.7,
+    position = position_nudge(y = -0.18)
   ) +
-  geom_text(aes(x = label_x, label = region, hjust = label_hjust, colour = label_col), size = pb_annot_size("largeFont")) +
+  geom_text(aes(x = label_x, label = region), hjust = 0, nudge_y = 0.25, colour = "#222222", size = pb_annot_size("largeFont")) +
   scale_fill_manual(values = PALETTE_REGIONS) +
-  scale_colour_identity() +
-  scale_x_continuous(labels = scales::label_comma(accuracy = 1), expand = expansion(mult = c(0, 0.18))) +
+  scale_x_continuous(labels = scales::label_comma(accuracy = 1), expand = expansion(mult = c(0, 0.12))) +
   labs(tag = "b", title = "GDP per capita (G/P)", x = X_LAB[["G/P"]], y = NULL) +
   theme_pb_large() +
   theme(
     axis.text.y = element_blank(),
     axis.ticks.y = element_blank(),
     plot.tag = element_text(face = "bold"),
-    plot.tag.location = "panel"
+    plot.tag.location = "panel",
+    plot.tag.position = c(0.96, 0.94) # top-right corner, inside the panel
   )
 
 # Panels c-f: M -- fill = region (same as panels a/b).
@@ -290,28 +287,29 @@ for (spec in mg_panels) {
     dplyr::mutate(region_fct = factor(region, levels = levels(totals_pnl$region_fct)))
 
   mg_plots[[pnl]] <- ggplot(totals_pnl, aes(x = bar_med, y = region_fct)) +
-    geom_col(aes(fill = region), width = 0.7, colour = "black", linewidth = 0.15, show.legend = FALSE) +
-    geom_errorbar(aes(xmin = p05, xmax = p95), width = 0.3, linewidth = 0.35) +
+    geom_col(aes(fill = region), width = 0.36, colour = "black", linewidth = 0.15, show.legend = FALSE, position = position_nudge(y = -0.18)) +
+    geom_errorbar(aes(xmin = p05, xmax = p95), width = 0.2, linewidth = 0.35, position = position_nudge(y = -0.18)) +
     geom_point(
       data = point_pnl,
       aes(x = point, y = region_fct),
       shape = 21,
       fill = NA,
       colour = "black",
-      size = 1.8,
-      stroke = 0.7
+      size = 1.5,
+      stroke = 0.7,
+      position = position_nudge(y = -0.18)
     ) +
-    geom_text(aes(x = label_x, label = region, hjust = label_hjust, colour = label_col), size = pb_annot_size("largeFont")) +
+    geom_text(aes(x = label_x, label = region), hjust = 0, nudge_y = 0.25, colour = "#222222", size = pb_annot_size("largeFont")) +
     scale_fill_manual(values = PALETTE_REGIONS) +
-    scale_colour_identity() +
-    scale_x_continuous(labels = scales::label_comma(accuracy = 1), expand = expansion(mult = c(0, 0.18))) +
+    scale_x_continuous(labels = scales::label_comma(accuracy = 1), expand = expansion(mult = c(0, 0.12))) +
     labs(tag = spec[["tag"]], title = spec[["title"]], x = X_LAB[[pnl]], y = NULL) +
     theme_pb_large() +
     theme(
       axis.text.y = element_blank(),
       axis.ticks.y = element_blank(),
       plot.tag = element_text(face = "bold"),
-      plot.tag.location = "panel"
+      plot.tag.location = "panel",
+      plot.tag.position = c(0.96, 0.94) # top-right corner, inside the panel
     )
 }
 
@@ -320,15 +318,15 @@ fig <- (p_a + p_b + mg_plots[["Biomass"]] + mg_plots[["Fossil fuels"]] + mg_plot
 
 # Save ------------------------------------------------------------------
 
-ggsave("Figures/Supporting-Figures/S18_RegionalAnalysis.png", fig, units = "cm", dpi = 600, width = 17.4, height = 13)
-ggsave("Figures/SVG/Supporting-Figures/S18_RegionalAnalysis.svg", fig, units = "cm", width = 17.4, height = 13)
-clean_svg("Figures/SVG/Supporting-Figures/S18_RegionalAnalysis.svg")
+ggsave("Figures/Ext-Data-Figures/ExtFig07_RegionalAnalysis.png", fig, units = "cm", dpi = 600, width = 17.4, height = 13)
+ggsave("Figures/SVG/Ext-Data-Figures/ExtFig07_RegionalAnalysis.svg", fig, units = "cm", width = 17.4, height = 13)
+clean_svg("Figures/SVG/Ext-Data-Figures/ExtFig07_RegionalAnalysis.svg")
 
-dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-readr::write_csv(region_total_stats, "Figures/Supporting-Figures/RawData/S18_region_totals.csv")
-readr::write_csv(region_point, "Figures/Supporting-Figures/RawData/S18_region_point.csv")
+dir.create("Figures/Ext-Data-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
+readr::write_csv(region_total_stats, "Figures/Ext-Data-Figures/RawData/ExtFig07_region_totals.csv")
+readr::write_csv(region_point, "Figures/Ext-Data-Figures/RawData/ExtFig07_region_point.csv")
 
-cat("  Saved: Figures/Supporting-Figures/S18_RegionalAnalysis.png, Figures/SVG/Supporting-Figures/S18_RegionalAnalysis.svg\n")
+cat("  Saved: Figures/Ext-Data-Figures/ExtFig07_RegionalAnalysis.png, Figures/SVG/Ext-Data-Figures/ExtFig07_RegionalAnalysis.svg\n")
 cat("=== Figure 4 - Regional Analysis done ===\n")
 
 # EoF

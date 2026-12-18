@@ -2,8 +2,9 @@
 ## Figure 1 - HistoricalTimeseries.R  -> Figures/Fig1 - Historical Timeseries.png
 ## 2x2 figure: DMC by region (a) and material (b) as stacked areas, plus
 ## material-intensity phase-space contours by region (c) and by
-## region-group x material-group (d).
-## Reads from Parameters/; saves the figure to Figures/ and per-panel data to
+## region-group x material-group (d). Also saves a version with panel b's
+## non-ferrous ores split into copper, gold, bauxite and other.
+## Reads from Parameters/; saves the figures to Figures/ and per-panel data to
 ## Figures/RawData/.
 ## =============================================================================
 
@@ -120,30 +121,33 @@ mat_totals_1a <- global_mat %>%
 global_mat <- global_mat %>%
   mutate(material_category_plot = factor(material_category_plot, levels = mat_totals_1a$material_category_plot))
 
-# Each label sits at its own year (staggered so thin neighbouring bands don't
-# stack their labels), rotated to the band's local slope: band mid-line slope
-# over +-3 yr, scaled by the square panel's x/y ranges (54 yr / y max)
-LABEL_YEAR_1B <- c(
-  "Ferrous ores" = 1993, "Non-ferrous ores" = 1979, "Natural Gas" = 2005, "Petroleum" = 1994,
-  "Coal" = 2013, "Wood" = 1977, "Crop Residues" = 1989, "Grazed biomass" = 1999, "Crops" = 2008,
-  "Industrial minerals" = 2009, "Construction minerals" = 1988
+# Label spots, angles and colours from the hand-edited SVG (historical data is
+# fixed): in-band labels on their band, the thin bands' labels just outside the
+# stack with a leader line to their band
+labels_1a <- tibble::tribble(
+  ~label, ~x, ~y, ~angle, ~col,
+  "Construction minerals", 1993.8, 4.8, 0, "white",
+  "Industrial minerals", 2002.2, 21.6, 26.2, "#90A4AE",
+  "Crops", 1996.4, 24.8, 22.2, "white",
+  "Grazed biomass", 1995.7, 29.6, 21, "black",
+  "Crop Residues", 1995.9, 34.9, 22.3, "black",
+  "Wood", 1981.7, 42.8, 17.5, "#558B2F",
+  "Coal", 2017.8, 73.1, 23, "white",
+  "Petroleum", 2016.7, 79.3, 24, "black",
+  "Natural Gas", 2007.4, 89, 27, "#6D4C41",
+  "Other - Fossil fuels", 2012, 98, 24.8, "black",
+  "Non-ferrous ores", 1993.5, 56.6, 25, "#E57373",
+  "Ferrous ores", 1998.8, 65.4, 26.6, "#B71C1C"
 )
-stack_1a <- global_mat %>%
-  arrange(year, desc(material_category_plot)) %>%
-  group_by(year) %>%
-  mutate(top = cumsum(DMC_Gt), bot = lag(top, default = 0), mid_y = (top + bot) / 2) %>%
-  ungroup()
-y_max_1b <- max(stack_1a$top)
-labels_1a <- stack_1a %>%
-  mutate(label_year = coalesce(unname(LABEL_YEAR_1B[as.character(material_category_plot)]), 1995)) %>%
-  group_by(material_category_plot) %>%
-  mutate(slope = (mid_y[year == first(label_year) + 3] - mid_y[year == first(label_year) - 3]) / 6) %>%
-  ungroup() %>%
-  filter(year == label_year) %>%
-  mutate(
-    angle = atan(slope * (2024 - 1970) / y_max_1b) * 180 / pi,
-    material_category_label = if_else(DMC_Gt > 0.5, material_category_plot, NA_character_)
-  )
+leaders_1a <- tibble::tribble(
+  ~x, ~y, ~xend, ~yend, ~col,
+  1999.1, 22.9, 1998.8, 20.4, "#90A4AE", # Industrial minerals
+  1982.9, 41.2, 1988.3, 32.5, "#558B2F", # Wood
+  2009.1, 87.7, 2015.0, 80.7, "#6D4C41", # Natural Gas
+  2014.5, 97.6, 2019.1, 86.8, "#D7CCC8", # Other - Fossil fuels
+  1992.9, 53.1, 1995.0, 50.1, "#E57373", # Non-ferrous ores
+  2001.4, 65.3, 2003.2, 62.6, "#B71C1C" # Ferrous ores
+)
 
 group_boundaries <- global_mat %>%
   arrange(year, desc(material_category_plot)) %>%
@@ -167,71 +171,13 @@ group_labels <- group_boundaries %>%
 
 p_material <- ggplot(global_mat, aes(x = year, y = DMC_Gt, fill = material_category_plot)) +
   geom_area(colour = "black", linewidth = 0.05, alpha = 0.9) +
-  geom_text(
-    data = labels_1a |>
-      filter(
-        !material_category_plot %in%
-          c("Coal", "Crops", "Industrial minerals", "Construction minerals", "Ferrous ores", "Other - Fossil fuels")
-      ),
-    aes(x = year, y = mid_y, label = material_category_label, angle = angle),
-    colour = "black",
-    hjust = 0.5,
-    size = TXT_AB,
-    inherit.aes = FALSE
+  geom_segment(
+    data = leaders_1a, aes(x = x, y = y, xend = xend, yend = yend), colour = leaders_1a$col,
+    linewidth = 0.18, inherit.aes = FALSE
   ) +
   geom_text(
-    data = labels_1a |>
-      filter(material_category_plot %in% c("Coal", "Crops")),
-    aes(x = year, y = mid_y, label = material_category_label, angle = angle),
-    colour = "white",
-    hjust = 0.5,
-    size = TXT_AB,
-    inherit.aes = FALSE
-  ) +
-  geom_text(
-    data = labels_1a |> filter(material_category_plot == "Construction minerals"),
-    aes(x = year, y = mid_y, label = material_category_label, angle = angle),
-    colour = "white",
-    angle = 0,
-    hjust = 0.5,
-    size = TXT_AB,
-    inherit.aes = FALSE
-  ) +
-  geom_text(
-    data = labels_1a |> filter(material_category_plot == "Industrial minerals"),
-    aes(x = year, y = mid_y, label = material_category_label, angle = angle),
-    colour = PALETTE_MATERIALS["Industrial minerals"],
-    hjust = 0.5,
-    size = TXT_AB,
-    nudge_y = -4,
-    inherit.aes = FALSE
-  ) +
-  geom_text(
-    data = labels_1a |> filter(material_category_plot == "Ferrous ores"),
-    aes(x = year, y = mid_y, label = material_category_label, angle = angle),
-    colour = PALETTE_MATERIALS["Ferrous ores"],
-    hjust = 0.5,
-    size = TXT_AB,
-    nudge_y = 4,
-    inherit.aes = FALSE
-  ) +
-  geom_text(
-    data = labels_1a |> filter(material_category_plot == "Other - Fossil fuels"),
-    aes(x = year, y = mid_y, label = material_category_label, angle = angle),
-    colour = PALETTE_MATERIALS["Other - Fossil fuels"],
-    hjust = 0.5,
-    size = TXT_AB,
-    inherit.aes = FALSE
-  ) +
-  annotate(
-    "text",
-    x = 2015,
-    y = 90,
-    label = "Other - Fossil fuels",
-    colour = PALETTE_MATERIALS["Other - Fossil fuels"],
-    angle = 30,
-    hjust = 0.5,
-    size = TXT_AB
+    data = labels_1a, aes(x = x, y = y, label = label, angle = angle), colour = labels_1a$col,
+    hjust = 0.5, size = TXT_AB, inherit.aes = FALSE
   ) +
   geom_line(
     data = group_boundaries,
@@ -267,6 +213,105 @@ p_material <- ggplot(global_mat, aes(x = year, y = DMC_Gt, fill = material_categ
   )
 p_material
 
+# Panel b, non-ferrous split version --------------------------------------------
+
+# Non-ferrous DMC split by ore (07-NonFerrous_Split.R), same >0 filter as above
+nonfe_split <- read_csv("Parameters/MaterialFlows/nonfe_split_region.csv", show_col_types = FALSE) %>%
+  filter(DMC_Mt > 0) %>%
+  group_by(year, material_category_plot = nonfe_sub) %>%
+  summarise(DMC_Gt = sum(DMC_Mt, na.rm = TRUE) / 1e3, .groups = "drop") %>%
+  mutate(material_group = factor("Metal ores", levels = levels(global_mat$material_group)))
+
+NONFE_LEVELS <- c("Copper", "Gold", "Other non-ferrous", "Bauxite")
+split_levels <- append(
+  setdiff(levels(global_mat$material_category_plot), "Non-ferrous ores"),
+  NONFE_LEVELS,
+  after = match("Non-ferrous ores", levels(global_mat$material_category_plot)) - 1
+)
+global_mat_split <- global_mat %>%
+  filter(material_category_plot != "Non-ferrous ores") %>%
+  mutate(material_category_plot = as.character(material_category_plot)) %>%
+  bind_rows(nonfe_split) %>%
+  mutate(material_category_plot = factor(material_category_plot, levels = split_levels))
+
+PALETTE_MATERIALS_SPLIT <- c(
+  PALETTE_MATERIALS,
+  "Copper" = unname(PALETTE_METAL_ORES["Copper"]),
+  "Gold" = unname(PALETTE_METAL_ORES["Gold"]),
+  "Bauxite" = unname(PALETTE_METAL_ORES["Bauxite"]),
+  "Other non-ferrous" = unname(PALETTE_METAL_ORES["Other metals"])
+)
+
+# Metal bands are thin, so they are labelled on a ladder above the stack, with
+# leader lines to each band's midpoint at LADDER_END_YEAR
+LADDER_END_YEAR <- 2003
+ladder_labels <- tibble::tibble(
+  label = c("Ferrous ores", NONFE_LEVELS),
+  y = c(92, 85, 78, 71, 64)
+)
+ladder_bands <- global_mat_split %>%
+  filter(year == LADDER_END_YEAR) %>%
+  arrange(desc(material_category_plot)) %>%
+  mutate(yend = cumsum(DMC_Gt) - DMC_Gt / 2) %>%
+  transmute(label = as.character(material_category_plot), yend)
+ladder_labels <- ladder_labels %>%
+  left_join(ladder_bands, by = "label") %>%
+  mutate(col = unname(PALETTE_MATERIALS_SPLIT[label]))
+
+labels_1a_split <- filter(labels_1a, !label %in% c("Ferrous ores", "Non-ferrous ores"))
+leaders_1a_split <- filter(leaders_1a, !col %in% c("#E57373", "#B71C1C"))
+
+p_material_split <- ggplot(global_mat_split, aes(x = year, y = DMC_Gt, fill = material_category_plot)) +
+  geom_area(colour = "black", linewidth = 0.05, alpha = 0.9) +
+  geom_segment(
+    data = leaders_1a_split, aes(x = x, y = y, xend = xend, yend = yend), colour = leaders_1a_split$col,
+    linewidth = 0.18, inherit.aes = FALSE
+  ) +
+  geom_segment(
+    data = ladder_labels, aes(x = 1989.5, y = y, xend = LADDER_END_YEAR, yend = yend), colour = ladder_labels$col,
+    linewidth = 0.18, inherit.aes = FALSE
+  ) +
+  geom_text(
+    data = labels_1a_split, aes(x = x, y = y, label = label, angle = angle), colour = labels_1a_split$col,
+    hjust = 0.5, size = TXT_AB, inherit.aes = FALSE
+  ) +
+  geom_text(
+    data = ladder_labels, aes(x = 1989, y = y, label = label), colour = ladder_labels$col,
+    hjust = 1, size = TXT_AB, inherit.aes = FALSE
+  ) +
+  geom_line(
+    data = group_boundaries,
+    aes(x = year, y = boundary_y, group = material_group),
+    colour = "black",
+    linewidth = 0.5,
+    inherit.aes = FALSE
+  ) +
+  geom_text(
+  data = group_labels,
+  aes(x = 2025, y = mid_y, label = material_group_label,color=material_group),
+  inherit.aes = FALSE, lineheight = 0.8,
+  fontface = "bold", size = TXT_GROUP_B,
+  angle = 90, hjust = 0.5,
+  clip = "off",vjust=0.9
+) +
+  # fmt: skip
+  annotate("text",x = -Inf, y = Inf,label = "b",hjust = -1, vjust = 1.2,fontface = "bold",size = 14 * 5 / 14 * 0.8,colour = "black") +
+  scale_fill_manual(values = PALETTE_MATERIALS_SPLIT, name = NULL) +
+  scale_colour_manual(values = PALETTE_MATERIAL_GROUPS, guide = "none") +
+  scale_x_continuous(breaks = seq(1970, 2024, 10), expand = c(0, 0)) +
+  scale_y_continuous(expand = c(0, 0), limits = c(0, NA)) +
+  coord_cartesian(clip = "off", xlim = c(1970, 2024)) +
+  theme_pb_large() +
+  labs(title = "Material", x = "Year", y = "Material Consumption (Gt)") +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(hjust = 0.5),
+    axis.title.x = element_text(margin = margin(t = 1)),
+    axis.text.x = element_text(margin = margin(t = 1)),
+    aspect.ratio = 1,
+    plot.margin = margin(t = 2, r = 22, b = 0, l = 2, unit = "pt") # r: material-group labels
+  )
+
 
 # Panel a: Global DMC by region -------------------------------------------------
 
@@ -286,31 +331,26 @@ grp_totals_1b <- global_grp %>%
 
 global_grp <- global_grp %>% mutate(analysis_group = factor(analysis_group, levels = grp_totals_1b$analysis_group))
 
-# Staggered label years + local-slope angles, as in panel b (Oceania and Middle
-# East & North Africa sit just above the stack, nudged up)
-LABEL_YEAR_1A <- c(
-  "Middle East & North Africa" = 1983, "Oceania" = 2003, "Sub-Saharan Africa" = 1995,
-  "South Asia" = 2010, "Latin America" = 1985, "North America" = 1994, "Europe & Russia" = 1990
+# Label spots, angles and colours from the hand-edited SVG (as in panel b):
+# white on the dark bands, the thin bands' labels above the stack in their
+# region colour with a leader line to their band
+labels_1b <- tibble::tribble(
+  ~label, ~x, ~y, ~angle, ~col,
+  "East Asia", 1995, 8.5, 0, "white",
+  "Europe & Russia", 1990.1, 18.5, 17, "white",
+  "North America", 1995.4, 32.5, 19, "white",
+  "Latin America", 1996.4, 40.7, 22.2, "black",
+  "South Asia", 2018.1, 80.4, 26.2, "white",
+  "Sub-Saharan Africa", 1981.1, 44.1, 22.5, unname(PALETTE_REGIONS["Sub-Saharan Africa"]),
+  "Middle East & North Africa", 1991.1, 57.6, 20.4, unname(PALETTE_REGIONS["Middle East & North Africa"]),
+  "Oceania", 2004, 77, 19.4, unname(PALETTE_REGIONS["Oceania"])
 )
-stack_1b <- global_grp %>%
-  arrange(year, desc(analysis_group)) %>%
-  group_by(year) %>%
-  mutate(top = cumsum(DMC_Gt), bot = lag(top, default = 0), mid_y = (top + bot) / 2) %>%
-  ungroup()
-y_max_1a <- max(stack_1b$top)
-labels_1b <- stack_1b %>%
-  mutate(label_year = coalesce(unname(LABEL_YEAR_1A[as.character(analysis_group)]), 1995)) %>%
-  group_by(analysis_group) %>%
-  mutate(slope = (mid_y[year == first(label_year) + 3] - mid_y[year == first(label_year) - 3]) / 6) %>%
-  ungroup() %>%
-  filter(year == label_year) %>%
-  mutate(
-    angle = atan(slope * (2024 - 1970) / y_max_1a) * 180 / pi,
-    label = if_else(DMC_Gt > 0.5, analysis_group, NA_character_),
-    # Middle East & North Africa: horizontal, in the white space above the stack (+ nudge_y)
-    angle = if_else(analysis_group == "Middle East & North Africa", 0, angle),
-    mid_y = if_else(analysis_group == "Middle East & North Africa", 51, mid_y)
-  )
+leaders_1b <- tibble::tribble(
+  ~x, ~y, ~xend, ~yend, ~col,
+  1984.8, 44.6, 1987.2, 41.1, unname(PALETTE_REGIONS["Sub-Saharan Africa"]),
+  1995.3, 58.6, 1997.8, 55.0, unname(PALETTE_REGIONS["Middle East & North Africa"]),
+  2006.1, 76.1, 2007.3, 74.5, unname(PALETTE_REGIONS["Oceania"])
+)
 
 # Thicker black boundary between each region (regions have no further sub-grouping,
 # so every region gets the separator treatment analogous to the material-group
@@ -331,43 +371,13 @@ p_region <- ggplot(global_grp, aes(x = year, y = DMC_Gt, fill = analysis_group))
     linewidth = 0.3,
     inherit.aes = FALSE
   ) +
-  geom_text(
-    data = labels_1b |> filter(!analysis_group %in% c("Oceania", "North America", "East Asia", "Middle East & North Africa")),
-    aes(x = year, y = mid_y, label = label, angle = angle),
-    colour = "black",
-    size = TXT_AB,
-    inherit.aes = FALSE
+  geom_segment(
+    data = leaders_1b, aes(x = x, y = y, xend = xend, yend = yend), colour = leaders_1b$col,
+    linewidth = 0.18, inherit.aes = FALSE
   ) +
   geom_text(
-    data = labels_1b |> filter(analysis_group == "East Asia"),
-    aes(x = year, y = mid_y, label = label, angle = angle),
-    colour = "black",
-    angle = 0,
-    size = TXT_AB,
-    inherit.aes = FALSE
-  ) +
-  geom_text(
-    data = labels_1b |> filter(analysis_group == "North America"),
-    aes(x = year, y = mid_y, label = label, angle = angle),
-    colour = "white",
-    size = TXT_AB,
-    inherit.aes = FALSE
-  ) +
-  geom_text(
-    data = labels_1b |> filter(analysis_group == "Oceania"),
-    aes(x = year, y = mid_y, label = label, angle = angle),
-    colour = PALETTE_REGIONS["Oceania"],
-    size = TXT_AB,
-    nudge_y = 3.5,
-    inherit.aes = FALSE
-  ) +
-  geom_text(
-    data = labels_1b |> filter(analysis_group == "Middle East & North Africa"),
-    aes(x = year, y = mid_y, label = label, angle = angle),
-    colour = PALETTE_REGIONS["Middle East & North Africa"],
-    size = TXT_AB,
-    nudge_y = 3.5,
-    inherit.aes = FALSE
+    data = labels_1b, aes(x = x, y = y, label = label, angle = angle), colour = labels_1b$col,
+    size = TXT_AB, inherit.aes = FALSE
   ) +
   # fmt: skip
   annotate("text",x = -Inf, y = Inf,label = "a",hjust = -1, vjust = 1.2,fontface = "bold",size = 14 * 5 / 14 * 0.8,colour = "black") +
@@ -602,27 +612,29 @@ pFig1c <- ggplot(region_all, aes(x = mat_gdp, y = gdp_pc, colour = Analysis_grou
     data = filter(region_all, year %in% seq(1970, 2020, by = 10)),
     aes(alpha = year), shape = 16, size = 1.4
   ) +
-  # Region and world labels repelled together, so they also avoid each other
-  geom_text_repel(
-    data = bind_rows(
-      filter(region_all, year == HIST_END) |> mutate(label = Analysis_group, face = "plain"),
-      filter(world_all, year == HIST_END) |> mutate(Analysis_group = "World avg", label = "World avg, 2024", face = "bold")
+  # Region labels along their trajectories and the world label by its arrow
+  # (spots and angles from the hand-edited SVG; historical data is fixed)
+  geom_text(
+    data = tibble::tribble(
+      ~Analysis_group, ~label, ~x, ~y, ~angle, ~face,
+      "North America", "North America", 0.88, 64900, 0, "plain",
+      "Europe & Russia", "Europe & Russia", 0.603, 36750, -35.3, "plain",
+      "Oceania", "Oceania", 1.719, 27000, -15.2, "plain",
+      "Latin America", "Latin America", 1.387, 17500, -19.8, "plain",
+      "East Asia", "East Asia", 1.482, 10000, 0, "plain",
+      "Sub-Saharan Africa", "Sub-Saharan Africa", 1.977, 3880, -12.5, "plain",
+      "Middle East & North Africa", "Middle East &\nNorth Africa", 0.537, 4080, -38, "plain",
+      "South Asia", "South Asia", 1.789, 1280, 0, "plain",
+      "World avg", "2024", 0.519, 18800, 0, "bold",
+      "World avg", "World", 0.569, 14560, 0, "bold"
     ),
-    aes(label = label, fontface = face),
-    size = TXT_CD,
-    show.legend = FALSE,
-    max.overlaps = Inf,
-    seed = 42,
-    box.padding = 0.35,
-    xlim = c(NA, 1.85), # keep labels left of the iso-line labels
-    force = 3,
-    segment.size = 0.25,
-    segment.colour = "grey60",
-    min.segment.length = 0.2
+    aes(x = x, y = y, label = label, colour = Analysis_group, angle = angle, fontface = face),
+    size = TXT_CD, show.legend = FALSE, inherit.aes = FALSE
   ) +
+  annotate("segment", x = 1.141, y = 18700, xend = 0.937, yend = 14720, colour = PALETTE_REGIONS[["Latin America"]], linewidth = 0.18) +
   geom_text(
     data = filter(world_all, year == 1970),
-    aes(label = year), vjust = 1.5, hjust = -0.2,
+    aes(label = year), vjust = 1.5, hjust = 1.1,
     fontface = "bold", colour = "black", size = TXT_CD, show.legend = FALSE
   ) +
   # fmt: skip
@@ -649,7 +661,6 @@ pFig1c
 # Year labels anchored on the Non-metallic minerals
 # (solid, least cluttered)
 lbl_anchor_1970 <- filter(world_4mat_hist, year == 1970, mat4 == "Non-metallic minerals", region_group3 == "Rest of World")
-lbl_anchor_end <- filter(world_4mat_hist, year == HIST_END, mat4 == "Non-metallic minerals", region_group3 == "Rest of World")
 
 pFig1d <- ggplot() +
   geom_textline(
@@ -672,31 +683,29 @@ pFig1d <- ggplot() +
     aes(x = mat_gdp, y = gdp_pc, colour = mat4, alpha = year, group = interaction(mat4, region_group3)),
     shape = 16, size = 1.4
   ) +
-  # Material labelled once per colour, on the solid (Advanced Economies) line
-  geom_text_repel(
-    data = filter(world_4mat_hist, year == HIST_END, region_group3 == "Advanced Economies"),
-    aes(x = mat_gdp, y = gdp_pc, label = mat4, colour = mat4),
-    size = TXT_CD,
-    show.legend = FALSE,
-    max.overlaps = Inf,
-    seed = 42,
-    segment.size = 0.2,
-    segment.colour = "grey60",
-    min.segment.length = 0.2
+  # Material labelled once per colour, along the solid (Advanced Economies) lines
+  # (spots and angles from the hand-edited SVG; historical data is fixed)
+  geom_text(
+    data = tibble::tribble(
+      ~mat4, ~label, ~x, ~y, ~angle,
+      "Metal ores", "Metal ores", 0.128, 62350, 0,
+      "Non-metallic minerals", "Non-metallic\nminerals", 0.360, 38080, -29.6,
+      "Fossil fuels", "Fossil fuels", 0.205, 18370, -30.3,
+      "Biomass", "Biomass", 0.396, 17270, -10.7
+    ),
+    aes(x = x, y = y, label = label, colour = mat4, angle = angle),
+    size = TXT_CD, show.legend = FALSE
   ) +
   geom_text(
     data = lbl_anchor_1970,
     aes(x = mat_gdp, y = gdp_pc, colour = mat4, label = year),
-    vjust = 1.5, hjust = -0.2, fontface = "bold", size = TXT_CD, show.legend = FALSE
+    vjust = 0.5, hjust = 1.25, fontface = "bold", size = TXT_CD, show.legend = FALSE
   ) +
-  geom_text(
-    data = lbl_anchor_end,
-    aes(x = mat_gdp, y = gdp_pc, colour = mat4, label = year),
-    vjust = 0, hjust = 1.5, fontface = "bold", size = TXT_CD, show.legend = FALSE
-  ) +
+  # HIST_END year just right of the Rest-of-world Non-metallic minerals arrow
+  annotate("text", x = 0.580, y = 12665, label = HIST_END, hjust = 1, fontface = "bold", size = TXT_CD, colour = PALETTE_MATERIAL_GROUPS[["Non-metallic minerals"]]) +
   # Region groups labelled directly beside their (thick / thin) line bundles
-  annotate("text", x = 0.40, y = 20e3, label = "Advanced economies", hjust = 0, fontface = "bold", size = TXT_CD) +
-  annotate("text", x = 0.16, y = 2.2e3, label = "Rest of world", hjust = 0, size = TXT_CD) +
+  annotate("text", x = 0.383, y = 63600, label = "North America,\nEurope & Oceania", hjust = 0, fontface = "bold", size = TXT_CD) +
+  annotate("text", x = 0.095, y = 2250, label = "Rest of world", hjust = 0, fontface = "bold", size = TXT_CD) +
   # fmt: skip
   annotate("text",x = Inf, y = Inf,label = "d",hjust = 1.5, vjust = 1.2,fontface = "bold",size = 14 * 5 / 14 * 0.8,colour = "black") +
   scale_colour_manual(values = PALETTE_MATERIAL_GROUPS, name = NULL, guide = "none") +
@@ -739,6 +748,17 @@ ggsave("Figures/Fig1 - Historical Timeseries.png", fig1, units = 'cm', dpi = 600
 ggsave("Figures/SVG/Fig1 - Historical Timeseries.svg", fig1, units = 'cm', width = 17.4, height = 16.4)
 group_svg_layers("Figures/SVG/Fig1 - Historical Timeseries.svg")
 
+# Same figure with the non-ferrous split in panel b
+fig1_split <- patchwork::wrap_plots(
+  patchwork::free(p_region, type = "label", side = "l"),
+  patchwork::free(p_material_split, type = "label", side = "l"),
+  pFig1c, pFig1d,
+  ncol = 2
+)
+ggsave("Figures/Fig1 - Historical Timeseries_NonFeSplit.png", fig1_split, units = 'cm', dpi = 600, width = 17.4, height = 16.4)
+ggsave("Figures/SVG/Fig1 - Historical Timeseries_NonFeSplit.svg", fig1_split, units = 'cm', width = 17.4, height = 16.4)
+group_svg_layers("Figures/SVG/Fig1 - Historical Timeseries_NonFeSplit.svg")
+
 
 ## Save figure data, one file per panel ----------------------------------------
 
@@ -758,6 +778,10 @@ write_csv(
     dplyr::select(year, region_group = region_group3, material_group = mat4, GDP, pop, mat_gdp, gdp_pc),
   "Figures/RawData/fig1d.csv"
 )
-cat("  Saved: Figures/RawData/fig1a.csv, fig1b.csv, fig1c.csv, fig1d.csv\n")
+write_csv(
+  global_mat_split |> dplyr::select(year, material_group, material = material_category_plot, DMC_Gt),
+  "Figures/RawData/fig1b_nonfe_split.csv"
+)
+cat("  Saved: Figures/RawData/fig1a.csv, fig1b.csv, fig1b_nonfe_split.csv, fig1c.csv, fig1d.csv\n")
 
 # EoF

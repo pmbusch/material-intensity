@@ -8,8 +8,9 @@
 ## Panel c: per run, additive (LMDI) decomposition of total material growth,
 ##   ln(M_2060 / M_2025) / T, in percentage points of annual growth (%/yr):
 ##   M = sum_g M_g over g = biomass, fossil, Fe, Cu, Al, other non-Fe, gold, minerals;
-##   ln(M_60/M_25) = sum_g w_g ln(M_g,60 / M_g,25),
-##   w_g = L(M_g,60, M_g,25) / L(M_60, M_25), L(a,b) = (a - b) / (ln a - ln b);
+##   two-level: ln(M_60/M_25) = ln(P_60/P_25) + ln((G/P)_60/(G/P)_25) + sum_g w_g ln(I_g,60 / I_g,25),
+##   I_g = M_g / G, w_g = L(I_g,60, I_g,25) / L(I_60, I_25), L(a,b) = (a - b) / (ln a - ln b);
+##   population and GDP per capita carry weight 1, so they are identical in every panel;
 ##   flows    (biomass, fossil): M_g = P * (G/P) * (M_g/G)
 ##   gold ore (flow):            M_g = P * (G/P) * (M_g/G)
 ##   metals   (Fe, Cu, Al, other non-Fe each):  Ore = P * (G/P) * (S/G) * (Out/S) * (In/Out) * (Prim/In) * (Ore/Prim)
@@ -23,10 +24,11 @@
 ##   shares). Each metal is a separate group, so the ore terms (Fe; non-Fe = Cu +
 ##   Al + other) are the change in ore grade only (not the metal mix). Gold's
 ##   M/G change (regional mix only) is counted in "Metal stock per GDP".
-##   Each log change times w_g is one term; the terms sum exactly to the total.
+##   Each non-driver log change times w_g is one term; the terms sum exactly to the total.
 ##   Terms are then rescaled per run by CAGR / log rate, so they sum to the
 ##   run's CAGR (compound annual growth rate) instead of its log growth rate.
-## S25: the same decomposition within each material group (its own total growth),
+## S25: the same decomposition within each material group (its own total growth;
+##   weights L(I_c) / L(I_m) over its sub-materials c, drivers unchanged),
 ##   with intensity split by sub-material (biomass, fossil) or S/G by end use
 ##   (metals, minerals).
 ## S22: GDP elasticity per material group: lm(CAGR_g ~ gdp_cagr + other levers,
@@ -35,7 +37,7 @@
 ## Output (Parameters/Intermediate/):
 ##   Figure5_Alt1_Decomposition.csv (run_id, term, pct_yr),
 ##   FigureS25_DecompositionByMaterial.csv (run_id, material, term, pct_yr),
-##   FigureS22_GDPElasticity.csv
+##   FigureGDPElasticity.csv
 ## =============================================================================
 
 source("Scripts/05-Figures/Figure 5 - Sensitivity - PrepareData.R", encoding = "UTF-8")
@@ -94,14 +96,21 @@ dec_raw <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
   dplyr::select(-year) |>
   tidyr::pivot_wider(names_from = yr, values_from = c(M, Prim, In, S, Out, Pool, world_pop, world_gdp))
 
-# Logarithmic mean L(a, b) and LMDI group weights w_g = L(M_g) / L(M_total)
+# Two-level LMDI: Population and GDP per capita = the world log changes (weight 1);
+# intensities I = M / G (G = P x G/P) carry the rest, I_total = sum_g I_g, weights
+# w_g = L(I_g) / L(I_total) with L the logarithmic mean. Nesting groups m inside
+# All materials gives L(I_m)/L(I_total) x L(I_g)/L(I_m) = L(I_g)/L(I_total).
 dec <- dec_raw |>
   dplyr::group_by(run_id) |>
   dplyr::mutate(Mtot_a = sum(M_a), Mtot_b = sum(M_b)) |>
   dplyr::ungroup() |>
   dplyr::mutate(
-    L_g = dplyr::if_else(abs(M_b - M_a) < 1e-12, M_a, (M_b - M_a) / (log(M_b) - log(M_a))),
-    L_tot = dplyr::if_else(abs(Mtot_b - Mtot_a) < 1e-12, Mtot_a, (Mtot_b - Mtot_a) / (log(Mtot_b) - log(Mtot_a))),
+    I_a = M_a / world_gdp_a,
+    I_b = M_b / world_gdp_b,
+    Itot_a = Mtot_a / world_gdp_a,
+    Itot_b = Mtot_b / world_gdp_b,
+    L_g = dplyr::if_else(abs(log(I_b / I_a)) < 1e-10, I_a, (I_b - I_a) / log(I_b / I_a)),
+    L_tot = dplyr::if_else(abs(log(Itot_b / Itot_a)) < 1e-10, Itot_a, (Itot_b - Itot_a) / log(Itot_b / Itot_a)),
     k = L_g / L_tot * 100 / T_YRS, # w_g -> %/yr
     d_pop = log(world_pop_b / world_pop_a),
     d_gpc = log((world_gdp_b / world_pop_b) / (world_gdp_a / world_pop_a)),
@@ -129,8 +138,8 @@ nfe <- c("cu", "al", "oth")
 c3 <- dec |>
   dplyr::group_by(run_id) |>
   dplyr::summarise(
-    `Population` = sum(k * d_pop),
-    `GDP per capita` = sum(k * d_gpc),
+    `Population` = 100 / T_YRS * dplyr::first(d_pop),
+    `GDP per capita` = 100 / T_YRS * dplyr::first(d_gpc),
     `Biomass per GDP` = sum((k * d_int)[grp == "bio"]),
     `Fossil fuels per GDP` = sum((k * d_int)[grp == "fos"]),
     # gold (a flow) only changes its world intensity through the regional mix;
@@ -211,7 +220,8 @@ cat(sprintf(
 #   metals / minerals: one component per metal type t (Fe, Cu, Al, other; minerals = 1)
 #     with the STEP 1 factors; S/G further split by end use e via LMDI on the
 #     sum S_t = sum_e S_t,e:  dln(S_t/G) = sum_e [L(S_t,e) / L(S_t)] dln(S_t,e/G)
-# Component weights k = L(M_c) / L(M_material) x 100 / T; terms rescaled per run
+# Component weights k = L(I_c) / L(I_material) x 100 / T, I = M / G; population and
+# GDP per capita enter once with weight 1 (drv_terms); terms rescaled per run
 # and material by CAGR / log rate, so they sum to that material's CAGR.
 
 cat("STEP 1b: S25 -- growth decomposition within each material group\n")
@@ -277,30 +287,46 @@ stock_te <- mat_raw |>
   tidyr::pivot_wider(names_from = yr, values_from = S, names_prefix = "S_") |>
   dplyr::filter(S_a > 0, S_b > 0)
 
-# Component weights within each material
+# Component weights within each material: two-level LMDI as in STEP 1, on intensities
+# I_c = M_c / G (G = P x G/P), I_m = sum_c I_c, weights L(I_c) / L(I_m)
 mat_comp <- dplyr::bind_rows(
-  flow_c |> dplyr::select(run_id, material, comp, M_a, M_b),
-  stock_t |> dplyr::select(run_id, material, comp, M_a, M_b)
+  flow_c |> dplyr::select(run_id, material, comp, M_a, M_b, gdp_a, gdp_b),
+  stock_t |> dplyr::select(run_id, material, comp, M_a, M_b, gdp_a, gdp_b)
 ) |>
   dplyr::group_by(run_id, material) |>
   dplyr::mutate(Mtot_a = sum(M_a), Mtot_b = sum(M_b)) |>
   dplyr::ungroup() |>
   dplyr::mutate(
-    L_c = dplyr::if_else(abs(M_b - M_a) < 1e-12, M_a, (M_b - M_a) / (log(M_b) - log(M_a))),
-    L_tot = dplyr::if_else(abs(Mtot_b - Mtot_a) < 1e-12, Mtot_a, (Mtot_b - Mtot_a) / (log(Mtot_b) - log(Mtot_a))),
+    I_a = M_a / gdp_a,
+    I_b = M_b / gdp_b,
+    Itot_a = Mtot_a / gdp_a,
+    Itot_b = Mtot_b / gdp_b,
+    L_c = dplyr::if_else(abs(log(I_b / I_a)) < 1e-10, I_a, (I_b - I_a) / log(I_b / I_a)),
+    L_tot = dplyr::if_else(abs(log(Itot_b / Itot_a)) < 1e-10, Itot_a, (Itot_b - Itot_a) / log(Itot_b / Itot_a)),
     k = L_c / L_tot * 100 / T_YRS
   ) |>
   dplyr::select(run_id, material, comp, k, Mtot_a, Mtot_b)
+
+# Shared drivers: world log changes with weight 1, identical for every material
+drv_terms <- dplyr::bind_rows(
+  flow_c |> dplyr::select(run_id, material, pop_a, pop_b, gdp_a, gdp_b),
+  stock_t |> dplyr::select(run_id, material, pop_a, pop_b, gdp_a, gdp_b)
+) |>
+  dplyr::distinct(run_id, material, .keep_all = TRUE) |>
+  dplyr::transmute(
+    run_id, material,
+    Population = 100 / T_YRS * log(pop_b / pop_a),
+    `GDP per capita` = 100 / T_YRS * log((gdp_b / pop_b) / (gdp_a / pop_a))
+  ) |>
+  tidyr::pivot_longer(c(Population, `GDP per capita`), names_to = "term", values_to = "v")
 
 flow_terms <- flow_c |>
   dplyr::inner_join(mat_comp |> dplyr::select(run_id, material, comp, k), by = c("run_id", "material", "comp")) |>
   dplyr::transmute(
     run_id, material, comp,
-    Population = k * log(pop_b / pop_a),
-    `GDP per capita` = k * log((gdp_b / pop_b) / (gdp_a / pop_a)),
     int = k * log((M_b / gdp_b) / (M_a / gdp_a))
   ) |>
-  tidyr::pivot_longer(c(Population, `GDP per capita`, int), names_to = "term", values_to = "v") |>
+  tidyr::pivot_longer(int, names_to = "term", values_to = "v") |>
   dplyr::mutate(term = dplyr::if_else(term == "int", paste0("M/G: ", comp), term)) |>
   dplyr::select(run_id, material, term, v)
 
@@ -315,8 +341,6 @@ stock_terms <- stock_t |>
   ) |>
   dplyr::transmute(
     run_id, material, comp,
-    Population = k * log(pop_b / pop_a),
-    `GDP per capita` = k * log((gdp_b / pop_b) / (gdp_a / pop_a)),
     `Lifetime retirement rate` = k * log((Out_b / S_b) / (Out_a / S_a)),
     `Stock growth` = k * log((In_b / Out_b) / (In_a / Out_a)),
     rec = k * d_drate,
@@ -389,7 +413,7 @@ caps_terms <- mat_raw |>
   ) |>
   dplyr::select(run_id, material, term, v)
 
-s25 <- dplyr::bind_rows(flow_terms, stock_terms, sg_terms, caps_terms) |>
+s25 <- dplyr::bind_rows(drv_terms, flow_terms, stock_terms, sg_terms, caps_terms) |>
   dplyr::group_by(run_id, material, term) |>
   dplyr::summarise(pct_yr = sum(v), .groups = "drop") |>
   dplyr::bind_rows(
@@ -397,6 +421,18 @@ s25 <- dplyr::bind_rows(flow_terms, stock_terms, sg_terms, caps_terms) |>
       dplyr::distinct(run_id, material, Mtot_a, Mtot_b) |>
       dplyr::transmute(run_id, material, term = "Total", pct_yr = 100 / T_YRS * log(Mtot_b / Mtot_a))
   )
+
+# Check: shared drivers identical across materials (log rates), per run
+cat("  S25 shared drivers, max spread across materials per run (log rate, %/yr):\n")
+print(
+  s25 |>
+    dplyr::filter(term %in% c("Population", "GDP per capita")) |>
+    dplyr::group_by(run_id, term) |>
+    dplyr::summarise(spread = max(pct_yr) - min(pct_yr), .groups = "drop") |>
+    dplyr::group_by(term) |>
+    dplyr::summarise(max_spread = max(spread), .groups = "drop") |>
+    as.data.frame()
+)
 
 # Log growth -> CAGR, per run x material (as in STEP 1)
 s25 <- s25 |>
@@ -416,6 +452,26 @@ resid25 <- s25 |>
   dplyr::group_by(run_id, material) |>
   dplyr::summarise(r = sum(pct_yr[term != "Total"]) - pct_yr[term == "Total"], .groups = "drop")
 cat(sprintf("  S25 identity check: max |sum of terms - total| = %.2e %%/yr\n", max(abs(resid25$r))))
+# After CAGR conversion the shared drivers differ only by each material's (e^g - 1)/g factor
+cat("  S25 shared drivers after CAGR conversion: per-run max spread and spread of the means (%/yr):\n")
+print(
+  s25 |>
+    dplyr::filter(term %in% c("Population", "GDP per capita")) |>
+    dplyr::group_by(run_id, term) |>
+    dplyr::summarise(spread = max(pct_yr) - min(pct_yr), .groups = "drop") |>
+    dplyr::group_by(term) |>
+    dplyr::summarise(max_run_spread = max(spread), .groups = "drop") |>
+    dplyr::left_join(
+      s25 |>
+        dplyr::filter(term %in% c("Population", "GDP per capita")) |>
+        dplyr::group_by(material, term) |>
+        dplyr::summarise(m = mean(pct_yr), .groups = "drop") |>
+        dplyr::group_by(term) |>
+        dplyr::summarise(mean_spread = max(m) - min(m), .groups = "drop"),
+      by = "term"
+    ) |>
+    as.data.frame()
+)
 print(
   s25 |>
     dplyr::group_by(material, term) |>
@@ -473,8 +529,8 @@ print(s22 |> dplyr::mutate(dplyr::across(c(elasticity, r2), ~ round(.x, 3))) |> 
 
 readr::write_csv(c3_long, "Parameters/Intermediate/Figure5_Alt1_Decomposition.csv")
 readr::write_csv(s25, "Parameters/Intermediate/FigureS25_DecompositionByMaterial.csv")
-readr::write_csv(s22, "Parameters/Intermediate/FigureS22_GDPElasticity.csv")
-cat("\n  Saved: Figure5_Alt1_Decomposition.csv, FigureS25_DecompositionByMaterial.csv, FigureS22_GDPElasticity.csv\n")
+readr::write_csv(s22, "Parameters/Intermediate/FigureGDPElasticity.csv")
+cat("\n  Saved: Figure5_Alt1_Decomposition.csv, FigureS25_DecompositionByMaterial.csv, FigureGDPElasticity.csv\n")
 cat("=== Figure 5 - Alt1 - Prepare Data done ===\n")
 
 # EoF

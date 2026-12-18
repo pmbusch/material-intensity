@@ -1,5 +1,5 @@
 ## =============================================================================
-## S01-S02 - CumulativeIntensityCurve.R  -> Supporting Figure S01 (two panels)
+## ExtFig01 - CumulativeIntensityCurve.R  -> Extended Data Figure 1 (two panels)
 ## Step curves, each region rectangle stacked by material group (2024):
 ##   a) regions sorted high→low by DMC per capita, X = cumulative population
 ##   b) regions sorted high→low by DMC per GDP,    X = cumulative GDP
@@ -188,11 +188,11 @@ p_gdp <- ggplot(df_rect_gdp) +
 p_pop + p_gdp + patchwork::plot_annotation(tag_levels = "a") &
   theme(plot.tag = element_text(face = "bold"))
 
-ggsave("Figures/Supporting-Figures/S01_CumulativeIntensityCurve.png", ggplot2::last_plot(), width = 17, height = 8.7, units = "cm", dpi = 600)
-ggsave("Figures/SVG/Supporting-Figures/S01_CumulativeIntensityCurve.svg", ggplot2::last_plot(), width = 17, height = 8.7, units = "cm")
-clean_svg("Figures/SVG/Supporting-Figures/S01_CumulativeIntensityCurve.svg")
+ggsave("Figures/Ext-Data-Figures/ExtFig01_CumulativeIntensityCurve.png", ggplot2::last_plot(), width = 17, height = 8.7, units = "cm", dpi = 600)
+ggsave("Figures/SVG/Ext-Data-Figures/ExtFig01_CumulativeIntensityCurve.svg", ggplot2::last_plot(), width = 17, height = 8.7, units = "cm")
+clean_svg("Figures/SVG/Ext-Data-Figures/ExtFig01_CumulativeIntensityCurve.svg")
 
 # Save figure data, one file per panel
-dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-write_csv(df_rect, "Figures/Supporting-Figures/RawData/S01a_PerCapita.csv")
-write_csv(df_rect_gdp, "Figures/Supporting-Figures/RawData/S01b_PerGDP.csv")
+dir.create("Figures/Ext-Data-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
+write_csv(df_rect, "Figures/Ext-Data-Figures/RawData/ExtFig01a_PerCapita.csv")
+write_csv(df_rect_gdp, "Figures/Ext-Data-Figures/RawData/ExtFig01b_PerGDP.csv")

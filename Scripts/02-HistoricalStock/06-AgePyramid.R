@@ -112,6 +112,8 @@ p_pyramid <- pyramid_data %>%
   annotate("text", x =  (x_lim / 2), y = Inf, label = paste0("Civil infrastructure\n",round(filter(total_stock,end_use=="Civil infrastructure")$stock_Gt)," Gt"), hjust = 0.5, vjust = -0.5, fontface = "bold", size = 3, colour = "grey20") +
   # fmt: skip
   annotate("text", x = 0,            y = Inf, label = "Age",                 hjust = 0.5, vjust = -0.5, fontface = "bold", size = 3, colour = "grey20") +
+  # Label for the left marginal age-profile lines, vertical, just outside them
+  annotate("text", x = -x_lim, y = (nrow(age_ticks_df) + 1) / 2, label = "Age profiles", angle = 90, hjust = 0.5, vjust = -0.3, size = pb_annot_size("largeFont"), colour = "grey20") +
   scale_x_continuous(
     limits = c(-x_lim, x_lim),
     breaks = c(-(gap + c(100, 50, 0)), gap + c(0, 50, 100)),
@@ -145,12 +147,12 @@ p_pyramid <- pyramid_data %>%
 p_pyramid
 
 # fmt: skip
-ggsave("Figures/Supporting-Figures/S07_AgeProfile_2024.png", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
+ggsave("Figures/Ext-Data-Figures/ExtFig03_AgeProfile_2024.png", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
 # fmt: skip
-ggsave("Figures/SVG/Supporting-Figures/S07_AgeProfile_2024.svg", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
-clean_svg("Figures/SVG/Supporting-Figures/S07_AgeProfile_2024.svg")
-dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-readr::write_csv(pyramid_data, "Figures/Supporting-Figures/RawData/S07_AgeProfile_2024.csv")
+ggsave("Figures/SVG/Ext-Data-Figures/ExtFig03_AgeProfile_2024.svg", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
+clean_svg("Figures/SVG/Ext-Data-Figures/ExtFig03_AgeProfile_2024.svg")
+dir.create("Figures/Ext-Data-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
+readr::write_csv(pyramid_data, "Figures/Ext-Data-Figures/RawData/ExtFig03_AgeProfile_2024.csv")
 
 # -- Plot 2: 2024 age distribution faceted by region (Buildings vs Civil infrastructure) --------------------------------
 
@@ -389,8 +391,8 @@ p_pyramid_msl <- pyramid_data_msl %>%
 p_pyramid_msl
 
 # fmt: skip
-ggsave("Figures/Supporting-Figures/S08_AgeProfile_2024_MSL.png", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
+ggsave("Figures/Stocks/AgeProfile_2024_MSL.png", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
 # fmt: skip
-ggsave("Figures/SVG/Supporting-Figures/S08_AgeProfile_2024_MSL.svg", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
-clean_svg("Figures/SVG/Supporting-Figures/S08_AgeProfile_2024_MSL.svg")
-readr::write_csv(pyramid_data_msl, "Figures/Supporting-Figures/RawData/S08_AgeProfile_2024_MSL.csv")
+ggsave("Figures/SVG/Stocks/AgeProfile_2024_MSL.svg", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
+clean_svg("Figures/SVG/Stocks/AgeProfile_2024_MSL.svg")
+readr::write_csv(pyramid_data_msl, "Figures/Stocks/RawData/AgeProfile_2024_MSL.csv")

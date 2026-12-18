@@ -1,4 +1,4 @@
-## S12 - TimeSeriesProjection.R  -> Supporting Figure S12
+## TimeSeriesProjection.R  -> Figures/Simulation/TimeSeriesProjection.png (not in SI)
 ## 4x2 figure, one row per material group (Biomass, Fossil fuels, Metal ores,
 ## Non-metallic minerals):
 ##   left column  - spaghetti of primary consumption 1990-2060 (MC runs),
@@ -649,22 +649,22 @@ fig5 <- patchwork::wrap_plots(
     plot.tag.location = "panel"
   )
 
-ggsave("Figures/Supporting-Figures/S12_TimeSeriesProjection.png", fig5, units = "cm", dpi = 600, width = 18, height = 8.7 * 4)
-ggsave("Figures/SVG/Supporting-Figures/S12_TimeSeriesProjection.svg", fig5, units = "cm", width = 18, height = 8.7 * 4)
-group_svg_layers("Figures/SVG/Supporting-Figures/S12_TimeSeriesProjection.svg")
+ggsave("Figures/Simulation/TimeSeriesProjection.png", fig5, units = "cm", dpi = 600, width = 18, height = 8.7 * 4)
+ggsave("Figures/SVG/Simulation/TimeSeriesProjection.svg", fig5, units = "cm", width = 18, height = 8.7 * 4)
+group_svg_layers("Figures/SVG/Simulation/TimeSeriesProjection.svg")
 
 # Save figure data: left column = runs + history per material group; right column = run inputs
-dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
+dir.create("Figures/Simulation/RawData/", showWarnings = FALSE, recursive = TRUE)
 readr::write_csv(
   dplyr::bind_rows(
     hist_4mat |> dplyr::mutate(series = "historical"),
     proj_4mat |> dplyr::mutate(series = "projection", path_class = as.character(path_class))
   ),
-  "Figures/Supporting-Figures/RawData/S12_left_PrimaryConsumption.csv"
+  "Figures/Simulation/RawData/TimeSeriesProjection_left_PrimaryConsumption.csv"
 )
 readr::write_csv(
   dplyr::bind_rows(scatter_biomass, scatter_fossil, scatter_metal, scatter_mineral) |> dplyr::mutate(path_class = as.character(path_class)),
-  "Figures/Supporting-Figures/RawData/S12_right_RunInputs.csv"
+  "Figures/Simulation/RawData/TimeSeriesProjection_right_RunInputs.csv"
 )
 
 # EoF

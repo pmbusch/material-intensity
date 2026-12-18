@@ -1,7 +1,7 @@
 ## =============================================================================
-## S15 - RegionContribution.R  -> Supporting Figure S15
+## RegionContribution.R  -> Figures/Simulation/RegionMixShares.png (not in SI)
 ## Regional composition figures across the MC uncertainty space.
-## Same structure as S13-S14 - MaterialContribution.R, but stacked fill = region
+## Same structure as Supporting-Figures/S10 - MaterialContribution.R, but stacked fill = region
 ## (PALETTE_REGIONS, 8 levels) instead of material category.
 ##
 ## Part A — Contribution by DMC level: stacked area showing how the regional
@@ -258,12 +258,12 @@ ggplot(share_stack, aes(x = year, fill = region, colour = region)) +
   theme_pb_large()
 
 # fmt: skip
-ggsave("Figures/Supporting-Figures/S15_RegionMixShares.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7)
-ggsave("Figures/SVG/Supporting-Figures/S15_RegionMixShares.svg", ggplot2::last_plot(), units = "cm", width = 8.7 * 2, height = 8.7)
-clean_svg("Figures/SVG/Supporting-Figures/S15_RegionMixShares.svg")
-dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-write_csv(share_stack, "Figures/Supporting-Figures/RawData/S15_RegionMixShares.csv")
-cat("  Saved: Figures/Supporting-Figures/S15_RegionMixShares.png\n")
+ggsave("Figures/Simulation/RegionMixShares.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7)
+ggsave("Figures/SVG/Simulation/RegionMixShares.svg", ggplot2::last_plot(), units = "cm", width = 8.7 * 2, height = 8.7)
+clean_svg("Figures/SVG/Simulation/RegionMixShares.svg")
+dir.create("Figures/Simulation/RawData/", showWarnings = FALSE, recursive = TRUE)
+write_csv(share_stack, "Figures/Simulation/RawData/RegionMixShares.csv")
+cat("  Saved: Figures/Simulation/RegionMixShares.png\n")
 
 # =============================================================================
 # FIGURE 4 — Absolute Gt/yr with P25–P75 band per region

@@ -1,8 +1,8 @@
 ## =============================================================================
-## S11 - FlowTimeSeries.R  -> Supporting Figure S11
+## FlowTimeSeries.R  -> Figures/Simulation/FlowTimeSeries.png (not in SI)
 ## Envelope time series of global total DMC, primary consumption,
 ## secondary supply, and in-use stock across MC runs.
-## Saves: Figures/Supporting-Figures/S11_FlowTimeSeries.png
+## Saves: Figures/Simulation/FlowTimeSeries.png
 ## =============================================================================
 
 source("Scripts/00-Libraries.R", encoding = "UTF-8")
@@ -89,12 +89,12 @@ ggplot(ts_env, aes(x = year)) +
   theme(plot.margin = margin(5.5, 42, 5.5, 5.5))
 
 # fmt: skip
-ggsave("Figures/Supporting-Figures/S11_FlowTimeSeries.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7 * 2)
-ggsave("Figures/SVG/Supporting-Figures/S11_FlowTimeSeries.svg", ggplot2::last_plot(), units = "cm", width = 8.7 * 2, height = 8.7 * 2)
-clean_svg("Figures/SVG/Supporting-Figures/S11_FlowTimeSeries.svg")
-dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-write_csv(ts_env, "Figures/Supporting-Figures/RawData/S11_FlowTimeSeries.csv")
-cat("  Saved: Figures/Supporting-Figures/S11_FlowTimeSeries.png\n")
+ggsave("Figures/Simulation/FlowTimeSeries.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7 * 2)
+ggsave("Figures/SVG/Simulation/FlowTimeSeries.svg", ggplot2::last_plot(), units = "cm", width = 8.7 * 2, height = 8.7 * 2)
+clean_svg("Figures/SVG/Simulation/FlowTimeSeries.svg")
+dir.create("Figures/Simulation/RawData/", showWarnings = FALSE, recursive = TRUE)
+write_csv(ts_env, "Figures/Simulation/RawData/FlowTimeSeries.csv")
+cat("  Saved: Figures/Simulation/FlowTimeSeries.png\n")
 cat("=== Done ===\n")
 
 # EoF

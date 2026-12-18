@@ -656,23 +656,26 @@ stock_env <- stock_env |>
   )
 
 
-# ── SECTION F3: Median-run composition bars for panels g/h --------------------
-# One stacked bar right of each panel at PROJ_END: the run whose PROJ_END total
-# is closest to the median across runs, split by material (g) or end use (h);
-# stacked in the same order as the historical areas, labelled with % shares.
+# ── SECTION F3: Near-median composition bars for panels g/h -------------------
+# One stacked bar right of each panel at PROJ_END: the composition averaged over
+# every run whose PROJ_END total is within NEAR_MEDIAN_TOL of the median across
+# runs (not one run's mix), split by material (g) or end use (h), stacked to the
+# median total in the same order as the historical areas, labelled with % shares.
 
-cat("F3: Median-run composition bars\n")
+cat("F3: Near-median composition bars\n")
+
+NEAR_MEDIAN_TOL <- 0.02 # runs within +/-2% of the median PROJ_END total
 
 run_total_g <- results |>
   filter(year == PROJ_END) |>
   group_by(run_id) |>
   summarise(v = sum(primary_consumption_Mt, na.rm = TRUE), .groups = "drop")
-median_run_g <- run_total_g$run_id[which.min(abs(run_total_g$v - median(run_total_g$v)))]
+near_runs_g <- run_total_g$run_id[abs(run_total_g$v / median(run_total_g$v) - 1) <= NEAR_MEDIAN_TOL]
 
-# One bar at PROJ_END, outside the box (median run); the HIST_END composition is
+# One bar at PROJ_END, outside the box; the HIST_END composition is
 # labelled directly on the historical stack (hist_lab_g / hist_lab_h below)
 bar_g <- results |>
-  filter(year == PROJ_END, run_id == median_run_g) |>
+  filter(year == PROJ_END, run_id %in% near_runs_g) |>
   mutate(
     mat_group = case_when(
       material_group == "biomass" ~ "Biomass",
@@ -681,9 +684,13 @@ bar_g <- results |>
       material_group == "nonmetallic_minerals" ~ "Non-metallic minerals"
     )
   ) |>
+  group_by(run_id, year, mat_group) |>
+  summarise(v = sum(primary_consumption_Mt, na.rm = TRUE), .groups = "drop") |>
+  group_by(run_id) |>
+  mutate(run_share = v / sum(v)) |>
   group_by(year, mat_group) |>
-  summarise(v = sum(primary_consumption_Mt, na.rm = TRUE) / 1e3, .groups = "drop") |>
-  mutate(mat_group = factor(mat_group, levels = mat_order)) |>
+  summarise(share = mean(run_share), .groups = "drop") |>
+  mutate(v = share * median(run_total_g$v) / 1e3, mat_group = factor(mat_group, levels = mat_order)) |>
   # last factor level at the bottom, as in the stacked historical area
   arrange(year, desc(mat_group)) |>
   group_by(year) |>
@@ -695,10 +702,10 @@ run_total_h <- results |>
   filter(year == PROJ_END, material_group %in% c("metal_ores", "nonmetallic_minerals")) |>
   group_by(run_id) |>
   summarise(v = sum(in_use_stock_Mt, na.rm = TRUE), .groups = "drop")
-median_run_h <- run_total_h$run_id[which.min(abs(run_total_h$v - median(run_total_h$v)))]
+near_runs_h <- run_total_h$run_id[abs(run_total_h$v / median(run_total_h$v) - 1) <= NEAR_MEDIAN_TOL]
 
 bar_h <- results |>
-  filter(year == PROJ_END, run_id == median_run_h, material_group %in% c("metal_ores", "nonmetallic_minerals")) |>
+  filter(year == PROJ_END, run_id %in% near_runs_h, material_group %in% c("metal_ores", "nonmetallic_minerals")) |>
   mutate(
     end_use_label = case_when(
       material_key %in% c("Residential", "Non-residential") ~ "Buildings",
@@ -708,8 +715,13 @@ bar_h <- results |>
       material_key == "Power sector" ~ "Power sector"
     )
   ) |>
+  group_by(run_id, year, end_use_label) |>
+  summarise(v = sum(in_use_stock_Mt, na.rm = TRUE), .groups = "drop") |>
+  group_by(run_id) |>
+  mutate(run_share = v / sum(v)) |>
   group_by(year, end_use_label) |>
-  summarise(v = sum(in_use_stock_Mt, na.rm = TRUE) / 1e6, .groups = "drop") |>
+  summarise(share = mean(run_share), .groups = "drop") |>
+  mutate(v = share * median(run_total_h$v) / 1e6) |>
   # Power sector (not in the historical stacked area) on top of the historical end-use order
   mutate(end_use_label = factor(end_use_label, levels = c("Power sector", enduse_order))) |>
   arrange(year, desc(end_use_label)) |>
@@ -719,7 +731,7 @@ bar_h <- results |>
   mutate(x0 = PROJ_END + 1)
 stopifnot(!anyNA(bar_g$mat_group), !anyNA(bar_h$end_use_label))
 
-cat("  Median run (g):", median_run_g, "| (h):", median_run_h, "\n")
+cat("  Runs within", NEAR_MEDIAN_TOL * 100, "% of the median total -- (g):", length(near_runs_g), "| (h):", length(near_runs_h), "\n")
 
 # HIST_END shares, written on the historical stacked areas (same stacking order)
 hist_lab_g <- dmc_total_hist |>
@@ -995,11 +1007,23 @@ p3 <- ggplot() +
     ),
     color = NA
   ) +
+  # Fixed label spots and angles (from the hand-edited SVG), next to each line
   geom_text(
-    data = bio_labels,
-    aes(x = LABEL_YEAR, y = mg, colour = material_category, label = label_x, angle = angle),
-    size = LABEL_SZ, show.legend = FALSE,
-    nudge_y = c(0.01,0.01,0.018,0.01,0.01), nudge_x = c(5, 0, 0, 3, 0) # Crop Residues / Other biomass: clear of the left border
+    data = bio_labels |>
+      dplyr::select(material_category, label_x) |>
+      dplyr::inner_join(
+        tibble::tribble(
+          ~label_x, ~x, ~y, ~angle,
+          "Grazed biomass", 1982, 0.155, -50,
+          "Crops", 1979, 0.116, -9,
+          "Crop Residues", 1985, 0.089, -12,
+          "Wood", 1982.5, 0.055, -15,
+          "Other biomass", 1985, 0.011, 0
+        ),
+        by = "label_x"
+      ),
+    aes(x = x, y = y, colour = material_category, label = label_x, angle = angle),
+    size = LABEL_SZ, show.legend = FALSE
   ) +
   present_line +
   x_sc +
@@ -1010,7 +1034,7 @@ p3 <- ggplot() +
   scale_colour_manual(values = PALETTE_MATERIALS, guide = "none") +
   scale_fill_manual(values = PALETTE_MATERIALS, guide = "none") +
   panel_tag("c", side = "right") +
-  labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "M/G Biomass") +
+  labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "Biomass material flow intensity") +
   theme_pb_large() +
   FONT_BUMP
 
@@ -1048,10 +1072,17 @@ p4 <- ggplot() +
     ),
     color = NA
   ) +
+  # Fixed label spots and angles (from the hand-edited SVG), next to each line
   geom_text(
-    data = fossil_labels,
-    aes(x = LABEL_YEAR, y = mg, colour = material_category, label = material_category, angle = angle),
-    size = LABEL_SZ, show.legend = FALSE, nudge_y = c(0.008, 0.01, 0.008,-0.015),nudge_x=2,
+    data = tibble::tribble(
+      ~material_category, ~x, ~y, ~angle,
+      "Coal", 1984, 0.099, 0,
+      "Petroleum", 1987.4, 0.053, -17,
+      "Natural Gas", 1982, 0.0295, 0,
+      "Other fossil fuels", 1987, 0.008, 0
+    ),
+    aes(x = x, y = y, colour = material_category, label = material_category, angle = angle),
+    size = LABEL_SZ, show.legend = FALSE
   ) +
   present_line +
   x_sc +
@@ -1062,7 +1093,7 @@ p4 <- ggplot() +
   scale_colour_manual(values = PALETTE_MATERIALS, guide = "none") +
   scale_fill_manual(values = PALETTE_MATERIALS, guide = "none") +
   panel_tag("e", side = "right") +
-  labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "M/G Fossil fuels") +
+  labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "Fossil fuels material flow intensity") +
   theme_pb_large() +
   FONT_BUMP
 
@@ -1106,18 +1137,28 @@ p5 <- ggplot() +
   # near-zero lines (packaging, durables, power sector) share one row above them
   geom_text(
     data = tibble::tribble(
-      ~end_use_label, ~x, ~y,
-      "Civil eng.", 1985, 0.103,
-      "Residential Bldg", 1983, 0.066,
-      "Machinery", 2004, 0.075,
-      "Non-residential Bldg", 1990, 0.040,
-      "Vehicles", 1990, 0.023,
-      "Packaging", 1978, 0.0135,
-      "Durables", 1997, 0.0135,
-      "Power sector", 2019, 0.0135
+      ~end_use_label, ~x, ~y, ~angle,
+      "Civil eng.", 1985, 0.103, 0,
+      "Residential Bldg", 1993, 0.068, 0,
+      "Machinery", 2014.5, 0.054, 0,
+      "Non-residential Bldg", 1998, 0.0376, -14,
+      "Vehicles", 1978.5, 0.0356, 7.6,
+      "Packaging", 1981.3, 0.0207, 0,
+      "Durables", 1988.1, 0.0133, 0,
+      "Power sector", 2010.9, 0.0124, 0
     ),
-    aes(x = x, y = y, label = end_use_label, colour = end_use_label),
+    aes(x = x, y = y, label = end_use_label, colour = end_use_label, angle = angle),
     size = LABEL_SZ, show.legend = FALSE
+  ) +
+  # Leader lines from the Packaging / Power sector labels to their near-zero lines
+  geom_segment(
+    data = tibble::tribble(
+      ~end_use_label, ~x, ~y, ~xend, ~yend,
+      "Packaging", 1977.4, 0.0157, 1981.9, 0.0005,
+      "Power sector", 2010.6, 0.0090, 2013.9, 0.0031
+    ),
+    aes(x = x, y = y, xend = xend, yend = yend, colour = end_use_label),
+    linewidth = 0.18, show.legend = FALSE
   ) +
   present_line +
   x_sc +
@@ -1128,7 +1169,7 @@ p5 <- ggplot() +
   scale_colour_manual(values = PALETTE_SUBENDUSE, guide = "none") +
   scale_fill_manual(values = PALETTE_SUBENDUSE, guide = "none") +
   panel_tag("d", side = "right") +
-  labs(x = "", y = "Metal stock per GDP (kg metal/$)", title = "S/G Metals") + # stock is metal mass, not ore
+  labs(x = "", y = "Metal stock per GDP (kg metal/$)", title = "Metals stock intensity") + # stock is metal mass, not ore
   theme_pb_large() +
   FONT_BUMP
 
@@ -1173,13 +1214,17 @@ p6 <- ggplot() +
     data = tibble::tribble(
       ~end_use_label, ~x, ~y, ~angle,
       "Roads", 1993, 3.75, 0,
-      "Residential Bldg", 1997, 1.95, 25,
-      "Non-residential Bldg", 1993, 0.95, 0,
-      "Civil eng.", 2013, 1.3, 0
+      "Residential Bldg", 1998.2, 1.89, 25,
+      "Non-residential Bldg", 1987.9, 1.04, 19.3,
+      "Civil eng.", 2015.6, 1.46, 22.8,
+      "Vehicles", 1979, 0.26, 0,
+      "Power sector", 2007.3, 0.23, 0
     ),
     aes(x = x, y = y, label = end_use_label, colour = end_use_label, angle = angle),
     size = LABEL_SZ, show.legend = FALSE
   ) +
+  # Leader from the Vehicles label to its near-zero line
+  annotate("segment", x = 1980, y = 0.144, xend = 1982.3, yend = 0, colour = PALETTE_SUBENDUSE[["Vehicles"]], alpha = 0.5, linewidth = 0.18) +
   present_line +
   x_sc +
   scale_y_continuous(breaks = seq(0, 4, 0.5), labels = function(x) {
@@ -1189,7 +1234,7 @@ p6 <- ggplot() +
   scale_colour_manual(values = PALETTE_SUBENDUSE, guide = "none") +
   scale_fill_manual(values = PALETTE_SUBENDUSE, guide = "none") +
   panel_tag("f") +
-  labs(x = "", y = "Stock per GDP (kg/$)", title = "S/G Non-metallic minerals") +
+  labs(x = "", y = "Stock per GDP (kg/$)", title = "Non-metallic minerals stock intensity") +
   theme_pb_large() +
   FONT_BUMP
 
@@ -1203,12 +1248,24 @@ p7 <- ggplot() +
     position = "stack", alpha = 0.5, colour = NA
   ) +
   geom_line(data = dmc_total_hist_sum, aes(x = year, y = DMC_Gt), colour = "black", linewidth = HIST_LW) +
+  # Fixed label spots and angles (from the hand-edited SVG)
   geom_text(
-    data = dmc_stack_labels,
-    aes(x = STACK_LABEL_YEAR, y = label_y, label = label, colour = mat_group),
-    angle = c(0, 15, 20, 10), nudge_x = c(0, 0, 6, -12),
+    data = dmc_stack_labels |>
+      dplyr::select(mat_group, label) |>
+      dplyr::inner_join(
+        tibble::tribble(
+          ~label, ~x, ~y, ~angle,
+          "Non-metallic minerals", 2002.5, 6.7, 0,
+          "Biomass", 2004.9, 37.4, 25,
+          "Fossil fuels", 2007.8, 59.2, 33,
+          "Metal ores", 2000.5, 67.3, 30.5
+        ),
+        by = "label"
+      ),
+    aes(x = x, y = y, label = label, colour = mat_group, angle = angle),
     size = LABEL_SZ, hjust = 0.5, vjust = 0.5, fontface = "bold", show.legend = FALSE
   ) +
+  annotate("segment", x = 2001.8, y = 64.7, xend = 2006.5, yend = 64.8, colour = PALETTE_MATERIAL_GROUPS[["Metal ores"]], alpha = 0.5, linewidth = 0.18) +
   geom_ribbon(data = dmc_env, aes(x = year, ymin = p25, ymax = p75), fill = "grey60", alpha = RIBBON_ALPHA_IQR) +
   geom_line(
     data = dmc_env |> filter(year >= HIST_END),
@@ -1217,7 +1274,7 @@ p7 <- ggplot() +
     linewidth = PROJ_LW,
     linetype = "dashed"
   ) +
-  # Median-run PROJ_END composition by material (SECTION F3)
+  # Near-median PROJ_END composition by material (SECTION F3)
   geom_rect(
     data = bar_g,
     aes(xmin = x0, xmax = x0 + SIDE_BAR_W, ymin = ymin, ymax = ymax, fill = mat_group),
@@ -1257,10 +1314,14 @@ p8 <- ggplot() +
     position = "stack", alpha = 0.5, colour = NA
   ) +
   geom_line(data = stock_total_hist_sum, aes(x = year, y = stock_Gt), colour = "black", linewidth = HIST_LW) +
+  # Fixed label spots and angles (from the hand-edited SVG)
   geom_text(
-    data = stock_stack_labels,
-    aes(x = STACK_LABEL_YEAR, y = label_y, label = end_use_label, colour = end_use_label),
-    angle = c(0, 15),nudge_x=c(2,10),nudge_y=c(0,0.2),
+    data = tibble::tribble(
+      ~end_use_label, ~x, ~y, ~angle,
+      "Civil infrastructure", 2004.8, 0.115, 0,
+      "Buildings", 2014.3, 0.752, 23
+    ),
+    aes(x = x, y = y, label = end_use_label, colour = end_use_label, angle = angle),
     size = LABEL_SZ, hjust = 0.5, vjust = 0.5, fontface = "bold", show.legend = FALSE
   ) +
   geom_ribbon(data = stock_env, aes(x = year, ymin = p25, ymax = p75), fill = "grey60", alpha = RIBBON_ALPHA_IQR) +
@@ -1271,7 +1332,7 @@ p8 <- ggplot() +
     linewidth = PROJ_LW,
     linetype = "dashed"
   ) +
-  # Median-run PROJ_END composition by end use (SECTION F3)
+  # Near-median PROJ_END composition by end use (SECTION F3)
   geom_rect(
     data = bar_h,
     aes(xmin = x0, xmax = x0 + SIDE_BAR_W, ymin = ymin, ymax = ymax, fill = end_use_label),
@@ -1319,7 +1380,7 @@ cat("  Saved: Figures/Fig2 - Assumptions.png\n")
 
 
 ## Save figure data, one file per panel ----------------------------------------
-## series = historical | projection (MC envelope) | range_2060 | median_run_2060
+## series = historical | projection (MC envelope) | range_2060 | near_median_2060 (mean shares of runs within 2% of the median total)
 
 dir.create("Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
 
@@ -1369,7 +1430,7 @@ readr::write_csv(
   dplyr::bind_rows(
     dmc_total_hist |> dplyr::mutate(series = "historical"),
     dmc_env |> dplyr::mutate(series = "projection"),
-    bar_g |> dplyr::mutate(series = "median_run_2060")
+    bar_g |> dplyr::mutate(series = "near_median_2060")
   ),
   "Figures/RawData/fig2g.csv"
 )
@@ -1377,7 +1438,7 @@ readr::write_csv(
   dplyr::bind_rows(
     stock_total_hist |> dplyr::mutate(series = "historical"),
     stock_env |> dplyr::mutate(series = "projection"),
-    bar_h |> dplyr::mutate(series = "median_run_2060")
+    bar_h |> dplyr::mutate(series = "near_median_2060")
   ),
   "Figures/RawData/fig2h.csv"
 )

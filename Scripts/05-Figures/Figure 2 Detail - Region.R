@@ -663,7 +663,7 @@ for (rg in REGIONS) {
     scale_colour_manual(values = PALETTE_MATERIALS, guide = "none") +
     scale_fill_manual(values = PALETTE_MATERIALS, guide = "none") +
     panel_tag("c", side = "right") +
-    labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "M/G Biomass") +
+    labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "Biomass material flow intensity") +
     theme_pb_large() +
     FONT_BUMP
 
@@ -685,7 +685,7 @@ for (rg in REGIONS) {
     scale_colour_manual(values = PALETTE_MATERIALS, guide = "none") +
     scale_fill_manual(values = PALETTE_MATERIALS, guide = "none") +
     panel_tag("e", side = "right") +
-    labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "M/G Fossil fuels") +
+    labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "Fossil fuels material flow intensity") +
     theme_pb_large() +
     FONT_BUMP
 
@@ -707,7 +707,7 @@ for (rg in REGIONS) {
     scale_colour_manual(values = PALETTE_SUBENDUSE, guide = "none") +
     scale_fill_manual(values = PALETTE_SUBENDUSE, guide = "none") +
     panel_tag("d", side = "right") +
-    labs(x = "", y = "Stock per GDP (kg/$)", title = "S/G Metal ores") +
+    labs(x = "", y = "Stock per GDP (kg/$)", title = "Metals stock intensity") +
     theme_pb_large() +
     FONT_BUMP
 
@@ -729,7 +729,7 @@ for (rg in REGIONS) {
     scale_colour_manual(values = PALETTE_SUBENDUSE, guide = "none") +
     scale_fill_manual(values = PALETTE_SUBENDUSE, guide = "none") +
     panel_tag("f") +
-    labs(x = "", y = "Stock per GDP (kg/$)", title = "S/G Non-metallic minerals") +
+    labs(x = "", y = "Stock per GDP (kg/$)", title = "Non-metallic minerals stock intensity") +
     theme_pb_large() +
     FONT_BUMP
 

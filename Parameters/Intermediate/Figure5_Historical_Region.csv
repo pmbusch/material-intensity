@@ -1,0 +1,137 @@
+region,term,hist,year_a,year_b
+East Asia,Population,1.1928291777332198,1970,2024
+East Asia,GDP per capita,4.111338996151422,1970,2024
+East Asia,Biomass per GDP,-1.0587540052444433,1970,2024
+East Asia,Fossil fuels per GDP,-0.07675350767259354,1970,2024
+East Asia,Metal stock per GDP,-0.038030163331347386,1970,2024
+East Asia,Mineral stock per GDP,0.6261750230548315,1970,2024
+East Asia,Metal lifetime retirement rate,0.005148707352883991,1970,2024
+East Asia,Metal stock growth,-0.05612307689251432,1970,2024
+East Asia,Mineral lifetime retirement rate,-0.47190678613284404,1970,2024
+East Asia,Mineral stock growth,0.033699961130856444,1970,2024
+East Asia,Ferrous recycling,-0.012256097174593505,1970,2024
+East Asia,Non-ferrous recycling,0.003465567973294848,1970,2024
+East Asia,Mineral downcycling rate,-0.07688371927798458,1970,2024
+East Asia,Mineral absorption caps,0,1970,2024
+East Asia,Fe ore grade,0.029550683779167725,1970,2024
+East Asia,Non-Fe ore grade,0.014244794343624998,1970,2024
+East Asia,Total,4.22574555579298,1970,2024
+Europe & Russia,Population,0.34478235173734534,1970,2024
+Europe & Russia,GDP per capita,1.6245990969148936,1970,2024
+Europe & Russia,Biomass per GDP,-0.5970907481284706,1970,2024
+Europe & Russia,Fossil fuels per GDP,-0.45827963688198814,1970,2024
+Europe & Russia,Metal stock per GDP,-0.02246912254568159,1970,2024
+Europe & Russia,Mineral stock per GDP,0.20828425383280263,1970,2024
+Europe & Russia,Metal lifetime retirement rate,0.020199641429067536,1970,2024
+Europe & Russia,Metal stock growth,-0.07453587184166066,1970,2024
+Europe & Russia,Mineral lifetime retirement rate,0.4204806613056114,1970,2024
+Europe & Russia,Mineral stock growth,-1.0835323946414503,1970,2024
+Europe & Russia,Ferrous recycling,-0.0317194916590358,1970,2024
+Europe & Russia,Non-ferrous recycling,0.0014065788741881797,1970,2024
+Europe & Russia,Mineral downcycling rate,-0.3499323166778284,1970,2024
+Europe & Russia,Mineral absorption caps,0,1970,2024
+Europe & Russia,Fe ore grade,0.024967704936691853,1970,2024
+Europe & Russia,Non-Fe ore grade,0.010203680747255377,1970,2024
+Europe & Russia,Total,0.03736438740173931,1970,2024
+Latin America,Population,1.5961054467870768,1970,2024
+Latin America,GDP per capita,1.3978457178231256,1970,2024
+Latin America,Biomass per GDP,-0.7427802271477839,1970,2024
+Latin America,Fossil fuels per GDP,-0.02794786613249032,1970,2024
+Latin America,Metal stock per GDP,0.04046635639452372,1970,2024
+Latin America,Mineral stock per GDP,0.24387429031953617,1970,2024
+Latin America,Metal lifetime retirement rate,0.05172957258475185,1970,2024
+Latin America,Metal stock growth,0.014654532568312176,1970,2024
+Latin America,Mineral lifetime retirement rate,0.10240648644799634,1970,2024
+Latin America,Mineral stock growth,-0.18026102470570377,1970,2024
+Latin America,Ferrous recycling,-0.004187633736773304,1970,2024
+Latin America,Non-ferrous recycling,-0.0012571864053553972,1970,2024
+Latin America,Mineral downcycling rate,-0.028180778937630088,1970,2024
+Latin America,Mineral absorption caps,0,1970,2024
+Latin America,Fe ore grade,0.0057457154171745945,1970,2024
+Latin America,Non-Fe ore grade,0.05330249325470778,1970,2024
+Latin America,Total,2.5215158945314675,1970,2024
+Middle East & North Africa,Population,2.512116557051141,1970,2024
+Middle East & North Africa,GDP per capita,1.1298264287402024,1970,2024
+Middle East & North Africa,Biomass per GDP,-0.44025787180869536,1970,2024
+Middle East & North Africa,Fossil fuels per GDP,0.17634095770071176,1970,2024
+Middle East & North Africa,Metal stock per GDP,0.0638628021039498,1970,2024
+Middle East & North Africa,Mineral stock per GDP,0.8739739920893488,1970,2024
+Middle East & North Africa,Metal lifetime retirement rate,0.02064402658510475,1970,2024
+Middle East & North Africa,Metal stock growth,0.014643260148687342,1970,2024
+Middle East & North Africa,Mineral lifetime retirement rate,-0.05283303371188076,1970,2024
+Middle East & North Africa,Mineral stock growth,0.03860289343723536,1970,2024
+Middle East & North Africa,Ferrous recycling,-0.00296108373992664,1970,2024
+Middle East & North Africa,Non-ferrous recycling,0.015049480770441158,1970,2024
+Middle East & North Africa,Mineral downcycling rate,-0.02420459418928378,1970,2024
+Middle East & North Africa,Mineral absorption caps,0,1970,2024
+Middle East & North Africa,Fe ore grade,0.019146044019014073,1970,2024
+Middle East & North Africa,Non-Fe ore grade,0.009406839252533683,1970,2024
+Middle East & North Africa,Total,4.353356698448585,1970,2024
+North America,Population,0.9707179819768516,1970,2024
+North America,GDP per capita,1.7642613193140695,1970,2024
+North America,Biomass per GDP,-0.4867744295151476,1970,2024
+North America,Fossil fuels per GDP,-0.4911268706617685,1970,2024
+North America,Metal stock per GDP,-0.207897892993028,1970,2024
+North America,Mineral stock per GDP,-0.15936979543192306,1970,2024
+North America,Metal lifetime retirement rate,0.07096092803362594,1970,2024
+North America,Metal stock growth,-0.06509030603090218,1970,2024
+North America,Mineral lifetime retirement rate,0.15568832601187804,1970,2024
+North America,Mineral stock growth,-0.7820581010593969,1970,2024
+North America,Ferrous recycling,-0.02493347665933158,1970,2024
+North America,Non-ferrous recycling,-0.030598688679751202,1970,2024
+North America,Mineral downcycling rate,-0.2608481262716202,1970,2024
+North America,Mineral absorption caps,0,1970,2024
+North America,Fe ore grade,0.017503801259906433,1970,2024
+North America,Non-Fe ore grade,0.045692911534312715,1970,2024
+North America,Total,0.5161275808277743,1970,2024
+Oceania,Population,1.6191075783742002,1970,2024
+Oceania,GDP per capita,1.28350709412318,1970,2024
+Oceania,Biomass per GDP,-1.2882433264827577,1970,2024
+Oceania,Fossil fuels per GDP,-0.19267656944955355,1970,2024
+Oceania,Metal stock per GDP,-0.031075999793438436,1970,2024
+Oceania,Mineral stock per GDP,0.14890353415747004,1970,2024
+Oceania,Metal lifetime retirement rate,0.07759400892527493,1970,2024
+Oceania,Metal stock growth,-0.018152413384241752,1970,2024
+Oceania,Mineral lifetime retirement rate,0.0632191818541534,1970,2024
+Oceania,Mineral stock growth,-0.3819135344688082,1970,2024
+Oceania,Ferrous recycling,-5.20192817654484e-4,1970,2024
+Oceania,Non-ferrous recycling,-0.027654091031630083,1970,2024
+Oceania,Mineral downcycling rate,-0.0639024132406449,1970,2024
+Oceania,Mineral absorption caps,0,1970,2024
+Oceania,Fe ore grade,0.004426703334345182,1970,2024
+Oceania,Non-Fe ore grade,0.09520975276010575,1970,2024
+Oceania,Total,1.2878293128600005,1970,2024
+South Asia,Population,1.8408720382593784,1970,2024
+South Asia,GDP per capita,3.283830527718985,1970,2024
+South Asia,Biomass per GDP,-1.7045958588069299,1970,2024
+South Asia,Fossil fuels per GDP,0.015450701213618493,1970,2024
+South Asia,Metal stock per GDP,0.0034759771494325517,1970,2024
+South Asia,Mineral stock per GDP,-0.19718694783396828,1970,2024
+South Asia,Metal lifetime retirement rate,0.005291219145192386,1970,2024
+South Asia,Metal stock growth,-3.6792705861614963e-4,1970,2024
+South Asia,Mineral lifetime retirement rate,-0.4233646393516266,1970,2024
+South Asia,Mineral stock growth,0.36193994042334754,1970,2024
+South Asia,Ferrous recycling,-0.002284728978734403,1970,2024
+South Asia,Non-ferrous recycling,0.00410584819127209,1970,2024
+South Asia,Mineral downcycling rate,-0.028088780386939162,1970,2024
+South Asia,Mineral absorption caps,0,1970,2024
+South Asia,Fe ore grade,0.009009714295500196,1970,2024
+South Asia,Non-Fe ore grade,0.001867142803477403,1970,2024
+South Asia,Total,3.169954226783389,1970,2024
+Sub-Saharan Africa,Population,2.775980983695306,1970,2024
+Sub-Saharan Africa,GDP per capita,0.3380428903209445,1970,2024
+Sub-Saharan Africa,Biomass per GDP,-0.6323398389955861,1970,2024
+Sub-Saharan Africa,Fossil fuels per GDP,-0.04133281175960933,1970,2024
+Sub-Saharan Africa,Metal stock per GDP,-0.023937673308323765,1970,2024
+Sub-Saharan Africa,Mineral stock per GDP,0.2957494067158161,1970,2024
+Sub-Saharan Africa,Metal lifetime retirement rate,0.048628234497998954,1970,2024
+Sub-Saharan Africa,Metal stock growth,0.01771259980102618,1970,2024
+Sub-Saharan Africa,Mineral lifetime retirement rate,-0.04554787178281209,1970,2024
+Sub-Saharan Africa,Mineral stock growth,-0.19770070038984452,1970,2024
+Sub-Saharan Africa,Ferrous recycling,1.4326035386447258e-5,1970,2024
+Sub-Saharan Africa,Non-ferrous recycling,-0.004769480741137161,1970,2024
+Sub-Saharan Africa,Mineral downcycling rate,-0.009063375252391728,1970,2024
+Sub-Saharan Africa,Mineral absorption caps,0,1970,2024
+Sub-Saharan Africa,Fe ore grade,-3.646478164874276e-4,1970,2024
+Sub-Saharan Africa,Non-Fe ore grade,0.06182283919317381,1970,2024
+Sub-Saharan Africa,Total,2.58289488021346,1970,2024

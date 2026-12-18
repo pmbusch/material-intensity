@@ -321,7 +321,7 @@ label_map <- c(
   max_secondary_roads = "Max secondary: Roads",
   share_concrete_buildings = "Concrete share: Buildings",
   share_concrete_civil = "Concrete share: Civil",
-  share_agg_concrete = "Aggregate share of concrete",
+  share_agg_concrete = "Coarse aggregate share of concrete",
   share_granular_road = "Granular share: Roads",
   lifetime_mean_buildings = "Lifetime Buildings",
   lifetime_mean_civil_infrastructure = "Lifetime Infrastructure",
@@ -677,7 +677,14 @@ density_df <- mat_by_run |>
   ) |>
   # sampled target ore grades (real units), for the Alt1 v2 panel c metal groups
   dplyr::left_join(real_matrix |> dplyr::select(run_id, grade_ore_fe, grade_ore_nonfe), by = "run_id") |>
-  dplyr::select(run_id, material, percap_t, total_Gt, metric, grp, mg, rate, grade_ore_fe, grade_ore_nonfe)
+  # 2025 levels of the same run (Alt1: per-capita growth 2025-FORECAST_END, material shares)
+  dplyr::left_join(
+    mat_by_run |>
+      dplyr::filter(year == 2025L) |>
+      dplyr::transmute(run_id, material, percap_t_2025 = percap_t, total_Gt_2025 = primary_Mt / 1e3),
+    by = c("run_id", "material")
+  ) |>
+  dplyr::select(run_id, material, percap_t, total_Gt, metric, grp, mg, rate, grade_ore_fe, grade_ore_nonfe, percap_t_2025, total_Gt_2025)
 
 # Reference lines: 2025 level (median across runs; per capita v0, total v0_Gt) held
 # flat (0%/yr) or grown at 2.5%/yr to FORECAST_END

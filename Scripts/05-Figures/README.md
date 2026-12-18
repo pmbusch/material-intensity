@@ -12,7 +12,7 @@ Run order matters (see `00-RunAll.R`):
 
 ## Recurring calculations
 
-- **Per-run world population and GDP**: `results` only stores each run's SSP blend (`ssp_lo`, `ssp_hi`, `ssp_share_lo`). Scripts rebuild regional population = pop_2024 × blended population index, and GDP = GDP_2024 × population index × GDP-per-capita index, then sum to the world. Used by Figures 2, 3, 5 and S18.
+- **Per-run world population and GDP**: `results` only stores each run's SSP blend (`ssp_lo`, `ssp_hi`, `ssp_share_lo`). Scripts rebuild regional population = pop_2024 × blended population index, and GDP = GDP_2024 × population index × GDP-per-capita index, then sum to the world. Used by Figures 2, 3, 5 and ExtFig07.
 - **Splice at 2024**: projected envelopes start from the observed 2024 value, so history and projection meet.
 - **Intensity**: M/G = consumption per GDP (kg/$); S/G = in-use stock per GDP (kg/$).
 - **Metals**:
@@ -68,14 +68,14 @@ Region-level detail behind Figure 2.
 - **Inputs**: the same historical files as Figure 2 (Region Summary also reads `Parameters/Intermediate/UNEP_flows_enduse.csv`); `mc_results.parquet` (Material, Region).
 - **Outputs**: `Figures/Figure 2 Detail/Material/<group>.png`, `Figures/Figure 2 Detail/Region/<region>.png`, `Figures/Figure 2 Detail/Region 2024 Intensity - {Stacked,Scatter MG,Scatter SG}.png`.
 
-### `Figure 3 - Contours-GrowthRate.R` → `Fig3 - Contours-GrowthRate.png` (+ S17)
+### `Figure 3 - Contours-GrowthRate.R` → `Fig3 - Contours-GrowthRate.png` (+ ExtFig04, ExtFig05)
 
 Growth of material consumption as a function of GDP growth and one material-specific lever, at 2060.
 
 1. **Dot version** (`Figures/Other/Fig3_dots.png`):
    - Y = per-capita consumption CAGR 2025-2060 (`mc_decoupling`, variant `window_2025_2060`); colour = decoupling class (peak decoupling merged into relative).
    - X per panel:
-     - biomass: kg/person (crops, grazed biomass, wood)
+     - biomass: kg/person (crops, crop residues, grazed biomass, wood)
      - fossil fuels: MJ/$ (DMC × energy density / GDP)
      - metals and minerals: secondary share of inflow
    - Point outlines: ore grade (metals) and lifetime (minerals).
@@ -84,11 +84,11 @@ Growth of material consumption as a function of GDP growth and one material-spec
    - Y levers: biomass kg/person; fossil MJ/$; metal and mineral S/G; recycling and downcycling rates; ore grades (Fe; non-Fe); building and civil lifetimes; recovery rate vs stock intensity.
    - The non-Fe ore grade and recycling levers are the 2024-ore-weighted mean of the Cu, Al and other non-Fe draws, and the non-Fe z is Cu + Al + other primary ore (gold has no lever and is left out of these panels). Metal-ore totals come from `mc_decoupling`, gold included.
    - A star marks today's situation: 2019-2024 world GDP CAGR and 2024 values. The 2024 recycling/downcycling rates = recovered / waste from `historical_secondary_flows.csv`.
-   - An optional command-line `k` (smoothness) saves only the main figure as `S24_Fig3_SmoothK<k>.png`.
-3. **Main figure**: 6 panels (4 intensity panels, metal recycling, mineral downcycling). **S17**: all 16 panels in 4 rows.
+   - An optional command-line `k` (smoothness) saves only the main figure as `S11/S12/S13_Fig3_SmoothK<k>.png` (k = 5/12/16).
+3. **Main figure**: 6 panels (4 intensity panels, metal recycling, mineral downcycling). **ExtFig04, ExtFig05**: all 16 panels in 4 rows.
 
 - **Inputs**: `Results/MC/mc_results.parquet`, `mc_decoupling.parquet`; `Parameters/Simulation/mc_input_matrix.csv`; `Parameters/IIASA-Trajectories/ssp_drivers.csv`; `Parameters/Worldbank-GDP/gdp_region.csv`; `Parameters/UN-Population/population_region_historical.csv`; `Parameters/UNEP-Materials/materials_region_DMC.csv`; `Parameters/MISO-Stock/stock_2024_total.csv`; `Parameters/Intermediate/historical_secondary_flows.csv`.
-- **Outputs**: `Fig3 - Contours-GrowthRate.png`, S17, `Figures/Other/Fig3_dots.png`.
+- **Outputs**: `Fig3 - Contours-GrowthRate.png`, ExtFig04 (`ExtFig04_GrowthDecoupling_Contours.png`), ExtFig05 (`ExtFig05_OreGrade_Contours.png`), `Figures/Other/Fig3_dots.png`.
 
 ### `Figure 4 - Climate - PrepareData.R`
 
@@ -102,15 +102,15 @@ Gives each run a 2060 warming by matching its flow-intensity draws to ScenarioMI
 - **Inputs**: `Results/MC/mc_results.parquet`; `Parameters/Simulation/mc_input_matrix.csv`; `Parameters/IIASA-Trajectories/summary_ratio_2060_2025.csv`, `metrics_levels_raw.csv`; climate CSV.
 - **Outputs**: `Parameters/Intermediate/Figure4_RunScenarioMap.csv` (run_id, ssp, t_med, t_p33, t_p67, nearest model/family/dist, t_nearest).
 
-### `Figure 4 - Climate.R` → `Fig5 - Climate.png` (+ S23, S24)
+### `Figure 4 - Climate.R` → `Fig4 - Climate.png` (+ ExtFig06, S19, S14)
 
 1. Cumulative 2025-2060 primary consumption per run and material group. Reference lines: the 2025 level held constant, and growing 2%/yr.
 2. **(a)** Material vs GDP growth per run (from `Figure5_Scatter.csv`), with density margins by SSP.
 3. **(b)** Cumulative consumption vs 2060 median warming (from the run-scenario map): scatter with 33%/66% density contours, 1.5 °C/2 °C lines, and on the right the warming range of each SSP's scenarios.
-4. **S23**: panel b at the 33rd and 67th percentile warming. **S24**: cumulative material shares by SSP.
+4. **S19**: panel b at the 33rd and 67th percentile warming. **S14**: cumulative material shares by SSP.
 
 - **Inputs**: `Results/MC/mc_results.parquet`; climate CSV; `Parameters/Intermediate/Figure4_RunScenarioMap.csv`, `Figure5_Scatter.csv`.
-- **Outputs**: the figure; S23 (`S23_Climate_Percentiles.png`); S24 (`S24_MaterialShare_SSP.png`).
+- **Outputs**: the figure; ExtFig06 (`ExtFig06_Climate_ByMaterial.png`); S19 (`S19_Climate_Percentiles.png`); S14 (`S14_MaterialShare_SSP.png`).
 
 ### `Figure 5 - Sensitivity - PrepareData.R`
 
@@ -129,7 +129,7 @@ Shared growth outcome per run: total material CAGR and total GDP CAGR, 2025-2060
 - **Inputs**: `Parameters/Simulation/mc_input_matrix.csv`, `intensity_world_bounds.csv`; `Results/MC/mc_decoupling.parquet`, `mc_ssp_assignment.csv`, `mc_power_run_link.csv`, `mc_results.parquet`; `Parameters/IIASA-Trajectories/ssp_drivers.csv`; GDP and population 2024; `Inputs/*_Assumptions.xlsx`.
 - **Outputs** (`Parameters/Intermediate/`): `Figure5_GrowthImportance.csv`, `Figure5_Scatter.csv`, `Figure5_LeverEffects.csv`, `Figure5_LeverSamples.csv`, `Figure5_LeverDiamonds.csv`, `Figure5_Densities.csv`, `Figure5_DensityLines.csv`.
 
-### `Figure 5 - Sensitivity.R` → `Fig5 - Sensitivity_alt1.png` (alternative layout)
+### `Figure 5 - Sensitivity.R` (no figure saved; panels sourced by `Figure 5 - Alt1.R`)
 
 Plotting only, from the Figure5 CSVs:
 
@@ -153,9 +153,9 @@ Sources `Figure 5 - Sensitivity - PrepareData.R`, then:
 3. **S22**: GDP elasticity per material group = slope on GDP CAGR in `lm(group CAGR ~ gdp_cagr + other levers)`, excluding `ssp_u`.
 
 - **Inputs**: as above, plus `Results/MC/mc_results.parquet`.
-- **Outputs** (`Parameters/Intermediate/`): `Figure5_Alt1_Decomposition.csv`, `FigureS25_DecompositionByMaterial.csv`, `FigureS22_GDPElasticity.csv`.
+- **Outputs** (`Parameters/Intermediate/`): `Figure5_Alt1_Decomposition.csv`, `FigureS25_DecompositionByMaterial.csv`, `FigureGDPElasticity.csv`.
 
-### `Figure 5 - Alt1.R` → `Fig5 - Sensitivity.png` (main Figure 5) (+ S22, S25, S26)
+### `Figure 5 - Drivers.R` → `Fig5 - Sensitivity.png` (main Figure 5); `Figure 5 - Alt1.R` → `ExtFig09_LeversByGDPGrowth.png`
 
 Sources `Figure 5 - Sensitivity.R` for panel a.
 
@@ -163,10 +163,10 @@ Sources `Figure 5 - Sensitivity.R` for panel a.
 - **(b)** Decomposition terms: median contribution of each term as a cascade, with the spread across runs as range + interquartile box.
 - **(c-f)** One panel per material: 2060 consumption densities for GDP growth below and above 2%/yr, each split into runs with favourable or unfavourable levers. The score is the mean percentile rank of the material's levers; the top and bottom quartiles are used, widened until each group is large enough.
 
-Also saves `Fig5 - Sensitivity_v1.png` (densities instead of boxes), S25 (decomposition by material), S26 (jittered runs) and S22 (GDP elasticities).
+`Figure 5 - Alt1.R` also saves the GDP elasticities (`Figures/Simulation/GDPElasticity.png`) and the jittered-runs version (`Figures/99-Deprecated/Supporting-Figures/Fig5_Jitter.png`).
 
-- **Inputs**: `Parameters/Intermediate/Figure5_*.csv`, `FigureS22_GDPElasticity.csv`, `FigureS25_DecompositionByMaterial.csv`.
-- **Outputs**: `Fig5 - Sensitivity.png`, `Fig5 - Sensitivity_v1.png`, S22, S25, S26.
+- **Inputs**: `Parameters/Intermediate/Figure5_*.csv`, `FigureGDPElasticity.csv`, `FigureS25_DecompositionByMaterial.csv`.
+- **Outputs**: `Fig5 - Sensitivity.png`, ExtFig09 (`ExtFig09_LeversByGDPGrowth.png`), `Figures/Simulation/GDPElasticity.png`.
 
 ### `Table 1 - Results.R` → `Table1_Results.html`
 
@@ -181,24 +181,31 @@ Rendered with `gt`.
 - **Inputs**: `Results/MC/mc_results.parquet`, `hist_flows_model_basis.csv`; `Parameters/MISO-Stock/stock_2024_total.csv`; `Parameters/UNEP-Materials/materials_region_DMC.csv`; `Parameters/MaterialFlows/nonfe_split_region.csv`; `Inputs/Dict_Materials.xlsx`.
 - **Outputs**: `Figures/Table1_Results.html`.
 
-## Supporting figures (`Supporting-Figures/`)
+## Supporting, extended data and other figures (`Supporting-Figures/`, `Ext-Data-Figures/`, `Other-Figures/`)
 
-Outputs go to `Figures/Supporting-Figures/` (+ SVG). S03-S09, S17 and S20-S26 are written by other scripts (see `Figures/Supporting-Figures/README.md`).
+Outputs go to `Figures/Supporting-Figures/`, `Figures/Ext-Data-Figures/` and `Figures/Other/` (+ SVG). S01, S03, S08, S09, S11-S14, S19 and ExtFig03-ExtFig06, ExtFig08, ExtFig09 are written by other scripts.
 
 | Script | Figure | What it computes | Main inputs |
 |---|---|---|---|
-| `S01-S02 - CumulativeIntensityCurve.R` | S01 | 2024 step curves. Regions sorted by DMC per capita (x = cumulative population) and by DMC per GDP (x = cumulative GDP), each region stacked by material group. | UNEP DMC, population, GDP, `Dict_Materials.xlsx` |
-| `S10 - SamplingBounds.R` | S10 | Range of every sampled variable in absolute units (2024 value × ratio bounds): population, GDP per capita, flow intensities by SSP × region, stock intensities, recovery rates, room shares, target years, ore grades (Fe; Cu, Al, other non-Fe on a log axis), recycling rates per metal, lifetimes. Open circle = 2024 value. | `flow_ratio_bounds.csv`, `stock_ratio_bounds.csv`, `ssp_drivers.csv`, `*_Assumptions.xlsx` |
-| `S11 - FlowTimeSeries.R` | S11 | Envelopes (P5-P95, P25-P75, min-max, median) of global total inflow, primary, secondary and in-use stock. | `mc_results.parquet` |
-| `S12 - TimeSeriesProjection.R` | S12 | Per material group: runs of primary consumption 1990-2060, joined to 2024 history, with 3-year smoothing for display. Highlights absolute decoupling (total CAGR < 0) and high growth (top 10% in 2060). Right: scatter of the two main input levers of that group (metals: recycling index = 2024-stock-weighted mean of the Fe, Cu, Al and other non-Fe rates). | `mc_results.parquet`, `mc_input_matrix.csv`, `mc_decoupling.parquet`, `intensity_world_bounds.csv`, UNEP DMC, stocks, `historical_secondary_flows.csv` |
-| `S13-S14 - MaterialContribution.R` | S13, S14 | Material composition vs total consumption level, in 2050 (S13) and cumulative 2025-2060 (S14). Also material mix over time (`Figures/Simulation/05_*`). | `mc_results.parquet` |
-| `S15 - RegionContribution.R` | S15 | Same as S13-S14 by region; S15 = regional shares over time. | `mc_results.parquet` |
-| `S16 - Density.R` | S16 | Distributions of 2050 primary consumption and stock by region (violins) with 2024 reference points. Also global and per-material densities and a multi-page PDF of conditional densities per parameter (`Figures/Simulation/07_*`). | `mc_results.parquet`, `mc_input_matrix.csv`, UNEP DMC, `stock_2024_total.csv` |
-| `S18 - RegionalAnalysis.R` | S18 | Population, GDP per capita and primary consumption per material group in 2060 by region: median bars, 5-95% intervals, and the 2025 median as a point. | `mc_results.parquet`, GDP, population, `ssp_drivers.csv` |
-| `S19 - CumulativeExtraction.R` | S19 | Biomass annual consumption with land-equivalent axis (assumed yields); cumulative fossil fuels vs proved reserves (oil equivalent); cumulative metals and minerals vs 1990-2025 world extraction. Median + 5-95%. | `mc_results.parquet`, `materials_world_DE.csv` |
-| `S27-S28 - RegionalTimeseries.R` | S27, S28 | S27: historical DMC by region, stacked by material group. S28: 10-year average DMC growth, `(DMC_t / DMC_t−10)^(1/10) − 1`, by region and by material. | UNEP DMC, GDP, population |
-| `S29 - CircularityStockGrowth.R` | S29 | 2060, per run (global; metals on pure-metal mass; gold excluded): X = recovered share of waste, (secondary + spilled) / waste; Y = secondary share of supply. Dashed diagonal = no stock growth. Binned median lines (+ P25-P75 for all runs) by stock-weighted lifetime terciles, SSP label, stock-intensity terciles, and end use ("own loop": pool rate × own waste / own supply). | `mc_results.parquet`, `mc_input_matrix.csv`, `MC_Assumptions.xlsx` (lifetimes) |
-| `S30 - MetalOreExtraction.R` | S30 | Ferrous and non-ferrous ore extraction (DE) by Level 3 ore, world and regions (shared y axis), stacked areas sorted by latest-year extraction, end bar with shares (segments ≥ 2%). | `DE_detail_region.csv` |
-| `S31 - MaterialGroupExtraction.R` | S31 | Same for biomass, fossil fuels and non-metallic minerals (world). Region versions saved as exploratory figures in `Figures/MaterialFlows/`. | `DE_detail_region.csv` |
+| `Ext-Data-Figures/ExtFig01 - CumulativeIntensityCurve.R` | ExtFig01 | 2024 step curves. Regions sorted by DMC per capita (x = cumulative population) and by DMC per GDP (x = cumulative GDP), each region stacked by material group. | UNEP DMC, population, GDP, `Dict_Materials.xlsx` |
+| `Ext-Data-Figures/ExtFig02 - SamplingBounds.R` | ExtFig02 | Range of every sampled variable in absolute units (2024 value × ratio bounds): population, GDP per capita, flow intensities by SSP × region, stock intensities, recovery rates, room shares, target years, ore grades (Fe; Cu, Al, other non-Fe on a log axis), recycling rates per metal, lifetimes. Open circle = 2024 value. | `flow_ratio_bounds.csv`, `stock_ratio_bounds.csv`, `ssp_drivers.csv`, `*_Assumptions.xlsx` |
+| `Other-Figures/FlowTimeSeries.R` | not numbered | Envelopes (P5-P95, P25-P75, min-max, median) of global total inflow, primary, secondary and in-use stock. | `mc_results.parquet` |
+| `Other-Figures/TimeSeriesProjection.R` | not numbered | Per material group: runs of primary consumption 1990-2060, joined to 2024 history, with 3-year smoothing for display. Highlights absolute decoupling (total CAGR < 0) and high growth (top 10% in 2060). Right: scatter of the two main input levers of that group (metals: recycling index = 2024-stock-weighted mean of the Fe, Cu, Al and other non-Fe rates). | `mc_results.parquet`, `mc_input_matrix.csv`, `mc_decoupling.parquet`, `intensity_world_bounds.csv`, UNEP DMC, stocks, `historical_secondary_flows.csv` |
+| `S10 - MaterialContribution.R` | S10 | Material composition vs total consumption level, in 2050 (`Figures/Simulation/`) and cumulative 2025-2060 (S10). Also material mix over time (`Figures/Simulation/05_*`). | `mc_results.parquet` |
+| `Other-Figures/RegionContribution.R` | not numbered | Same as S10 by region; regional shares over time. | `mc_results.parquet` |
+| `Other-Figures/Density.R` | not numbered | Distributions of 2050 primary consumption and stock by region (violins) with 2024 reference points. Also global and per-material densities and a multi-page PDF of conditional densities per parameter (`Figures/Simulation/07_*`). | `mc_results.parquet`, `mc_input_matrix.csv`, UNEP DMC, `stock_2024_total.csv` |
+| `Ext-Data-Figures/ExtFig07 - RegionalAnalysis.R` | ExtFig07 | Population, GDP per capita and primary consumption per material group in 2060 by region: median bars, 5-95% intervals, and the 2025 median as a point. | `mc_results.parquet`, GDP, population, `ssp_drivers.csv` |
+| `Other-Figures/CumulativeExtraction.R` | not numbered | Biomass annual consumption with land-equivalent axis (assumed yields); cumulative fossil fuels vs proved reserves (oil equivalent); cumulative metals and minerals vs 1990-2025 world extraction. Median + 5-95%. | `mc_results.parquet`, `materials_world_DE.csv` |
+| `S05-S07 - RegionalTimeseries.R` | S05, S06, S07 | S06: historical DMC by region, stacked by material group. S05: 10-year average DMC growth, `(DMC_t / DMC_t−10)^(1/10) − 1`, by region and by material. | UNEP DMC, GDP, population |
+| `Ext-Data-Figures/ExtFig10 - CircularityStockGrowth.R` | ExtFig10 | 2060, per run (global; metals on pure-metal mass; gold excluded): X = recovered share of waste, (secondary + spilled) / waste; Y = secondary share of supply. Dashed diagonal = no stock growth. Binned median lines (+ P25-P75 for all runs) by stock-weighted lifetime terciles, SSP label, stock-intensity terciles, and end use ("own loop": pool rate × own waste / own supply). | `mc_results.parquet`, `mc_input_matrix.csv`, `MC_Assumptions.xlsx` (lifetimes) |
+| `S17 - MetalOreExtraction.R` | S17 | World ferrous and non-ferrous ore extraction (DE) by Level 3 ore, stacked areas sorted by latest-year extraction, end bar with shares (segments ≥ 2%). | `DE_detail_region.csv` |
+| `Other-Figures/MaterialGroupExtraction.R` | not numbered | Same for biomass, fossil fuels and non-metallic minerals (world). Region versions saved as exploratory figures in `Figures/MaterialFlows/`. | `DE_detail_region.csv` |
+| `Other-Figures/PhaseSpaceProjection.R` | not numbered | Figure 1c/d phase space, 2025-2060, at the 20th / 50th / 80th percentile of `mf_total_cagr`: runs within ±2.5 percentile points, pooled (about 50 runs each). `PhaseSpace_WithHistory.png` adds faded 1970-2024 history; the projection is not spliced onto it. | `mc_results.parquet`, `mc_decoupling.parquet`, `ssp_drivers.csv`, `Figures/RawData/fig1c.csv`, `fig1d.csv` |
+| `Other-Figures/AssumptionsSpaghetti.R` | not numbered | Figure 2 layout with every run as a line (grey), the bottom 10% of `mf_total_cagr` in green, and the dashed median of all runs. Panels g/h: 2060 mean composition of the low-growth runs. | Same inputs as Figure 2, `mc_decoupling.parquet` |
+| `S02 - EndUseShares8.R` | S02 | World flow shares by the 8 end uses, metal ores and non-metallic minerals, 1970-2016 (S01 at 8 end uses). | `UNEP_flows_subenduse.csv` |
+| `S04 - GradeCurves.R` | S04 | Cumulative ore vs grade for iron ore, copper and bauxite, with the 2025-2060 demand cases and option B grade change, from the saved deposit tables. | `Parameters/SP/*_deposits.csv`, `*_GradeIndex.csv` |
+| `S16 - MetalStockIntensity.R` | S16 | Historical world stock per GDP (metal mass) by end use, one panel per metal, with power carved out of civil engineering as in Figure 2. Free y per panel. | `stock_trajectory_subenduse.csv`, EIA capacity, power intensities, `gdp_world.csv` |
+| `S15 - StockIntensityRegion.R` | S15 | Historical stock per GDP by region: metals and minerals x 4 end uses, shared y within each row. Civil infrastructure includes power. | `stock_trajectory_1970_2024.csv`, `gdp_region.csv` |
+| `S18 - RecoveredSurplus.R` | S18 | Recovered surplus (`secondary_spilled_Mt`, no trade between regions): world 2025-2060 and minerals by region in 2060, median + interquartile range. | `mc_results.parquet` |
 
 Raw data: every supporting figure writes the data it plots to `Figures/Supporting-Figures/RawData/S<nn>*.csv` (main figures: `Figures/RawData/fig<n><panel>.csv`).

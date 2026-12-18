@@ -85,7 +85,7 @@ Uses the World Bank regional aggregates as the base and moves individual countri
 5. Sums to Region × year × material and converts t to Mt.
 
 - **Inputs**: `Inputs/MaterialFlows/*bymaterialgroup.csv` (not in git), `Inputs/Dict_Countries.xlsx` (`MaterialFlows_Agg`). Available at https://www.materialflows.net/visualisation-centre/data-visualisations/.
-- **Outputs**: `Parameters/MaterialFlows/DE_detail_region.csv` (material_parent, material_detail, Region, year, DE_Mt). Figures S30 and S31 (`05-Figures/Supporting-Figures/`) plot it.
+- **Outputs**: `Parameters/MaterialFlows/DE_detail_region.csv` (material_parent, material_detail, Region, year, DE_Mt). Figure S17 (`05-Figures/Supporting-Figures/`) and `05-Figures/Other-Figures/MaterialGroupExtraction.R` plot it.
 
 ## `07-NonFerrous_Split.R`: non-ferrous ore DMC by sub-category
 

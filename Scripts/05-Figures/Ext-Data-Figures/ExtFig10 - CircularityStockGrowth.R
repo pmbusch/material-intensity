@@ -1,4 +1,4 @@
-## S29 - CircularityStockGrowth.R  -> Figures/Fig4 - CircularityStockGrowth.png (MAIN Figure 4; was SI S29)
+## ExtFig10 - CircularityStockGrowth.R  -> Figures/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.png (Extended Data Figure 10; was main Figure 4, SI S29)
 ## Degree of circularity vs. recovery, 2060, one column per material class:
 ##   X = share of end-of-life waste recovered (recycled / downcycled)
 ##       = (secondary + spilled) / waste = (waste - not recovered) / waste
@@ -10,7 +10,7 @@
 ## all recovered material absorbed); runs fall below it when stocks grow (inflow >
 ## waste) or when recovered material cannot be absorbed (minerals' room caps).
 ## Rows drawn: all runs (median + P2.5-P97.5 band, no run points), then median lines by end use.
-## Also computed and saved to RawData/fig4_runs.csv (not drawn):
+## Also computed and saved to RawData/ExtFig10_runs.csv (not drawn):
 ##   - stock-weighted mean lifetime (terciles; sampled lifetimes, weighted by the
 ##     run's own 2060 in-use stock per end use; power sector excluded: fixed lifetimes)
 ##   - GDP growth (ssp_label: SSP closest to the run's world GDP/cap growth)
@@ -37,7 +37,7 @@ FIG_YEAR <- 2060L
 BIN_W <- 0.05 # X bin width for the median lines
 MIN_N <- 15 # minimum runs per bin
 MAT_LEVELS <- c("Metal ores", "Non-metallic minerals")
-ROW_LEVELS <- c("All runs", "End use (own loop)") # rows drawn; lifetime / GDP / stock-intensity groupings are kept in RawData/fig4_runs.csv only
+ROW_LEVELS <- c("All runs", "End use (own loop)") # rows drawn; lifetime / GDP / stock-intensity groupings are kept in RawData/ExtFig10_runs.csv only
 TERCILE_COLS <- c("#4B0055", "#00588B", "#009B95") # viridis-derived, low -> high
 
 # sub_use key -> end-use label as stored in mc_results$material_key (03-RunSimulations.R)
@@ -243,18 +243,18 @@ lab_df <- lab_df |>
 # neighbouring lines' labels don't collide
 EU_LABEL_POS <- tibble::tribble(
   ~material, ~group, ~hj, ~above,
-  "Metal ores", "Packaging", 0.95, TRUE,
-  "Metal ores", "Durables", 0.55, TRUE,
-  "Metal ores", "Vehicles", 0.95, FALSE,
-  "Metal ores", "Machinery", 0.5, FALSE,
-  "Metal ores", "Power sector", 0.95, FALSE,
-  "Metal ores", "Non-residential", 0.5, FALSE,
-  "Metal ores", "Residential", 0.95, FALSE,
-  "Metal ores", "Civil engineering", 0.6, FALSE,
+  "Metal ores", "Packaging", 0.97, FALSE,
+  "Metal ores", "Durables", 0.5, TRUE,
+  "Metal ores", "Vehicles", 0.97, FALSE,
+  "Metal ores", "Machinery", 0.55, TRUE,
+  "Metal ores", "Power sector", 0.97, FALSE,
+  "Metal ores", "Non-residential", 0.98, FALSE,
+  "Metal ores", "Residential", 0.97, FALSE,
+  "Metal ores", "Civil engineering", 0.9, FALSE,
   "Non-metallic minerals", "Roads", 0.9, TRUE,
-  "Non-metallic minerals", "Non-residential", 0.9, TRUE,
-  "Non-metallic minerals", "Power sector", 0.6, FALSE,
-  "Non-metallic minerals", "Residential", 0.9, FALSE,
+  "Non-metallic minerals", "Non-residential", 0.94, TRUE,
+  "Non-metallic minerals", "Power sector", 0.95, FALSE,
+  "Non-metallic minerals", "Residential", 0.97, FALSE,
   "Non-metallic minerals", "Civil engineering", 0.9, FALSE
 )
 EU_DISPLAY <- c("Residential" = "Residential Bldg", "Non-residential" = "Non-residential Bldg")
@@ -301,7 +301,7 @@ print(as.data.frame(
 # One ggplot per panel (same title, axis titles, tick labels and reference
 # labels on every panel), assembled with patchwork.
 
-Y_TITLE <- paste0("Secondary share of supply, ", FIG_YEAR)
+Y_TITLE <- paste0("Share of demand met by recycling, ", FIG_YEAR)
 X_TITLE <- paste0("Recovered share of retiring material, ", FIG_YEAR)
 
 p_list <- list()
@@ -311,10 +311,23 @@ for (k in seq_len(nrow(panel_key))) {
   med_k <- med_df |> dplyr::filter(panel == pk$panel)
   rib_k <- med_k |> dplyr::filter(row == "All runs")
   eu_k <- eu_line_df |> dplyr::filter(panel == pk$panel)
+  # "No stock growth" lower on the diagonal and further above it in the metal end-use panel (clear of Packaging)
+  nsg_metal_eu <- pk$material == "Metal ores" & pk$row == "End use (own loop)"
+  nsg_xy <- dplyr::if_else(nsg_metal_eu, 0.375, 0.62)
+  nsg_vj <- dplyr::if_else(nsg_metal_eu, -1.1, -0.5)
+  # "Perfect circularity" (above the top-right corner, leader to 100%/100%) on the all-runs panels only
+  pc_alpha <- dplyr::if_else(pk$row == "All runs", 1, 0)
+  # Band key (median line + P2.5-P97.5 band, as in Figure 2) in panel a only, top-left below the tag
+  key_alpha <- dplyr::if_else(k == 1, 1, 0)
 
   p_list[[k]] <- ggplot() +
     geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey40", linewidth = 0.35) +
-    annotate("text", x = 0.62, y = 0.62, label = "No stock growth", angle = 45, vjust = -0.5, colour = "grey30", size = pb_annot_size("wide", 7)) +
+    annotate("text", x = nsg_xy, y = nsg_xy, label = "No stock growth", angle = 45, vjust = nsg_vj, colour = "grey30", size = pb_annot_size("wide", 7)) +
+    annotate("rect", xmin = 0.06, xmax = 0.14, ymin = 0.695, ymax = 0.805, fill = "grey50", alpha = 0.25 * key_alpha, colour = NA) +
+    annotate("segment", x = 0.05, xend = 0.15, y = 0.75, yend = 0.75, colour = "grey35", linewidth = 0.6, alpha = key_alpha) +
+    annotate("text", x = 0.165, y = c(0.805, 0.75, 0.695), label = c("97.5%ile", "median", "2.5%ile"), hjust = 0, vjust = 0.5, colour = "grey30", size = pb_annot_size("wide", 7), alpha = key_alpha) +
+    annotate("text", x = 0.84, y = 1.022, label = "Perfect circularity", vjust = 0, colour = "grey30", size = pb_annot_size("wide", 7), alpha = pc_alpha) +
+    annotate("segment", x = 0.966, y = 1.023, xend = 0.997, yend = 0.997, colour = "grey30", linewidth = 0.2, alpha = pc_alpha) +
     # Panel tag inside the plot area, close to the top-left corner
     annotate("text", x = 0.025, y = 0.975, label = substr(as.character(pk$panel), 1, 1), hjust = 0, vjust = 1, fontface = "bold", size = pb_annot_size("wide", 9)) +
     # All-runs row: P2.5-P97.5 (95%) band of the median line, no run points (empty data elsewhere)
@@ -343,9 +356,9 @@ for (k in seq_len(nrow(panel_key))) {
 patchwork::wrap_plots(p_list, ncol = 2)
 
 # Main Figure 4 (was SI S29)
-ggsave("Figures/Fig4 - CircularityStockGrowth.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 15.5, height = 15.5, bg = "white")
-ggsave("Figures/SVG/Fig4 - CircularityStockGrowth.svg", ggplot2::last_plot(), units = "cm", width = 15.5, height = 15.5, bg = "transparent")
-group_svg_layers("Figures/SVG/Fig4 - CircularityStockGrowth.svg") # fast now: no per-run points
+ggsave("Figures/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 15.5, height = 15.5, bg = "white")
+ggsave("Figures/SVG/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.svg", ggplot2::last_plot(), units = "cm", width = 15.5, height = 15.5, bg = "transparent")
+group_svg_layers("Figures/SVG/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.svg") # fast now: no per-run points
 
 
 # Save figure data ------------------------------------------------------
@@ -353,18 +366,18 @@ group_svg_layers("Figures/SVG/Fig4 - CircularityStockGrowth.svg") # fast now: no
 dir.create("Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
 readr::write_csv(
   run_groups |> dplyr::select(run_id, material, recovered_share = x, secondary_share = y, ssp_label, mean_life, life_lab, sg_kg_usd, sg_lab),
-  "Figures/RawData/fig4_runs.csv"
+  "Figures/Ext-Data-Figures/RawData/ExtFig10_runs.csv"
 )
 readr::write_csv(
   eu_run |> dplyr::rename(recovered_share = x, secondary_share_own_loop = y),
-  "Figures/RawData/fig4_enduse_own_loop.csv"
+  "Figures/Ext-Data-Figures/RawData/ExtFig10_enduse_own_loop.csv"
 )
 readr::write_csv(
   med_df |> dplyr::select(panel, material, row, group, bin, n, x_med, y_med, y_p025, y_p25, y_p75, y_p975),
-  "Figures/RawData/fig4_median_lines.csv"
+  "Figures/Ext-Data-Figures/RawData/ExtFig10_median_lines.csv"
 )
 
-cat("  Saved: Figures/Fig4 - CircularityStockGrowth.png (+ SVG, RawData/fig4_*.csv)\n")
+cat("  Saved: Figures/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.png (+ SVG, RawData/ExtFig10_*.csv)\n")
 cat("=== S29 done ===\n")
 
 # EoF

@@ -7,7 +7,7 @@ If you identify any error in the source code or have any further suggestions ple
 * **Inputs**: raw data inputs and assumption workbooks (see [Inputs/README.md](Inputs/README.md)).
 * **Parameters**: intermediate datasets produced by the scripts and consumed downstream (see [Parameters/README.md](Parameters/README.md)).
 * **Results**: Monte Carlo model outputs (`Results/MC/`).
-* **Figures**: main-text figures (`Figures/Fig1` to `Fig5`, `Table1_Results.html`). Running the pipeline also writes the supporting figures S01-S31 to `Figures/Supporting-Figures/` and SVG versions of all figures to `Figures/SVG/` (not tracked in git for now).
+* **Figures**: main-text figures (`Figures/Fig1` to `Fig5`, `Table1_Results.html`). Running the pipeline also writes the supporting figures S01-S19 to `Figures/Supporting-Figures/`, the extended data figures ExtFig01-ExtFig10 to `Figures/Ext-Data-Figures/` and SVG versions of all figures to `Figures/SVG/` (not tracked in git for now).
 * **Scripts**: all code, organised by pipeline stage. Each script starts with a description of its purpose. Each stage folder has a README documenting every script's steps, inputs and outputs (start at [Scripts/README.md](Scripts/README.md)).
 
 # Reproducing the analysis
@@ -46,11 +46,11 @@ All model constants and Monte Carlo settings live in `Scripts/04-Simulation/00-P
 | Fig1 - Historical Timeseries | `Figure 1 - HistoricalTimeseries.R` |
 | Fig2 - Assumptions | `Figure 2 - Assumptions.R` |
 | Fig3 - Contours-GrowthRate | `Figure 3 - Contours-GrowthRate.R` |
-| Fig5 - Climate | `Figure 4 - Climate - PrepareData.R`, then `Figure 4 - Climate.R` |
-| Fig5 - Sensitivity | `Figure 5 - Sensitivity - PrepareData.R`, then `Figure 5 - Sensitivity.R` |
+| Fig4 - Climate | `Figure 4 - Climate - PrepareData.R`, then `Figure 4 - Climate.R` |
+| Fig5 - Sensitivity | `Figure 5 - Sensitivity - PrepareData.R`, `Figure 5 - Alt1 - PrepareData.R`, `Figure 5 - Historical - PrepareData.R`, then `Figure 5 - Drivers.R` |
 | Table 1 | `Table 1 - Results.R` |
 
-Supporting figures S01-S31 are written by the scripts in `Scripts/05-Figures/Supporting-Figures/` and by the pipeline scripts in stages 2-3. The header of each script names the figures it writes.
+Supporting figures S01-S19 and extended data figures ExtFig01-ExtFig10 are written by the scripts in `Scripts/05-Figures/` (`Supporting-Figures/`, `Ext-Data-Figures/` and the main figure scripts) and by the pipeline scripts in stages 2-3. The header of each script names the figures it writes.
 
 # License
 This project is covered under the **MIT License**

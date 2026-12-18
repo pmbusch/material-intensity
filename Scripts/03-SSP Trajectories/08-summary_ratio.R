@@ -255,60 +255,72 @@ fig_marker <- metrics_levels_raw %>%
 
 X_MAX <- 4 # fixed zoom via coord_cartesian: bars beyond it are clipped, not dropped
 
-ggplot(fig_data) +
-  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey60", linewidth = 0.3) +
-  geom_segment(
-    data = fig_data %>% filter(Max > Min),
-    aes(x = Min, xend = Max, y = y, yend = y, colour = Region, linewidth = is_world)
-  ) +
-  geom_point(
-    data = fig_data %>% filter(Max == Min),
-    aes(x = Min, y = y, colour = Region, size = is_world)
-  ) +
-  geom_point(
-    data = fig_marker, aes(x = rel, y = y, colour = region),
-    shape = 21, fill = "white", stroke = 0.5, size = fig_marker$pt_size
-  ) +
-  ggrepel::geom_text_repel(
-    data = fig_region_labels, aes(x = Max, y = y, label = label, colour = Region),
-    hjust = 0, nudge_x = 2.5 - fig_region_labels$Max, direction = "y", fontface = "bold",
-    size = fig_region_labels$lab_size, segment.size = 0.2, segment.colour = "grey60",
-    min.segment.length = 0, box.padding = 0.05, point.padding = 0, max.overlaps = Inf, seed = 1
-  ) +
-  scale_colour_manual(values = PALETTE_R10, guide = "none") +
-  scale_linewidth_manual(values = c(`TRUE` = 1.3, `FALSE` = 0.35), guide = "none") +
-  scale_size_manual(values = c(`TRUE` = 1.0, `FALSE` = 0.5), guide = "none") +
-  scale_x_continuous(breaks = 0:X_MAX, labels = scales::label_number(accuracy = 1)) +
-  scale_y_reverse(breaks = seq_along(SSP_LEVELS), labels = SSP_LEVELS) +
-  coord_cartesian(xlim = c(0, X_MAX), ylim = c(length(SSP_LEVELS) + 0.4, 0.6), expand = FALSE) +
-  facet_wrap(~var_label, ncol = 2, nrow = 4) +
-  labs(
-    x = paste0("Ratio ", END_YEAR, " / ", RATIO_BASE_YEAR, " of material intensity (min–max across runs)"), y = NULL,
-    caption = paste0(
-      "Bars: min–max of the per-run ratio. Per SSP: World (thick black) then R10 regions.\n",
-      "Open circles: marker scenario (SSP2: ", MARKER_FAMILY_SSP2, " marker). Regional cells with max > ", THRESHOLD, " use the World range.\n",
-      "Dots: single value (min = max). Dashed vertical line: no change (ratio = 1)."
+# One plot per variable (patchwork), so every panel carries its own x axis title
+plots_ratio <- list()
+for (v in levels(fig_data$var_label)) {
+  fig_data_v <- fig_data %>% filter(var_label == v)
+  fig_marker_v <- fig_marker %>% filter(var_label == v)
+  fig_region_labels_v <- fig_region_labels %>% filter(var_label == v)
+
+  plots_ratio[[v]] <- ggplot(fig_data_v) +
+    geom_vline(xintercept = 1, linetype = "dashed", colour = "grey60", linewidth = 0.3) +
+    geom_segment(
+      data = fig_data_v %>% filter(Max > Min),
+      aes(x = Min, xend = Max, y = y, yend = y, colour = Region, linewidth = is_world)
+    ) +
+    geom_point(
+      data = fig_data_v %>% filter(Max == Min),
+      aes(x = Min, y = y, colour = Region, size = is_world)
+    ) +
+    geom_point(
+      data = fig_marker_v, aes(x = rel, y = y, colour = region),
+      shape = 21, fill = "white", stroke = 0.5, size = fig_marker_v$pt_size
+    ) +
+    scale_colour_manual(values = PALETTE_R10, guide = "none") +
+    scale_linewidth_manual(values = c(`TRUE` = 1.3, `FALSE` = 0.35), guide = "none") +
+    scale_size_manual(values = c(`TRUE` = 1.0, `FALSE` = 0.5), guide = "none") +
+    scale_x_continuous(breaks = 0:X_MAX, labels = scales::label_number(accuracy = 1)) +
+    scale_y_reverse(breaks = seq_along(SSP_LEVELS), labels = SSP_LEVELS) +
+    coord_cartesian(xlim = c(0, X_MAX), ylim = c(length(SSP_LEVELS) + 0.4, 0.6), expand = FALSE) +
+    labs(title = v, x = paste0("Ratio ", END_YEAR, " / ", RATIO_BASE_YEAR, " of material intensity"), y = NULL) +
+    theme_pb_wide() +
+    theme(
+      axis.ticks.y = element_blank(),
+      panel.grid.major.y = element_blank(), panel.grid.minor.y = element_blank(),
+      plot.title = element_text(size = 8),
+      plot.margin = margin(t = 2, r = 4, b = 4, l = 4)
     )
-  ) +
-  theme_pb_wide() +
-  theme(
-    axis.ticks.y = element_blank(),
-    panel.grid.major.y = element_blank(), panel.grid.minor.y = element_blank(),
-    plot.caption = element_text(size = 7, hjust = 0, colour = "#666666"),
-    plot.margin = margin(t = 2, r = 4, b = 4, l = 4)
+  # direct region labels, only in the panel that carries them
+  if (nrow(fig_region_labels_v) > 0) {
+    plots_ratio[[v]] <- plots_ratio[[v]] +
+      ggrepel::geom_text_repel(
+        data = fig_region_labels_v, aes(x = Max, y = y, label = label, colour = Region),
+        hjust = 0, nudge_x = 2.5 - fig_region_labels_v$Max, direction = "y", fontface = "bold",
+        size = fig_region_labels_v$lab_size, segment.size = 0.2, segment.colour = "grey60",
+        min.segment.length = 0, box.padding = 0.05, point.padding = 0, max.overlaps = Inf, seed = 1
+      )
+  }
+}
+fig_ratio <- patchwork::wrap_plots(plots_ratio, ncol = 2, nrow = 4) +
+  patchwork::plot_annotation(
+    caption = paste0(
+      "Bars: min–max of the per-run ratio.\n",
+      "Open circles: marker scenario (SSP2: ", MARKER_FAMILY_SSP2, " marker). Regional cells with max > ", THRESHOLD, " use the World range."
+    ),
+    theme = theme_pb_wide() + theme(plot.caption = element_text(size = 7, hjust = 0, colour = "#666666"))
   )
 
 fig_name <- paste0("summary_ratio_", END_YEAR, "_", RATIO_BASE_YEAR)
-ggsave("Figures/Supporting-Figures/S09_SSP_IntensityRatio_2060_2025.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 17, height = 23)
-ggsave("Figures/SVG/Supporting-Figures/S09_SSP_IntensityRatio_2060_2025.svg", ggplot2::last_plot(), units = "cm", width = 17, height = 23)
-group_svg_layers("Figures/SVG/Supporting-Figures/S09_SSP_IntensityRatio_2060_2025.svg")
+ggsave("Figures/Supporting-Figures/S08_SSP_IntensityRatio_2060_2025.png", fig_ratio, units = "cm", dpi = 600, width = 17, height = 23)
+ggsave("Figures/SVG/Supporting-Figures/S08_SSP_IntensityRatio_2060_2025.svg", fig_ratio, units = "cm", width = 17, height = 23)
+group_svg_layers("Figures/SVG/Supporting-Figures/S08_SSP_IntensityRatio_2060_2025.svg")
 dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
 readr::write_csv(
   fig_data %>% dplyr::select(Variable, var_label, SSP, Region, Min, Max) %>%
     left_join(fig_marker %>% dplyr::select(Variable = metric, Region = region, SSP = ssp, marker_ratio = rel), by = c("Variable", "Region", "SSP")),
-  "Figures/Supporting-Figures/RawData/S09_SSP_IntensityRatio_2060_2025.csv"
+  "Figures/Supporting-Figures/RawData/S08_SSP_IntensityRatio_2060_2025.csv"
 )
 
-cat("  Saved", "Figures/Supporting-Figures/S09_SSP_IntensityRatio_2060_2025.png", "\n")
+cat("  Saved", "Figures/Supporting-Figures/S08_SSP_IntensityRatio_2060_2025.png", "\n")
 
 # EoF

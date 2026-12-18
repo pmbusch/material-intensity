@@ -293,25 +293,25 @@ for (cs in seq_len(nrow(COLOUR_SCHEMES))) {
       )
 
     out_png <- file.path(FIG_DIR, scheme$folder, paste0(grp$filename, ".png"))
-    # Temperature grids are Supporting Figures S20 (by SSP) / S21 (by family)
+    # Temperature grids (by SSP / by family), kept in Figures/Other
     if (grp$group == "temperature") {
       out_png <- if (scheme$folder == "BySSP") {
-        "Figures/Supporting-Figures/S20_Temperature_BySSP.png"
+        "Figures/Other/Temperature_BySSP.png"
       } else {
-        "Figures/Supporting-Figures/S21_Temperature_ByFamily.png"
+        "Figures/Other/Temperature_ByFamily.png"
       }
     }
     out_svg <- file.path(FIG_DIR_SVG, scheme$folder, paste0(grp$filename, ".svg"))
-    if (grp$group == "temperature") out_svg <- sub("Supporting-Figures/(S2[01]_\\w+)\\.png$", "SVG/Supporting-Figures/\\1.svg", out_png)
+    if (grp$group == "temperature") out_svg <- sub("Other/(Temperature_\\w+)\\.png$", "SVG/Other/\\1.svg", out_png)
     ggsave(out_png, p_grid, units = "cm", dpi = 300, width = 11 * GRID_NCOL, height = 11 * n_rows + 1)
     ggsave(out_svg, p_grid, units = "cm", width = 11 * GRID_NCOL, height = 11 * n_rows + 1)
     group_svg_layers(out_svg)
-    # S20/S21 data: every run's temperature series (tables: climate summary, Step 5)
+    # Temperature grid data: every run's temperature series (tables: climate summary, Step 5)
     if (grp$group == "temperature") {
-      dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
+      dir.create("Figures/Other/RawData/", showWarnings = FALSE, recursive = TRUE)
       write_csv(
         clim_long %>% filter(variable %in% vars_here$variable),
-        sub("Supporting-Figures/(S2[01]_\\w+)\\.png$", "Supporting-Figures/RawData/\\1.csv", out_png)
+        sub("Other/(Temperature_\\w+)\\.png$", "Other/RawData/\\1.csv", out_png)
       )
     }
 

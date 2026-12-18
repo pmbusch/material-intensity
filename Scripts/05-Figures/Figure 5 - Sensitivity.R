@@ -1,5 +1,5 @@
 ## =============================================================================
-## Figure 5 - Sensitivity.R  -> Figures/Fig6 - Sensitivity_alt1.png (alternative;
+## Figure 5 - Sensitivity.R  -> panels sourced by "Figure 5 - Alt1.R" (no figure saved here;
 ##                              main Fig5 = "Figure 5 - Alt1.R")
 ## 4-panel figure (target 18x18 cm), all data cached by
 ## "Figure 5 - Sensitivity - PrepareData.R" -- this script only loads CSVs and plots.
@@ -191,6 +191,25 @@ for (i in seq_len(nrow(legend_df_a))) {
   legend_df_a$y[i] <- SLOT_CAND_A$y[best_k]
   placed_a <- dplyr::bind_rows(placed_a, tibble::tibble(y = SLOT_CAND_A$y[best_k], lo = best_x - hw, hi = best_x + hw))
 }
+
+# Manual placement from the hand-edited SVG (x in %, y = label slot); labels
+# not listed keep the greedy position above
+LABEL_OVERRIDE_A <- tibble::tribble(
+  ~display_label, ~x_ovr, ~y_ovr,
+  "Population", 6.9, TOP_Y_A[1],
+  "M/G: Oil", 83.2, TOP_Y_A[1],
+  "S/G: Buildings minerals", 34.0, 3.5,
+  "Downcycling %", 63.1, 3.5,
+  "Lifetime Buildings", 81.5, 3.5,
+  "S/G: Infrastructure minerals", 59.1, 2.5,
+  "M/G: Grazed biomass", 87.7, 2.5,
+  "M/G: Coal", 84.1, 1.5
+)
+legend_df_a <- legend_df_a |>
+  dplyr::mutate(display_label_chr = as.character(display_label)) |>
+  dplyr::left_join(LABEL_OVERRIDE_A, by = c("display_label_chr" = "display_label")) |>
+  dplyr::mutate(x = dplyr::coalesce(x_ovr, x), y = dplyr::coalesce(y_ovr, y)) |>
+  dplyr::select(-display_label_chr, -x_ovr, -y_ovr)
 
 # In-bar value labels: every segment >= 3% of ITS OWN bin's total (each of
 # the 4 bars judged independently, unlike the legend's cross-bin average
@@ -588,31 +607,6 @@ p_d <- ggplot(dens_grp_df, aes(x = percap_t)) +
   )
 
 
-# STEP 6: Combine panels & save -----------------------------------------------------
-
-cat("STEP 6: Combine & save\n")
-
-# tag_levels is an explicit c("a", "", "c", "d") vector, not "a": panel b's
-# own "b" is placed manually (STEP 3, inside p_b_main -- the auto-tag would
-# have landed on the wrap_elements() composite's outer corner, near the
-# density strip, not "inside the box plot"), so its slot in the sequence is
-# blank to keep c/d correctly lettered. plot.tag.location is NOT set here
-# (each panel opts into "panel" placement individually) so panel d keeps
-# ggplot2's own default ("plot" -- tag just outside the panel).
-fig <- (p_a | p_b) /
-  (p_c | p_d) +
-  patchwork::plot_layout(heights = c(1, 1.3)) +
-  # list() = custom tag sequence; a bare character vector is read as nested
-  # tag LEVEL types (only "a" used), which auto-tagged panel b a second time
-  patchwork::plot_annotation(tag_levels = list(c("a", "", "c", "d"))) &
-  theme(plot.tag = element_text(face = "bold"))
-
-# Alternative version (main Fig5 = "Figure 5 - Alt1.R", panel c = drivers of growth)
-ggsave("Figures/Fig6 - Sensitivity_alt1.png", fig, units = "cm", dpi = 600, width = 18, height = 18)
-ggsave("Figures/SVG/Fig6 - Sensitivity_alt1.svg", fig, units = "cm", width = 18, height = 18)
-group_svg_layers("Figures/SVG/Fig6 - Sensitivity_alt1.svg") # cleans text-length attrs + groups into Grid/Data/Labels Inkscape layers
-
-cat("  Saved: Figures/Fig6 - Sensitivity_alt1.png, Figures/SVG/Fig6 - Sensitivity_alt1.svg\n\n")
 cat("=== Figure 4 v2 done ===\n")
 
 # EoF

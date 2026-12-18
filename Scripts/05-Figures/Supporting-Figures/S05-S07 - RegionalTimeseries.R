@@ -1,5 +1,5 @@
 ## =============================================================================
-## S27-S28 - RegionalTimeseries.R
+## S05-S07 - RegionalTimeseries.R
 ## SI companions to Figure 1a/1b (historical DMC, UNEP, 1970-2024):
 ##   S27: one panel per region, DMC stacked by material group (free y per region:
 ##        compares composition and trend, not level). Same material-group mapping,
@@ -102,29 +102,33 @@ labels_s27 <- tibble::tibble(
   mid_y = y_top_s27 * (0.95 - 0.1 * (seq_along(MAT_GROUP_LEVELS) - 1))
 )
 
-ggplot(region_mat, aes(x = year, y = DMC_Gt, fill = material_group)) +
-  geom_area(colour = "black", linewidth = 0.05, alpha = 0.9) +
-  geom_line(data = boundary_s27, aes(x = year, y = top, group = material_group), colour = "black", linewidth = 0.3, inherit.aes = FALSE) +
-  geom_text(
-    data = labels_s27, aes(x = year, y = mid_y, label = sub("Non-metallic ", "Non-metallic\n", material_group), colour = material_group),
-    inherit.aes = FALSE, hjust = 0, vjust = 1, lineheight = 0.85, fontface = "bold", size = pb_annot_size("largeFont", 8)
-  ) +
-  facet_wrap(~Region, ncol = 4, scales = "free_y", labeller = label_wrap_gen(width = 18)) +
-  scale_fill_manual(values = PALETTE_MATERIAL_GROUPS, guide = "none") +
-  scale_colour_manual(values = PALETTE_MATERIAL_GROUPS, guide = "none") +
-  scale_x_continuous(breaks = seq(1970, 2020, 25), expand = c(0, 0)) +
-  scale_y_continuous(labels = scales::label_comma(), expand = expansion(mult = c(0, 0.05)), limits = c(0, NA)) + # precision from breaks (Oceania: 0.5 Gt steps)
-  coord_cartesian(clip = "off") +
-  labs(title = "Material consumption by region and material group (Gt)", x = NULL, y = NULL) +
-  theme_pb_large() +
-  theme(panel.spacing = unit(0.8, "lines"), strip.text = element_text(face = "bold"))
+# One plot per region (patchwork), so every panel carries its own y axis title
+plots_s27 <- list()
+for (r in region_levels) {
+  plots_s27[[r]] <- ggplot(region_mat |> filter(Region == r), aes(x = year, y = DMC_Gt, fill = material_group)) +
+    geom_area(colour = "black", linewidth = 0.05, alpha = 0.9) +
+    geom_line(data = boundary_s27 |> filter(Region == r), aes(x = year, y = top, group = material_group), colour = "black", linewidth = 0.3, inherit.aes = FALSE) +
+    geom_text(
+      data = labels_s27 |> filter(Region == r), aes(x = year, y = mid_y, label = sub("Non-metallic ", "Non-metallic\n", material_group), colour = material_group),
+      inherit.aes = FALSE, hjust = 0, vjust = 1, lineheight = 0.85, fontface = "bold", size = pb_annot_size("largeFont", 8)
+    ) +
+    scale_fill_manual(values = PALETTE_MATERIAL_GROUPS, guide = "none") +
+    scale_colour_manual(values = PALETTE_MATERIAL_GROUPS, guide = "none") +
+    scale_x_continuous(breaks = seq(1970, 2020, 25), expand = c(0, 0)) +
+    scale_y_continuous(labels = scales::label_comma(), expand = expansion(mult = c(0, 0.05)), limits = c(0, NA)) + # precision from breaks (Oceania: 0.5 Gt steps)
+    coord_cartesian(clip = "off") +
+    labs(title = str_wrap(r, 18), x = NULL, y = "Material consumption (Gt)") +
+    theme_pb_large() +
+    theme(plot.title = element_text(size = 9, lineheight = 0.9))
+}
+fig_s27 <- patchwork::wrap_plots(plots_s27, ncol = 4)
 
-ggsave("Figures/Supporting-Figures/S27_RegionalTimeseries.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7 * 1.4)
-ggsave("Figures/SVG/Supporting-Figures/S27_RegionalTimeseries.svg", ggplot2::last_plot(), units = "cm", width = 8.7 * 2, height = 8.7 * 1.4)
-clean_svg("Figures/SVG/Supporting-Figures/S27_RegionalTimeseries.svg")
+ggsave("Figures/Supporting-Figures/S06_RegionalTimeseries.png", fig_s27, units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7 * 1.4)
+ggsave("Figures/SVG/Supporting-Figures/S06_RegionalTimeseries.svg", fig_s27, units = "cm", width = 8.7 * 2, height = 8.7 * 1.4)
+clean_svg("Figures/SVG/Supporting-Figures/S06_RegionalTimeseries.svg")
 dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-write_csv(region_mat, "Figures/Supporting-Figures/RawData/S27_RegionalTimeseries.csv")
-cat("  Saved: Figures/Supporting-Figures/S27_RegionalTimeseries.png\n")
+write_csv(region_mat, "Figures/Supporting-Figures/RawData/S06_RegionalTimeseries.csv")
+cat("  Saved: Figures/Supporting-Figures/S06_RegionalTimeseries.png\n")
 
 
 # S27b: S27 extended to FORECAST_END with MC projections ---------------------------
@@ -152,31 +156,47 @@ y_top_s27b <- max(c(y_top_s27, proj_region_mat$hi[proj_region_mat$Region == LABE
 labels_s27b <- labels_s27 |>
   mutate(mid_y = y_top_s27b * (0.95 - 0.1 * (seq_along(MAT_GROUP_LEVELS) - 1)))
 
-ggplot() +
-  geom_area(data = region_mat, aes(x = year, y = DMC_Gt, fill = material_group), colour = "black", linewidth = 0.05, alpha = 0.9) +
-  geom_line(data = boundary_s27, aes(x = year, y = top, group = material_group), colour = "black", linewidth = 0.3) +
-  geom_ribbon(data = proj_region_mat, aes(x = year, ymin = lo, ymax = hi), fill = "grey50", alpha = 0.3) +
-  geom_line(data = proj_region_mat, aes(x = year, y = med), colour = "black", linewidth = 0.5) +
-  geom_vline(xintercept = 2024, colour = "grey45", linewidth = 0.3, linetype = "dotted") +
-  geom_text(
-    data = labels_s27b, aes(x = year, y = mid_y, label = sub("Non-metallic ", "Non-metallic\n", material_group), colour = material_group),
-    hjust = 0, vjust = 1, lineheight = 0.85, fontface = "bold", size = pb_annot_size("largeFont", 8)
-  ) +
-  facet_wrap(~Region, ncol = 4, scales = "free_y", labeller = label_wrap_gen(width = 18)) +
-  scale_fill_manual(values = PALETTE_MATERIAL_GROUPS, guide = "none") +
-  scale_colour_manual(values = PALETTE_MATERIAL_GROUPS, guide = "none") +
-  scale_x_continuous(breaks = seq(1970, FORECAST_END, 30), expand = c(0, 0)) +
-  scale_y_continuous(labels = scales::label_comma(), expand = expansion(mult = c(0, 0.05)), limits = c(0, NA)) +
-  coord_cartesian(clip = "off") +
-  labs(title = "Material consumption by region and material group (Gt)", x = NULL, y = NULL) +
-  theme_pb_large() +
-  theme(panel.spacing = unit(0.8, "lines"), strip.text = element_text(face = "bold"))
+# Band / median key (as in Figure 2), in the empty upper-left corner of the last
+# region's panel (lowest GDP per capita: its history is low against the projection)
+LEGEND_REGION <- region_levels[length(region_levels)]
+y_top_legend <- max(proj_region_mat$hi[proj_region_mat$Region == LEGEND_REGION])
 
-ggsave("Figures/Supporting-Figures/S27b_RegionalTimeseries_Projection.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7 * 1.4)
-ggsave("Figures/SVG/Supporting-Figures/S27b_RegionalTimeseries_Projection.svg", ggplot2::last_plot(), units = "cm", width = 8.7 * 2, height = 8.7 * 1.4)
-clean_svg("Figures/SVG/Supporting-Figures/S27b_RegionalTimeseries_Projection.svg")
-write_csv(proj_region_mat, "Figures/Supporting-Figures/RawData/S27b_RegionalTimeseries_Projection.csv")
-cat("  Saved: Figures/Supporting-Figures/S27b_RegionalTimeseries_Projection.png\n")
+# One plot per region (patchwork), so every panel carries its own y axis title
+plots_s27b <- list()
+for (r in region_levels) {
+  plots_s27b[[r]] <- ggplot() +
+    geom_area(data = region_mat |> filter(Region == r), aes(x = year, y = DMC_Gt, fill = material_group), colour = "black", linewidth = 0.05, alpha = 0.9) +
+    geom_line(data = boundary_s27 |> filter(Region == r), aes(x = year, y = top, group = material_group), colour = "black", linewidth = 0.3) +
+    geom_ribbon(data = proj_region_mat |> filter(Region == r), aes(x = year, ymin = lo, ymax = hi), fill = "grey50", alpha = 0.3) +
+    geom_line(data = proj_region_mat |> filter(Region == r), aes(x = year, y = med), colour = "black", linewidth = 0.5) +
+    geom_vline(xintercept = 2024, colour = "grey45", linewidth = 0.3, linetype = "dotted") +
+    geom_text(
+      data = labels_s27b |> filter(Region == r), aes(x = year, y = mid_y, label = sub("Non-metallic ", "Non-metallic\n", material_group), colour = material_group),
+      hjust = 0, vjust = 1, lineheight = 0.85, fontface = "bold", size = pb_annot_size("largeFont", 8)
+    ) +
+    scale_fill_manual(values = PALETTE_MATERIAL_GROUPS, guide = "none") +
+    scale_colour_manual(values = PALETTE_MATERIAL_GROUPS, guide = "none") +
+    scale_x_continuous(breaks = seq(1970, FORECAST_END, 30), expand = c(0, 0)) +
+    scale_y_continuous(labels = scales::label_comma(), expand = expansion(mult = c(0, 0.05)), limits = c(0, NA)) +
+    coord_cartesian(clip = "off") +
+    labs(title = str_wrap(r, 18), x = NULL, y = "Material consumption (Gt)") +
+    theme_pb_large() +
+    theme(plot.title = element_text(size = 9, lineheight = 0.9))
+  if (r == LEGEND_REGION) {
+    plots_s27b[[r]] <- plots_s27b[[r]] +
+      annotate("segment", x = 1973, xend = 1985, y = y_top_legend * 0.92, yend = y_top_legend * 0.92, colour = "black", linewidth = 0.5) +
+      annotate("text", x = 1988, y = y_top_legend * 0.92, label = "Median", hjust = 0, vjust = 0.5, size = pb_annot_size("largeFont", 8), colour = "grey30") +
+      annotate("rect", xmin = 1973, xmax = 1985, ymin = y_top_legend * 0.74, ymax = y_top_legend * 0.84, fill = "grey50", alpha = 0.3, colour = NA) +
+      annotate("text", x = 1988, y = y_top_legend * 0.79, label = "95% CI", hjust = 0, vjust = 0.5, size = pb_annot_size("largeFont", 8), colour = "grey30")
+  }
+}
+fig_s27b <- patchwork::wrap_plots(plots_s27b, ncol = 4)
+
+ggsave("Figures/Supporting-Figures/S07_RegionalTimeseries_Projection.png", fig_s27b, units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7 * 1.4)
+ggsave("Figures/SVG/Supporting-Figures/S07_RegionalTimeseries_Projection.svg", fig_s27b, units = "cm", width = 8.7 * 2, height = 8.7 * 1.4)
+clean_svg("Figures/SVG/Supporting-Figures/S07_RegionalTimeseries_Projection.svg")
+write_csv(proj_region_mat, "Figures/Supporting-Figures/RawData/S07_RegionalTimeseries_Projection.csv")
+cat("  Saved: Figures/Supporting-Figures/S07_RegionalTimeseries_Projection.png\n")
 
 
 # S28: 10-year moving-average growth of DMC --------------------------------------
@@ -228,7 +248,7 @@ p_s28a <- ggplot(growth_region, aes(x = year, y = growth, colour = series)) +
   scale_x_continuous(breaks = seq(1980, 2020, 10)) +
   scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
   coord_cartesian(xlim = x_lim_s28, ylim = y_lim_s28, expand = FALSE, clip = "off") +
-  labs(title = "By region", x = NULL, y = NULL) +
+  labs(title = "By region", x = NULL, y = "Material consumption growth (%)") +
   theme_pb_large() +
   theme(plot.margin = margin(t = 4, r = 125, b = 4, l = 4, unit = "pt")) # r: room for the direct labels
 
@@ -247,21 +267,17 @@ p_s28b <- ggplot(growth_mat, aes(x = year, y = growth, colour = series)) +
   scale_x_continuous(breaks = seq(1980, 2020, 10)) +
   scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
   coord_cartesian(xlim = x_lim_s28, ylim = y_lim_s28, expand = FALSE, clip = "off") +
-  labs(title = "By material group (world)", x = NULL, y = NULL) +
+  labs(title = "By material group (world)", x = NULL, y = "Material consumption growth (%)") +
   theme_pb_large() +
   theme(plot.margin = margin(t = 4, r = 125, b = 4, l = 4, unit = "pt"))
 
-fig_s28 <- patchwork::wrap_plots(p_s28a, p_s28b, ncol = 1) + # two rows: a (regions) above b (material groups)
-  patchwork::plot_annotation(
-    title = paste0("Material consumption growth, ", MA_YEARS, "-year moving average (%/yr)"),
-    theme = theme_pb_large()
-  )
+fig_s28 <- patchwork::wrap_plots(p_s28a, p_s28b, ncol = 1) # two rows: a (regions) above b (material groups)
 
-ggsave("Figures/Supporting-Figures/S28_DMC_Growth_MA10.png", fig_s28, units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7 * 1.8)
-ggsave("Figures/SVG/Supporting-Figures/S28_DMC_Growth_MA10.svg", fig_s28, units = "cm", width = 8.7 * 2, height = 8.7 * 1.8)
-clean_svg("Figures/SVG/Supporting-Figures/S28_DMC_Growth_MA10.svg")
-write_csv(growth_region, "Figures/Supporting-Figures/RawData/S28a_DMC_Growth_Region.csv")
-write_csv(growth_mat, "Figures/Supporting-Figures/RawData/S28b_DMC_Growth_Material.csv")
-cat("  Saved: Figures/Supporting-Figures/S28_DMC_Growth_MA10.png\n")
+ggsave("Figures/Supporting-Figures/S05_DMC_Growth_MA10.png", fig_s28, units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7 * 1.8)
+ggsave("Figures/SVG/Supporting-Figures/S05_DMC_Growth_MA10.svg", fig_s28, units = "cm", width = 8.7 * 2, height = 8.7 * 1.8)
+clean_svg("Figures/SVG/Supporting-Figures/S05_DMC_Growth_MA10.svg")
+write_csv(growth_region, "Figures/Supporting-Figures/RawData/S05a_DMC_Growth_Region.csv")
+write_csv(growth_mat, "Figures/Supporting-Figures/RawData/S05b_DMC_Growth_Material.csv")
+cat("  Saved: Figures/Supporting-Figures/S05_DMC_Growth_MA10.png\n")
 
 # EoF

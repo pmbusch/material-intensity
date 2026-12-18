@@ -1,7 +1,7 @@
 ## Figure 3 - Contours-GrowthRate.R  -> Figures/Fig3 - Contours-GrowthRate.png (+ SI S17)
 ## Four-panel MC scatter, one panel per material group, all at FIG_YEAR (2060):
-##   a) Biomass:              consumption per capita (kg/person; crops + grazed
-##                            biomass/fodder + wood, summed)
+##   a) Biomass:              consumption per capita (kg/person; crops + crop
+##                            residues + grazed biomass/fodder + wood, summed)
 ##   b) Fossil fuels:         oil+coal+gas primary energy / GDP (MJ per $)
 ##   c) Metal ores:           secondary material supply share  [outline: ore grade]
 ##   d) Non-metallic minerals: secondary material supply share  [outline: average lifetime]
@@ -19,10 +19,18 @@ source("Scripts/04-Simulation/00-Parameters.R", encoding = "UTF-8") # LIFETIME_S
 library(patchwork)
 
 # This figure's own snapshot year/window -- independent of the model's global
-# intensity-convergence TARGET_YEAR (2050, 04-Simulation/00-Parameters.R), which stays
+# intensity-convergence TARGET_YEAR (04-Simulation/00-Parameters.R), which stays
 # unchanged; mc_results.parquet already spans through FORECAST_END (2060).
 FIG_YEAR <- 2060L
 FIG_VARIANT_ID <- "window_2025_2060" # decoupling variant matching FIG_YEAR (was "main_2050")
+
+# GDP growth X axis, shared by every GDP panel (main + S17 / S17b): fixed
+# 1.75-3.25% range, tick marks every 0.25%, labels every 0.5%
+GDP_X_LIM <- c(0.0175, 0.0325)
+X_GDP_SCALE <- scale_x_continuous(
+  breaks = seq(GDP_X_LIM[1], GDP_X_LIM[2], by = 0.0025),
+  labels = function(b) ifelse(abs(b * 200 - round(b * 200)) < 1e-9, scales::percent(b, accuracy = 0.1), "")
+)
 
 pb_set_geom_defaults("largeFont")
 
@@ -99,8 +107,8 @@ ORE_GRADE_COLORS <- c("Low ore grade" = "#000000", "High ore grade" = "#D4A017")
 LIFETIME_COLORS <- c("<60 yr" = "#FF7F00", "60-80 yr" = "#377EB8", ">80 yr" = "#984EA3") # distinct qualitative hues
 # Historical star: yellow glyph drawn over a slightly larger black one (= black outline)
 STAR_FILL <- "#F2C200"
-STAR_SIZE <- 6
-STAR_OUTLINE_SIZE <- 7.4
+STAR_SIZE <- 4.2
+STAR_OUTLINE_SIZE <- 5.2
 
 # Y axis + colour: per-capita CAGR & decoupling status, 3 classes -----------
 # FIG_VARIANT_ID window (2025-2060) matches this figure's FIG_YEAR snapshot.
@@ -140,13 +148,13 @@ growth_decoupling_total <- decoupling |>
 # Realized world consumption at FIG_YEAR from mc_results (intensity endpoints
 # are region-specific, so there is no single global kg/$ draw to rescale),
 # divided by this run's reconstructed world population at FIG_YEAR. "Crop
-# residues" and "Other biomass" are excluded -- neither has its own sampled
-# mc_input_matrix draw (residues follow crops; other biomass is fixed at
-# 2024), and residues are additionally excluded on calorie-attribution
-# grounds (near-zero calorie content unless burned, in which case it's energy,
-# not material, consumption).
+# residues" are included (they follow crops, with no sampled draw of their
+# own); "Other biomass" is excluded (fixed at 2024, no sampled draw).
 
-BIOMASS_MC_KEYS <- c("Crops" = "crops", "Grazed biomass and fodder crops" = "grazed_biomass", "Wood" = "wood")
+BIOMASS_MC_KEYS <- c(
+  "Crops" = "crops", "Crop Residues" = "crop_residues",
+  "Grazed biomass and fodder crops" = "grazed_biomass", "Wood" = "wood"
+)
 
 # World GDP per capita at FIG_YEAR, per run -- same reconstruction as
 # Scripts/04-Simulation/05-Decoupling.R STEP 2, restricted to one year.
@@ -596,7 +604,7 @@ MC_POINT_LAYER <- if (SHOW_MC_POINTS) {
 # higher = more flexible and closer to following the raw MC scatter's noise.
 # Optional command-line override for the SI smoothness comparison, e.g.
 #   Rscript "Scripts/05-Figures/Figure 3 - Contours-GrowthRate.R" 5
-# (non-default K saves only the main figure, as S24_Fig3_SmoothK<K>.png)
+# (non-default K saves only the main figure, as S11/S12/S13_Fig3_SmoothK<K>.png for K = 5/12/16)
 GAM_SMOOTH_K_DEFAULT <- 8L
 GAM_SMOOTH_K <- if (length(commandArgs(TRUE)) > 0) as.integer(commandArgs(TRUE)[1]) else GAM_SMOOTH_K_DEFAULT
 
@@ -635,8 +643,8 @@ gdp_cagr_hist <- (gdp_percap_world_hist$gdp[gdp_percap_world_hist$year == 2024] 
 
 gdp_percap_2024 <- gdp_percap_world_hist$gdp_percap[gdp_percap_world_hist$year == 2024]
 
-# Star, panel a: biomass kg/person = world 2024 DMC (same crops/grazed
-# biomass/wood scope as x_biomass) / world population 2024
+# Star, panel a: biomass kg/person = world 2024 DMC (same crops/crop residues/
+# grazed biomass/wood scope as x_biomass) / world population 2024
 biomass_kgpc_2024 <- dmc_region_hist |>
   dplyr::filter(year == 2024, material_category %in% names(BIOMASS_MC_KEYS)) |>
   dplyr::summarise(x = sum(DMC_Mt, na.rm = TRUE) * 1e9) |>
@@ -1217,7 +1225,7 @@ grid_f_civil_df$z_var <- pmin(pmax(grid_f_civil_df$z_var, z_obs_rng_f_civil[1]),
 # Panel a: dominant of {Crops, Grazed biomass and fodder crops, Wood} by
 # realized world consumption (Mt) at FIG_YEAR -- same ranking as kg/person.
 dominant_a <- results |>
-  dplyr::filter(year == FIG_YEAR, material_group == "biomass", material_key %in% names(BIOMASS_MC_KEYS)) |>
+  dplyr::filter(year == FIG_YEAR, material_group == "biomass", material_key %in% setdiff(names(BIOMASS_MC_KEYS), "Crop Residues")) |>
   dplyr::group_by(run_id, material_key) |>
   dplyr::summarise(mass_Mt = sum(primary_consumption_Mt, na.rm = TRUE), .groups = "drop") |>
   dplyr::group_by(run_id) |>
@@ -1305,21 +1313,21 @@ if (SHOW_REGION_POINTS) {
   asia_x_range <- c(NA_real_, NA_real_) # unused when SHOW_REGION_POINTS is FALSE
 }
 
-x_disp_rng_a <- if (SHOW_REGION_POINTS) range(c(x_rng_a, asia_x_range)) else x_rng_a
+x_disp_rng_a <- GDP_X_LIM
 y_disp_rng_a <- range(c(y_rng_a, star_df$y_var[star_df$panel == "a"]))
-x_disp_rng_b <- if (SHOW_REGION_POINTS) range(c(x_rng_b, asia_x_range)) else x_rng_b
+x_disp_rng_b <- GDP_X_LIM
 y_disp_rng_b <- range(c(y_rng_b, star_df$y_var[star_df$panel == "b"]))
-x_disp_rng_c <- if (SHOW_REGION_POINTS) range(c(x_rng_c, asia_x_range)) else x_rng_c
+x_disp_rng_c <- GDP_X_LIM
 y_disp_rng_c <- range(c(y_rng_c, star_df$y_var[star_df$panel == "c"]))
-x_disp_rng_d <- if (SHOW_REGION_POINTS) range(c(x_rng_d, asia_x_range)) else x_rng_d
+x_disp_rng_d <- GDP_X_LIM
 y_disp_rng_d <- range(c(y_rng_d, star_df$y_var[star_df$panel == "d"]))
-x_disp_rng_e_fe <- range(c(x_rng_e_fe, gdp_cagr_hist))
+x_disp_rng_e_fe <- GDP_X_LIM
 y_disp_rng_e_fe <- range(c(y_rng_e_fe, star_df$y_var[star_df$panel == "e_fe"]))
-x_disp_rng_e_nonfe <- range(c(x_rng_e_nonfe, gdp_cagr_hist))
+x_disp_rng_e_nonfe <- GDP_X_LIM
 y_disp_rng_e_nonfe <- range(c(y_rng_e_nonfe, star_df$y_var[star_df$panel == "e_nonfe"]))
-x_disp_rng_f_bldg <- range(c(x_rng_f_bldg, gdp_cagr_hist))
+x_disp_rng_f_bldg <- GDP_X_LIM
 y_disp_rng_f_bldg <- range(c(y_rng_f_bldg, star_df$y_var[star_df$panel == "f_bldg"]))
-x_disp_rng_f_civil <- range(c(x_rng_f_civil, gdp_cagr_hist))
+x_disp_rng_f_civil <- GDP_X_LIM
 y_disp_rng_f_civil <- range(c(y_rng_f_civil, star_df$y_var[star_df$panel == "f_civil"]))
 
 region_points_a <- region_points_all |>
@@ -1810,7 +1818,7 @@ p_a2 <- ggplot(panel_a_contour_df, aes(x = x_var, y = y_var)) +
     colour = "black"
   ) +
   FILL_SCALE_A +
-  scale_x_continuous(labels = scales::percent_format(accuracy = 0.1)) +
+  X_GDP_SCALE +
   scale_y_continuous(breaks = yt_a$breaks, labels = yt_a$labels) +
   labs(tag = "a", title = "Biomass", x = X_LAB_CONTOUR, y = "Biomass consumption per capita\n(tons/person)") +
   coord_cartesian(xlim = x_disp_rng_a, ylim = y_disp_rng_a, expand = FALSE) +
@@ -1853,6 +1861,16 @@ p_b2 <- ggplot(panel_b_contour_df, aes(x = x_var, y = y_var)) +
   scale_colour_identity() +
   scale_linewidth_identity() +
   region_layer_b +
+  # "Historical" label up-left of the star, rotated, with a thin leader to the
+  # star (offsets as fractions of the panel ranges, from the hand-edited SVG)
+  geom_segment(
+    data = dplyr::filter(star_df, panel == "b"),
+    aes(
+      x = x_var - 0.11 * diff(x_disp_rng_b), y = y_var + 0.07 * diff(y_disp_rng_b),
+      xend = x_var, yend = y_var
+    ),
+    colour = STAR_FILL, linewidth = 0.2, inherit.aes = FALSE
+  ) +
   geom_point(
     data = dplyr::filter(star_df, panel == "b"),
     aes(x = x_var, y = y_var), shape = "★", size = STAR_OUTLINE_SIZE, colour = "black", inherit.aes = FALSE
@@ -1861,15 +1879,14 @@ p_b2 <- ggplot(panel_b_contour_df, aes(x = x_var, y = y_var)) +
     data = dplyr::filter(star_df, panel == "b"),
     aes(x = x_var, y = y_var), shape = "★", size = STAR_SIZE, colour = STAR_FILL, inherit.aes = FALSE
   ) +
-  # "Historical" label above the star (moved here from panel a)
   geom_text(
     data = dplyr::filter(star_df, panel == "b"),
-    aes(x = x_var, y = y_var, label = "Historical\n(2019-2024)"),
-    colour = "black", fontface = "bold", size = pb_annot_size("largeFont", pt = 11), vjust = -0.6, hjust = 0.5,
-    inherit.aes = FALSE
+    aes(x = x_var - 0.32 * diff(x_disp_rng_b), y = y_var + 0.12 * diff(y_disp_rng_b), label = "Historical\n(2019-2024)"),
+    colour = "black", fontface = "bold", size = pb_annot_size("largeFont", pt = 11), angle = -17, hjust = 0.5, vjust = 0.5,
+    lineheight = 0.85, inherit.aes = FALSE
   ) +
   FILL_SCALE_B +
-  scale_x_continuous(labels = scales::percent_format(accuracy = 0.1)) +
+  X_GDP_SCALE +
   scale_y_continuous(breaks = yt_b$breaks, labels = yt_b$labels) +
   labs(tag = "b", title = "Fossil fuels", x = X_LAB_CONTOUR, y = "Primary fossil fuel energy\nintensity (MJ per $)") +
   coord_cartesian(xlim = x_disp_rng_b, ylim = y_disp_rng_b, expand = FALSE) +
@@ -1919,7 +1936,7 @@ p_c2 <- ggplot(panel_c_contour_df, aes(x = x_var, y = y_var)) +
     aes(x = x_var, y = y_var), shape = "★", size = STAR_SIZE, colour = STAR_FILL, inherit.aes = FALSE
   ) +
   FILL_SCALE_C +
-  scale_x_continuous(labels = scales::percent_format(accuracy = 0.1)) +
+  X_GDP_SCALE +
   scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
   labs(tag = "e", title = "Metal ores", x = X_LAB_CONTOUR, y = RECYC_LAB) +
   coord_cartesian(xlim = x_disp_rng_c, ylim = y_disp_rng_c, expand = FALSE) +
@@ -1966,7 +1983,7 @@ p_d2 <- ggplot(panel_d_contour_df, aes(x = x_var, y = y_var)) +
     aes(x = x_var, y = y_var), shape = "★", size = STAR_SIZE, colour = STAR_FILL, inherit.aes = FALSE
   ) +
   FILL_SCALE_D +
-  scale_x_continuous(labels = scales::percent_format(accuracy = 0.1)) +
+  X_GDP_SCALE +
   scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
   labs(tag = "g", title = "Non-metallic minerals", x = X_LAB_CONTOUR, y = DOWNCYC_LAB) +
   coord_cartesian(xlim = x_disp_rng_d, ylim = y_disp_rng_d, expand = FALSE) +
@@ -2017,7 +2034,7 @@ p_e_fe <- ggplot(panel_e_fe_contour_df, aes(x = x_var, y = y_var)) +
     aes(x = x_var, y = y_var), shape = "★", size = STAR_SIZE, colour = STAR_FILL, inherit.aes = FALSE
   ) +
   FILL_SCALE_E_FE +
-  scale_x_continuous(labels = scales::percent_format(accuracy = 0.1)) +
+  X_GDP_SCALE +
   scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
   labs(tag = "i", title = "Ferrous ores", x = X_LAB_CONTOUR, y = "Ferrous ore grade (%)") +
   coord_cartesian(xlim = x_disp_rng_e_fe, ylim = y_disp_rng_e_fe, expand = FALSE) +
@@ -2065,7 +2082,7 @@ p_e_nonfe <- ggplot(panel_e_nonfe_contour_df, aes(x = x_var, y = y_var)) +
     aes(x = x_var, y = y_var), shape = "★", size = STAR_SIZE, colour = STAR_FILL, inherit.aes = FALSE
   ) +
   FILL_SCALE_E_NONFE +
-  scale_x_continuous(labels = scales::percent_format(accuracy = 0.1)) +
+  X_GDP_SCALE +
   scale_y_continuous(labels = scales::percent_format(accuracy = 0.1)) +
   labs(tag = "j", title = "Non-ferrous ores", x = X_LAB_CONTOUR, y = "Non-ferrous ore grade (%)") +
   coord_cartesian(xlim = x_disp_rng_e_nonfe, ylim = y_disp_rng_e_nonfe, expand = FALSE) +
@@ -2117,7 +2134,7 @@ p_f_bldg <- ggplot(panel_f_bldg_contour_df, aes(x = x_var, y = y_var)) +
     aes(x = x_var, y = y_var), shape = "★", size = STAR_SIZE, colour = STAR_FILL, inherit.aes = FALSE
   ) +
   FILL_SCALE_F_BLDG +
-  scale_x_continuous(labels = scales::percent_format(accuracy = 0.1)) +
+  X_GDP_SCALE +
   scale_y_continuous(labels = scales::label_comma()) +
   labs(tag = "k", title = "Buildings", x = X_LAB_CONTOUR, y = "Lifetime (years)") +
   coord_cartesian(xlim = x_disp_rng_f_bldg, ylim = y_disp_rng_f_bldg, expand = FALSE) +
@@ -2163,7 +2180,7 @@ p_f_civil <- ggplot(panel_f_civil_contour_df, aes(x = x_var, y = y_var)) +
     aes(x = x_var, y = y_var), shape = "★", size = STAR_SIZE, colour = STAR_FILL, inherit.aes = FALSE
   ) +
   FILL_SCALE_F_CIVIL +
-  scale_x_continuous(labels = scales::percent_format(accuracy = 0.1)) +
+  X_GDP_SCALE +
   scale_y_continuous(labels = scales::label_comma()) +
   labs(tag = "l", title = "Civil infrastructure", x = X_LAB_CONTOUR, y = "Lifetime (years)") +
   coord_cartesian(xlim = x_disp_rng_f_civil, ylim = y_disp_rng_f_civil, expand = FALSE) +
@@ -2307,18 +2324,19 @@ if (USE_COMMON_FILL_SCALE) {
 # Display ranges extended to always include the real-2024 star (metal_int_2024/
 # nonmet_int_2024, computed above alongside recycling_world_2024) -- same
 # convention as every other starred panel in this figure.
-x_disp_rng_metals_int <- range(c(x_rng_metals_int, gdp_cagr_hist))
+x_disp_rng_metals_int <- GDP_X_LIM
 y_disp_rng_metals_int <- range(c(y_rng_metals_int, metal_int_2024))
-x_disp_rng_nonmet_int <- range(c(x_rng_nonmet_int, gdp_cagr_hist))
+x_disp_rng_nonmet_int <- GDP_X_LIM
 y_disp_rng_nonmet_int <- range(c(y_rng_nonmet_int, nonmet_int_2024))
 
 # Panels c/d's Y axis: scales::label_number(accuracy = NULL) picks decimal
 # precision from the actual major breaks each time it's called, instead of a
 # fixed signif(x, 1) that collapsed distinct nearby breaks onto the same
 # rounded label (e.g. 0.35/0.40 both -> "0.4", or 15/18/22 all -> "20").
-yt_metals_int <- axis_ticks(
-  scales::extended_breaks(n = 5)(y_disp_rng_metals_int),
-  scales::label_number(accuracy = 0.01) # 2 decimals (e.g. 0.35)
+# Fixed: tick marks every 0.02, labels every 0.04 (0.16, 0.20, 0.24, 0.28)
+yt_metals_int <- list(
+  breaks = seq(0.16, 0.28, by = 0.02),
+  labels = ifelse(round(seq(0.16, 0.28, by = 0.02) / 0.04, 6) %% 1 == 0, sprintf("%.2f", seq(0.16, 0.28, by = 0.02)), "")
 )
 yt_nonmet_int <- axis_ticks(
   scales::extended_breaks(n = 5)(y_disp_rng_nonmet_int),
@@ -2359,7 +2377,7 @@ p_metals_int <- ggplot(panel_metals_int_contour_df, aes(x = x_var, y = y_var)) +
     aes(x = x_var, y = y_var), shape = "★", size = STAR_SIZE, colour = STAR_FILL, inherit.aes = FALSE
   ) +
   FILL_SCALE_METALS_INT +
-  scale_x_continuous(labels = scales::percent_format(accuracy = 0.1)) +
+  X_GDP_SCALE +
   scale_y_continuous(breaks = yt_metals_int$breaks, labels = yt_metals_int$labels) +
   labs(tag = "c", title = "Metal ores", x = X_LAB_CONTOUR, y = "Metal stock intensity\n(kg metal per $ GDP)") + # stock is metal mass, not ore
   coord_cartesian(xlim = x_disp_rng_metals_int, ylim = y_disp_rng_metals_int, expand = FALSE) +
@@ -2404,7 +2422,7 @@ p_nonmet_int <- ggplot(panel_nonmet_int_contour_df, aes(x = x_var, y = y_var)) +
     aes(x = x_var, y = y_var), shape = "★", size = STAR_SIZE, colour = STAR_FILL, inherit.aes = FALSE
   ) +
   FILL_SCALE_NONMET_INT +
-  scale_x_continuous(labels = scales::percent_format(accuracy = 0.1)) +
+  X_GDP_SCALE +
   scale_y_continuous(breaks = yt_nonmet_int$breaks, labels = yt_nonmet_int$labels) +
   labs(
     tag = "d",
@@ -2670,13 +2688,12 @@ p_nonmet_lt <- ggplot(panel_nonmet_lt_contour_df, aes(x = x_var, y = y_var)) +
 ## X = 2060 in-use stock per $ GDP (kg/$), Y = the run's target recycling /
 ## downcycling rate (same decoding as x_metals_recyc / x_minerals_downcyc),
 ## fill + contour = that material's own total primary-consumption CAGR:
-##   m) Ferrous recycling vs Fe stock intensity        (z = Fe ore CAGR)
-##   n) Non-ferrous recycling vs non-Fe stock intensity (z = non-Fe ore CAGR)
 ##   o) mean Fe/non-Fe recycling vs metal stock intensity (z = metal ores CAGR)
 ##   p) downcycling vs mineral stock intensity          (z = minerals CAGR)
-## Same GAM/grid/contour recipe as every other panel, built in one loop over
-## the 4 panel specs. Star (real 2024 stock intensity, 2024 recovery rate) only
-## on o/p: no Fe- or non-Fe-specific 2024 recycling rate exists.
+## plus S17 row 4 (lifetime vs stock intensity) and S17b (Fe / non-Fe ore
+## grade vs stock intensity, recycling, lifetime). Same GAM/grid/contour recipe
+## as every other panel, built in one loop over the panel specs (keyed by
+## `tag`; figure tags are re-assigned at assembly).
 
 recyc_fe_nonfe <- mc_input_matrix |>
   dplyr::transmute(
@@ -2696,25 +2713,12 @@ stock_int_by_metal <- results |>
   dplyr::inner_join(world_gdp_percap_target, by = "run_id") |>
   dplyr::transmute(run_id, material_group, x = stock_Mt * 1e9 / (gdp_percap_usd * world_pop))
 
+## Fe / non-Fe real ore grade per run (same decoding as panel_e_fe/nonfe_contour_df), for S17b
+grade_fe_nonfe <- panel_e_fe_contour_df |>
+  dplyr::select(run_id, grade_fe = y_var) |>
+  dplyr::inner_join(panel_e_nonfe_contour_df |> dplyr::select(run_id, grade_nonfe = y_var), by = "run_id")
+
 row4_specs <- list(
-  list(
-    tag = "m", title = "Ferrous ores", title_col = TITLE_COL_FE, high = unname(PALETTE_MATERIALS["Ferrous ores"]),
-    x_lab = "Fe stock intensity (kg metal per $ GDP)", y_lab = "Ferrous recycling rate (%)", star = NULL,
-    df = stock_int_by_metal |>
-      dplyr::filter(material_group == "metal_fe") |>
-      dplyr::select(run_id, x_var = x) |>
-      dplyr::inner_join(recyc_fe_nonfe |> dplyr::select(run_id, y_var = recycling_fe), by = "run_id") |>
-      dplyr::inner_join(metal_fe_cagr, by = "run_id")
-  ),
-  list(
-    tag = "n", title = "Non-ferrous ores", title_col = TITLE_COL_NONFE, high = unname(PALETTE_MATERIALS["Non-ferrous ores"]),
-    x_lab = "Non-Fe stock intensity (kg metal per $ GDP)", y_lab = "Non-ferrous recycling rate (%)", star = NULL,
-    df = stock_int_by_metal |>
-      dplyr::filter(material_group == "metal_nonfe") |>
-      dplyr::select(run_id, x_var = x) |>
-      dplyr::inner_join(recyc_fe_nonfe |> dplyr::select(run_id, y_var = recycling_nonfe), by = "run_id") |>
-      dplyr::inner_join(metal_nonfe_cagr, by = "run_id")
-  ),
   list(
     tag = "o", title = "Metal ores", title_col = TITLE_COL_METAL, high = unname(PALETTE_MATERIAL_GROUPS["Metal ores"]),
     x_lab = "Metal stock intensity (kg metal per $ GDP)", y_lab = RECYC_LAB,
@@ -2733,28 +2737,83 @@ row4_specs <- list(
       dplyr::inner_join(x_minerals_downcyc |> dplyr::select(run_id, y_var = x), by = "run_id") |>
       dplyr::inner_join(growth_decoupling_total |> dplyr::filter(material == "Non-metallic minerals") |> dplyr::select(run_id, z_var = y), by = "run_id")
   ),
-  # Main-figure panels e/f (same recipe; circularity rate on X):
-  #   e) recycling rate vs metal stock intensity (Y)
-  #   f) downcycling rate vs stock-weighted mineral lifetime (Y)
+  # S17 row 4: stock-weighted lifetime (Y) vs stock intensity (X), z = group CAGR
   list(
-    tag = "e", title = "Metal ores", title_col = TITLE_COL_METAL, high = unname(PALETTE_MATERIAL_GROUPS["Metal ores"]),
-    x_lab = RECYC_LAB, y_lab = "Metal stock intensity\n(kg metal per $ GDP)",
-    x_fmt = scales::percent_format(accuracy = 1), y_fmt = scales::label_number(accuracy = 0.01),
-    star = tibble::tibble(x_var = recycling_world_2024, y_var = metal_int_2024),
-    df = x_metals_recyc |>
+    tag = "lt_int_metal", title = "Metal ores", title_col = TITLE_COL_METAL, high = unname(PALETTE_MATERIAL_GROUPS["Metal ores"]),
+    x_lab = "Metal stock intensity (kg metal per $ GDP)", y_lab = "Lifetime (years)", y_fmt = scales::label_comma(),
+    star = tibble::tibble(x_var = metal_int_2024, y_var = metal_lt_star),
+    df = x_metals_intensity |>
       dplyr::select(run_id, x_var = x) |>
-      dplyr::inner_join(x_metals_intensity |> dplyr::select(run_id, y_var = x), by = "run_id") |>
+      dplyr::inner_join(metal_lifetime_weighted |> dplyr::select(run_id, y_var = x), by = "run_id") |>
       dplyr::inner_join(growth_decoupling_total |> dplyr::filter(material == "Metal ores") |> dplyr::select(run_id, z_var = y), by = "run_id")
   ),
   list(
-    tag = "f", title = "Non-metallic minerals", title_col = TITLE_COL_NONMET, high = NONMET_FILL_HIGH,
-    x_lab = DOWNCYC_LAB, y_lab = "Lifetime (years)",
-    x_fmt = scales::percent_format(accuracy = 1), y_fmt = scales::label_comma(),
-    star = tibble::tibble(x_var = downcycling_world_2024, y_var = nonmet_lt_star),
-    df = x_minerals_downcyc |>
+    tag = "lt_int_nonmet", title = "Non-metallic minerals", title_col = TITLE_COL_NONMET, high = NONMET_FILL_HIGH,
+    x_lab = "Non-metallic minerals stock\nintensity (kg per $ GDP)", y_lab = "Lifetime (years)", y_fmt = scales::label_comma(),
+    star = tibble::tibble(x_var = nonmet_int_2024, y_var = nonmet_lt_star),
+    df = x_minerals_intensity |>
       dplyr::select(run_id, x_var = x) |>
       dplyr::inner_join(nonmet_lifetime_weighted |> dplyr::select(run_id, y_var = x), by = "run_id") |>
       dplyr::inner_join(growth_decoupling_total |> dplyr::filter(material == "Non-metallic minerals") |> dplyr::select(run_id, z_var = y), by = "run_id")
+  ),
+  # S17b rows 2-4: ore grade (Y) vs that metal's stock intensity / recycling rate,
+  # and vs metal stock-weighted lifetime (X); z = that metal's own CAGR. Star only
+  # where both axes have an anchor (no Fe/non-Fe-specific 2024 stock or recycling)
+  list(
+    tag = "gr_int_fe", title = "Ferrous ores", title_col = TITLE_COL_FE, high = unname(PALETTE_MATERIALS["Ferrous ores"]),
+    x_lab = "Fe stock intensity (kg metal per $ GDP)", y_lab = "Ferrous ore grade (%)", star = NULL,
+    df = stock_int_by_metal |>
+      dplyr::filter(material_group == "metal_fe") |>
+      dplyr::select(run_id, x_var = x) |>
+      dplyr::inner_join(grade_fe_nonfe |> dplyr::select(run_id, y_var = grade_fe), by = "run_id") |>
+      dplyr::inner_join(metal_fe_cagr, by = "run_id")
+  ),
+  list(
+    tag = "gr_int_nonfe", title = "Non-ferrous ores", title_col = TITLE_COL_NONFE, high = unname(PALETTE_MATERIALS["Non-ferrous ores"]),
+    x_lab = "Non-Fe stock intensity (kg metal per $ GDP)", y_lab = "Non-ferrous ore grade (%)", star = NULL,
+    y_fmt = scales::percent_format(accuracy = 0.1),
+    df = stock_int_by_metal |>
+      dplyr::filter(material_group == "metal_nonfe") |>
+      dplyr::select(run_id, x_var = x) |>
+      dplyr::inner_join(grade_fe_nonfe |> dplyr::select(run_id, y_var = grade_nonfe), by = "run_id") |>
+      dplyr::inner_join(metal_nonfe_cagr, by = "run_id")
+  ),
+  list(
+    tag = "gr_rec_fe", title = "Ferrous ores", title_col = TITLE_COL_FE, high = unname(PALETTE_MATERIALS["Ferrous ores"]),
+    x_lab = "Ferrous recycling rate (%)", y_lab = "Ferrous ore grade (%)", star = NULL,
+    x_fmt = scales::percent_format(accuracy = 1),
+    df = recyc_fe_nonfe |>
+      dplyr::select(run_id, x_var = recycling_fe) |>
+      dplyr::inner_join(grade_fe_nonfe |> dplyr::select(run_id, y_var = grade_fe), by = "run_id") |>
+      dplyr::inner_join(metal_fe_cagr, by = "run_id")
+  ),
+  list(
+    tag = "gr_rec_nonfe", title = "Non-ferrous ores", title_col = TITLE_COL_NONFE, high = unname(PALETTE_MATERIALS["Non-ferrous ores"]),
+    x_lab = "Non-ferrous recycling rate (%)", y_lab = "Non-ferrous ore grade (%)", star = NULL,
+    x_fmt = scales::percent_format(accuracy = 1), y_fmt = scales::percent_format(accuracy = 0.1),
+    df = recyc_fe_nonfe |>
+      dplyr::select(run_id, x_var = recycling_nonfe) |>
+      dplyr::inner_join(grade_fe_nonfe |> dplyr::select(run_id, y_var = grade_nonfe), by = "run_id") |>
+      dplyr::inner_join(metal_nonfe_cagr, by = "run_id")
+  ),
+  list(
+    tag = "gr_lt_fe", title = "Ferrous ores", title_col = TITLE_COL_FE, high = unname(PALETTE_MATERIALS["Ferrous ores"]),
+    x_lab = "Lifetime (years)", y_lab = "Ferrous ore grade (%)", x_fmt = scales::label_comma(),
+    star = tibble::tibble(x_var = metal_lt_star, y_var = grade_fe_star),
+    df = metal_lifetime_weighted |>
+      dplyr::select(run_id, x_var = x) |>
+      dplyr::inner_join(grade_fe_nonfe |> dplyr::select(run_id, y_var = grade_fe), by = "run_id") |>
+      dplyr::inner_join(metal_fe_cagr, by = "run_id")
+  ),
+  list(
+    tag = "gr_lt_nonfe", title = "Non-ferrous ores", title_col = TITLE_COL_NONFE, high = unname(PALETTE_MATERIALS["Non-ferrous ores"]),
+    x_lab = "Lifetime (years)", y_lab = "Non-ferrous ore grade (%)", x_fmt = scales::label_comma(),
+    y_fmt = scales::percent_format(accuracy = 0.1),
+    star = tibble::tibble(x_var = metal_lt_star, y_var = grade_nonfe_star),
+    df = metal_lifetime_weighted |>
+      dplyr::select(run_id, x_var = x) |>
+      dplyr::inner_join(grade_fe_nonfe |> dplyr::select(run_id, y_var = grade_nonfe), by = "run_id") |>
+      dplyr::inner_join(metal_nonfe_cagr, by = "run_id")
   )
 )
 
@@ -2850,53 +2909,13 @@ for (sp in row4_specs) {
 # Downcycling / Stock detail); rows are built + widthed individually so that
 # label column aligns across all three, then stacked with `/`.
 
-ROW_TITLE_SIZE <- pb_annot_size("largeFont", pt = 13)
-row_title_intensity <- ggplot() +
-  theme_void() +
-  annotate("text", x = 0, y = 0, label = "Intensity", angle = 90, fontface = "bold", size = ROW_TITLE_SIZE)
-row_title_recycling <- ggplot() +
-  theme_void() +
-  annotate("text", x = 0, y = 0, label = "Recycling/Downcycling", angle = 90, fontface = "bold", size = ROW_TITLE_SIZE)
-row_title_stock <- ggplot() +
-  theme_void() +
-  annotate("text", x = 0, y = 0, label = "Stock detail", angle = 90, fontface = "bold", size = ROW_TITLE_SIZE)
-row_title_circ_stock <- ggplot() +
-  theme_void() +
-  annotate("text", x = 0, y = 0, label = "Circularity vs stock", angle = 90, fontface = "bold", size = ROW_TITLE_SIZE)
-
-ROW_WIDTHS <- c(0.12, 1, 1, 1, 1)
-fig_row1 <- (row_title_intensity + p_a2 + p_b2 + p_metals_int + p_nonmet_int) +
-  patchwork::plot_layout(nrow = 1, widths = ROW_WIDTHS)
-fig_row2 <- (row_title_recycling + p_c2 + p_metals_lt + p_d2 + p_nonmet_lt) +
-  patchwork::plot_layout(nrow = 1, widths = ROW_WIDTHS)
-fig_row3 <- (row_title_stock + p_e_fe + p_e_nonfe + p_f_bldg + p_f_civil) +
-  patchwork::plot_layout(nrow = 1, widths = ROW_WIDTHS)
-fig_row4 <- (row_title_circ_stock + p_row4$m + p_row4$n + p_row4$o + p_row4$p) +
-  patchwork::plot_layout(nrow = 1, widths = ROW_WIDTHS)
-
-fig_contour <- (fig_row1 / fig_row2 / fig_row3 / fig_row4) &
-  theme(
-    legend.position = "right",
-    axis.title = element_text(size = 11),
-    legend.title = element_text(size = 11),
-    plot.tag = element_text(size = 12, face = "bold", margin = margin(t = 6, r = 6, b = 6, l = 6, unit = "pt"))
-  )
-
-# Main figure (6 panels, 2 cols x 3 rows, max width 18cm) -------------------
-## Compact main-text version: only the 4 Intensity-vs-GDP panels (Biomass,
-## Fossil fuels, Metal ores, Non-metallic minerals -- rows 1-2 of the SI figure
-## above) plus Metal ores recycling / Non-metallic minerals downcycling vs.
-## GDP (SI panels e/g) -- dropping the lifetime-based recycling/downcycling
-## panels (SI f/h) and the whole "Stock detail" row (SI i/j/k/l). Re-tagged
-## a-f in reading order: p_a2/p_b2/p_metals_int/p_nonmet_int/p_c2 keep their SI
-## tags (a-e) unchanged; only p_d2's SI tag "g" becomes "f" here, since e-l
-## aren't all present in this compact layout.
-## UPDATE: e/f are now recycling rate vs metal stock intensity and downcycling
-## rate vs stock-weighted mineral lifetime (p_row4$e / p_row4$f). All six
-## panels are square; each keeps its OWN legend on the right (a cropped panel
-## stays self-contained), the colourbar stretched to the panel's height
-## (legend.key.height in "null" units fills the space the legend is given).
-fig_main <- (p_a2 + p_b2 + p_metals_int + p_nonmet_int + p_row4$e + p_row4$f) +
+# Main figure (4 panels, 2 cols x 2 rows, max width 17.4cm) -----------------
+## The 4 Intensity-vs-GDP panels (Biomass, Fossil fuels, Metal ores,
+## Non-metallic minerals), tags a-d. All panels are square; each keeps its OWN
+## legend on the right (a cropped panel stays self-contained), the colourbar
+## stretched to the panel's height (legend.key.height in "null" units fills
+## the space the legend is given).
+fig_main <- (p_a2 + p_b2 + p_metals_int + p_nonmet_int) +
   patchwork::plot_layout(ncol = 2, byrow = TRUE) &
   guides(fill = guide_colourbar(
     title.position = "right",
@@ -2913,42 +2932,106 @@ fig_main <- (p_a2 + p_b2 + p_metals_int + p_nonmet_int + p_row4$e + p_row4$f) +
     plot.tag = element_text(size = 12, face = "bold", margin = margin(t = 6, r = 6, b = 6, l = 6, unit = "pt"))
   )
 
-# Alt version without the MC run points: same panels with the point-cloud
-# layer (MC_POINT_LAYER, the only alpha = 0.12 point layer) dropped
-fig_main_nopts <- fig_main
-for (k in seq_along(fig_main_nopts$patches$plots)) {
-  fig_main_nopts$patches$plots[[k]]@layers <- Filter(\(l) !identical(l$aes_params$alpha, 0.12), fig_main_nopts$patches$plots[[k]]@layers)
+# Alt main figure: same 4 panels, one shared colourbar on the right (valid:
+# all panels use FILL_SCALE_COMMON, so the collected guides are identical)
+fig_main_shared <- (p_a2 + p_b2 + p_metals_int + p_nonmet_int) +
+  patchwork::plot_layout(ncol = 2, byrow = TRUE, guides = "collect") &
+  guides(fill = guide_colourbar(
+    title.position = "right",
+    title.theme = element_text(angle = -90, hjust = 0.5),
+    frame.colour = "black", frame.linewidth = 0.3, ticks.colour = "black", ticks.linewidth = 0.4,
+    theme = theme(legend.key.height = unit(1, "null"), legend.key.width = unit(0.3, "cm"), legend.ticks.length = unit(c(-0.12, 0), "cm"))
+  )) &
+  theme(
+    legend.position = "right",
+    aspect.ratio = 1,
+    axis.title = element_text(size = 10),
+    legend.title = element_text(size = 10),
+    legend.margin = margin(t = 0, r = 0, b = 0, l = 5.5, unit = "pt"),
+    plot.tag = element_text(size = 12, face = "bold", margin = margin(t = 6, r = 6, b = 6, l = 6, unit = "pt"))
+  )
+
+# SI figures S17 / S17b (4 rows x 2 cols, square panels, one shared colourbar) ---
+## S17 (Metal ores | Non-metallic minerals), Y vs X per row:
+##   1) recycling / downcycling vs GDP growth       (p_c2, p_d2)
+##   2) recycling / downcycling vs stock intensity  (p_row4$o, p_row4$p)
+##   3) recycling / downcycling vs lifetime         (p_metals_lt, p_nonmet_lt)
+##   4) lifetime vs stock intensity                 (p_row4$lt_int_*)
+## S17b (Ferrous | Non-ferrous ore grade), grade vs GDP growth, stock
+## intensity, recycling rate and lifetime. Panels re-tagged a-h in reading order.
+s17_panels <- list(
+  a = p_c2, b = p_d2,
+  c = p_row4$o, d = p_row4$p,
+  e = p_metals_lt, f = p_nonmet_lt,
+  g = p_row4$lt_int_metal, h = p_row4$lt_int_nonmet
+)
+s17b_panels <- list(
+  a = p_e_fe, b = p_e_nonfe,
+  c = p_row4$gr_int_fe, d = p_row4$gr_int_nonfe,
+  e = p_row4$gr_rec_fe, f = p_row4$gr_rec_nonfe,
+  g = p_row4$gr_lt_fe, h = p_row4$gr_lt_nonfe
+)
+for (tg in names(s17_panels)) {
+  s17_panels[[tg]] <- s17_panels[[tg]] + labs(tag = tg) + theme(plot.tag.position = "topleft")
+  s17b_panels[[tg]] <- s17b_panels[[tg]] + labs(tag = tg) + theme(plot.tag.position = "topleft")
 }
-fig_main_nopts@layers <- Filter(\(l) !identical(l$aes_params$alpha, 0.12), fig_main_nopts@layers)
+
+SI_FIG_THEME <- theme(
+  legend.position = "right",
+  aspect.ratio = 1,
+  axis.title = element_text(size = 10),
+  legend.title = element_text(size = 10),
+  plot.tag = element_text(size = 12, face = "bold", margin = margin(t = 6, r = 6, b = 6, l = 6, unit = "pt"))
+)
+SI_FILL_GUIDE <- guides(fill = guide_colourbar(
+  title.position = "right",
+  title.theme = element_text(angle = -90, hjust = 0.5),
+  frame.colour = "black", frame.linewidth = 0.3, ticks.colour = "black", ticks.linewidth = 0.4,
+  theme = theme(legend.key.height = unit(6, "cm"), legend.key.width = unit(0.3, "cm"), legend.ticks.length = unit(c(-0.12, 0), "cm"))
+))
+fig_s17 <- patchwork::wrap_plots(unname(s17_panels), ncol = 2, byrow = TRUE, guides = "collect") & SI_FILL_GUIDE & SI_FIG_THEME
+fig_s17b <- patchwork::wrap_plots(unname(s17b_panels), ncol = 2, byrow = TRUE, guides = "collect") & SI_FILL_GUIDE & SI_FIG_THEME
+
+# Default versions drop the MC run points (MC_POINT_LAYER, the only alpha =
+# 0.12 point layer); the versions with points are saved as PNG only
+figs_pts <- list(main = fig_main, shared = fig_main_shared, s17 = fig_s17, s17b = fig_s17b)
+figs_nopts <- figs_pts
+for (nm in names(figs_nopts)) {
+  for (k in seq_along(figs_nopts[[nm]]$patches$plots)) {
+    figs_nopts[[nm]]$patches$plots[[k]]@layers <- Filter(\(l) !identical(l$aes_params$alpha, 0.12), figs_nopts[[nm]]$patches$plots[[k]]@layers)
+  }
+  figs_nopts[[nm]]@layers <- Filter(\(l) !identical(l$aes_params$alpha, 0.12), figs_nopts[[nm]]@layers)
+}
 
 # Save ------------------------------------------------------------------
-# SI: all 12 panels (fig_contour above, unchanged) -- width accounts for the
-# added row-title column (each row's relative widths sum to 4.12 instead of 4;
-# scaling total width by that ratio keeps every panel at its original ~8.7cm).
-# Main text: the compact 6-panel fig_main, capped at 17.4cm width (journal
-# max) instead of the SI's 4-column ~34cm; height trimmed so the square
-# panels fill the page without blank bands.
+# Main text: 2x2 at 17.4cm width (journal max), height trimmed so the square
+# panels fill the page; Ext Data Fig 8 / 9: 2 cols x 4 rows at 17.4cm width.
 
 if (GAM_SMOOTH_K == GAM_SMOOTH_K_DEFAULT) {
-  fig3_si_png <- "Figures/Supporting-Figures/S17_GrowthDecoupling_Contours.png"
-  fig3_si_svg <- "Figures/SVG/Supporting-Figures/S17_GrowthDecoupling_Contours.svg"
-  ggsave(fig3_si_png, fig_contour, units = "cm", dpi = 600, width = 8.7 * 4.12, height = 8.7 * 4) # 4 rows (row 4: circularity vs stock)
-  ggsave(fig3_si_svg, fig_contour, units = "cm", width = 8.7 * 4.12, height = 8.7 * 4)
-  clean_svg(fig3_si_svg)
-  cat("  Saved:", fig3_si_png, ",", fig3_si_svg, "\n")
+  ggsave("Figures/Ext-Data-Figures/ExtFig04_GrowthDecoupling_Contours.png", figs_nopts$s17, units = "cm", dpi = 600, width = 17.4, height = 29)
+  ggsave("Figures/SVG/Ext-Data-Figures/ExtFig04_GrowthDecoupling_Contours.svg", figs_nopts$s17, units = "cm", width = 17.4, height = 29)
+  clean_svg("Figures/SVG/Ext-Data-Figures/ExtFig04_GrowthDecoupling_Contours.svg")
+  ggsave("Figures/Other/GrowthDecoupling_Contours_withPoints.png", figs_pts$s17, units = "cm", dpi = 600, width = 17.4, height = 29)
+  ggsave("Figures/Ext-Data-Figures/ExtFig05_OreGrade_Contours.png", figs_nopts$s17b, units = "cm", dpi = 600, width = 17.4, height = 29)
+  ggsave("Figures/SVG/Ext-Data-Figures/ExtFig05_OreGrade_Contours.svg", figs_nopts$s17b, units = "cm", width = 17.4, height = 29)
+  clean_svg("Figures/SVG/Ext-Data-Figures/ExtFig05_OreGrade_Contours.svg")
+  ggsave("Figures/Other/OreGrade_Contours_withPoints.png", figs_pts$s17b, units = "cm", dpi = 600, width = 17.4, height = 29)
+  cat("  Saved: ExtFig04_GrowthDecoupling_Contours, ExtFig05_OreGrade_Contours (PNG + SVG; _withPoints PNG)\n")
+  ggsave("Figures/Fig3 - Contours-GrowthRate_sharedLegend.png", figs_nopts$shared, units = "cm", dpi = 600, width = 17.4, height = 14)
+  ggsave("Figures/SVG/Fig3 - Contours-GrowthRate_sharedLegend.svg", figs_nopts$shared, units = "cm", width = 17.4, height = 14)
+  clean_svg("Figures/SVG/Fig3 - Contours-GrowthRate_sharedLegend.svg")
+  ggsave("Figures/Fig3 - Contours-GrowthRate_withPoints.png", figs_pts$main, units = "cm", dpi = 600, width = 17.4, height = 12.3)
   fig3_png <- "Figures/Fig3 - Contours-GrowthRate.png"
   fig3_svg <- "Figures/SVG/Fig3 - Contours-GrowthRate.svg"
-  ggsave("Figures/Fig3 - Contours-GrowthRate_noPoints.png", fig_main_nopts, units = "cm", dpi = 600, width = 17.4, height = 18.4)
-  ggsave("Figures/SVG/Fig3 - Contours-GrowthRate_noPoints.svg", fig_main_nopts, units = "cm", width = 17.4, height = 18.4)
-  clean_svg("Figures/SVG/Fig3 - Contours-GrowthRate_noPoints.svg")
-  cat("  Saved: Figures/Fig3 - Contours-GrowthRate_noPoints.png (+ SVG)\n")
 } else {
-  # SI smoothness comparison: main figure only, at this K
-  fig3_png <- paste0("Figures/Supporting-Figures/S24_Fig3_SmoothK", GAM_SMOOTH_K, ".png")
-  fig3_svg <- paste0("Figures/SVG/Supporting-Figures/S24_Fig3_SmoothK", GAM_SMOOTH_K, ".svg")
+  # SI smoothness comparison (S11-S13): main figure only, at this K
+  si_num <- c("5" = "S11", "12" = "S12", "16" = "S13")[as.character(GAM_SMOOTH_K)]
+  if (is.na(si_num)) stop("No SI figure number for GAM_SMOOTH_K = ", GAM_SMOOTH_K, " (expected 5, 12 or 16)")
+  fig3_png <- paste0("Figures/Supporting-Figures/", si_num, "_Fig3_SmoothK", GAM_SMOOTH_K, ".png")
+  fig3_svg <- paste0("Figures/SVG/Supporting-Figures/", si_num, "_Fig3_SmoothK", GAM_SMOOTH_K, ".svg")
 }
-ggsave(fig3_png, fig_main, units = "cm", dpi = 600, width = 17.4, height = 18.4)
-ggsave(fig3_svg, fig_main, units = "cm", width = 17.4, height = 18.4)
+ggsave(fig3_png, figs_nopts$main, units = "cm", dpi = 600, width = 17.4, height = 12.3)
+ggsave(fig3_svg, figs_nopts$main, units = "cm", width = 17.4, height = 12.3)
 clean_svg(fig3_svg)
 cat("  Saved:", fig3_png, ",", fig3_svg, "\n")
 
@@ -2956,30 +3039,24 @@ cat("  Saved:", fig3_png, ",", fig3_svg, "\n")
 # Save figure data, one file per panel ---------------------------------------
 ## Each file stacks the panel's MC runs (layer = "mc_runs", the plot's own data)
 ## with every other data-frame layer it draws (GAM surface grid, star, ...),
-## tagged by geom class. Main panels -> Figures/RawData/fig3{a..f}.csv; SI
-## panels (S17, all 16) and the smoothness variants (S24, main panels at
-## another K) -> Figures/Supporting-Figures/RawData/.
+## tagged by geom class. Main panels -> Figures/RawData/fig3{a..d}.csv; SI
+## panels (ExtFig04, ExtFig05) and the smoothness variants (S11-S13, main panels at
+## another K) -> Figures/Ext-Data-Figures/RawData/ and Figures/Supporting-Figures/RawData/.
 
-main_panels <- list(a = p_a2, b = p_b2, c = p_metals_int, d = p_nonmet_int, e = p_row4$e, f = p_row4$f)
-si_panels <- list(
-  p_a2, p_b2, p_metals_int, p_nonmet_int,
-  p_c2, p_metals_lt, p_d2, p_nonmet_lt,
-  p_e_fe, p_e_nonfe, p_f_bldg, p_f_civil,
-  p_row4$m, p_row4$n, p_row4$o, p_row4$p
-)
-names(si_panels) <- vapply(si_panels, function(p) as.character(p$labels$tag), character(1))
+main_panels <- list(a = p_a2, b = p_b2, c = p_metals_int, d = p_nonmet_int)
 
 if (GAM_SMOOTH_K == GAM_SMOOTH_K_DEFAULT) {
   dir.create("Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-  dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
+  dir.create("Figures/Ext-Data-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
   panel_sets <- list(
     list(panels = main_panels, prefix = "Figures/RawData/fig3"),
-    list(panels = si_panels, prefix = "Figures/Supporting-Figures/RawData/S17")
+    list(panels = s17_panels, prefix = "Figures/Ext-Data-Figures/RawData/ExtFig04_"),
+    list(panels = s17b_panels, prefix = "Figures/Ext-Data-Figures/RawData/ExtFig05_")
   )
 } else {
   dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
   panel_sets <- list(
-    list(panels = main_panels, prefix = paste0("Figures/Supporting-Figures/RawData/S24_Fig3_SmoothK", GAM_SMOOTH_K, "_"))
+    list(panels = main_panels, prefix = paste0("Figures/Supporting-Figures/RawData/", si_num, "_Fig3_SmoothK", GAM_SMOOTH_K, "_"))
   )
 }
 

@@ -1,5 +1,5 @@
 ## =============================================================================
-## S10 - SamplingBounds.R  -> Supporting Figure S10
+## ExtFig02 - SamplingBounds.R  -> Extended Data Figure 2
 ## Summary of every Monte Carlo sampled variable's bounds, in the format of
 ## summary_ratio_2060_2025.png: horizontal min-max bars, regions as coloured
 ## lines, open circle = current (2024) value.
@@ -252,7 +252,11 @@ p_recyc <- ggplot() +
   ) +
   scale_colour_manual(values = PALETTE_FIG, guide = "none") +
   X_PCT +
-  scale_y_discrete(labels = scales::label_wrap(22)) +
+  # one-line labels (two-line labels overlapped the neighbouring rows)
+  scale_y_discrete(labels = c(
+    "Recycling rate, other non-Fe" = "Recycling rate, other",
+    "Downcycling rate, construction minerals" = "Downcycling rate, minerals"
+  )) +
   coord_cartesian(clip = "off") +
   labs(x = "% of end-of-life flow", y = NULL, title = "Recycling and downcycling rates") +
   THEME_ROW
@@ -263,7 +267,7 @@ p_recyc <- ggplot() +
 # Global scalars (MC_PARAMS, 00-Parameters.R): bar = min-max, open circle = central value
 scalar_data <- tibble::tribble(
   ~panel, ~item, ~lo, ~hi, ~now,
-  "Target years", "Intensity target year", TARGET_YEAR_MIN, TARGET_YEAR_MAX, TARGET_YEAR_CENTRAL,
+  "Target years", "Intensity target year", TARGET_YEAR, TARGET_YEAR, TARGET_YEAR, # fixed, not sampled
   "Target years", "Recycling convergence year", RECYC_CONVERGENCE_YR_MIN, RECYC_CONVERGENCE_YR_MAX, RECYC_CONVERGENCE_YR_CENTRAL,
   "Ore grade", "Fe", GRADE_ORE_FE_MIN, GRADE_ORE_FE_MAX, GRADE_ORE_FE_CENTRAL,
   "Ore grade", "Cu", GRADE_ORE_CU_MIN, GRADE_ORE_CU_MAX, GRADE_ORE_CU_CENTRAL,
@@ -273,7 +277,7 @@ scalar_data <- tibble::tribble(
   "Secondary room", "Max secondary share, roads", MAX_SECONDARY_ROADS_MIN, MAX_SECONDARY_ROADS_MAX, MAX_SECONDARY_ROADS_CENTRAL,
   "Secondary room", "Concrete share, buildings", SHARE_CONCRETE_BUILDINGS_MIN, SHARE_CONCRETE_BUILDINGS_MAX, SHARE_CONCRETE_BUILDINGS_CENTRAL,
   "Secondary room", "Concrete share, civil engineering", SHARE_CONCRETE_CIVIL_MIN, SHARE_CONCRETE_CIVIL_MAX, SHARE_CONCRETE_CIVIL_CENTRAL,
-  "Secondary room", "Aggregate share of concrete", SHARE_AGG_CONCRETE_MIN, SHARE_AGG_CONCRETE_MAX, SHARE_AGG_CONCRETE_CENTRAL,
+  "Secondary room", "Coarse aggregate share of concrete", SHARE_AGG_CONCRETE_MIN, SHARE_AGG_CONCRETE_MAX, SHARE_AGG_CONCRETE_CENTRAL,
   "Secondary room", "Granular share, roads", SHARE_GRANULAR_ROAD_MIN, SHARE_GRANULAR_ROAD_MAX, SHARE_GRANULAR_ROAD_CENTRAL
 ) |>
   dplyr::mutate(item = factor(item, levels = rev(unique(item))))
@@ -282,7 +286,13 @@ p_second <- ggplot(scalar_data |> dplyr::filter(panel == "Secondary room", !is.n
   geom_segment(aes(x = lo, xend = hi, y = item, yend = item), colour = "black", linewidth = 0.8) +
   geom_point(aes(x = now, y = item), shape = 21, fill = "white", stroke = 0.4, size = 1.0) +
   X_PCT +
-  scale_y_discrete(labels = scales::label_wrap(30)) + # wide wrap: two-line labels never sit next to each other
+  # one-line labels (two-line labels overlapped the neighbouring rows)
+  scale_y_discrete(labels = c(
+    "Max secondary share, buildings and civil" = "Max secondary, buildings & civil",
+    "Max secondary share, roads" = "Max secondary, roads",
+    "Concrete share, civil engineering" = "Concrete share, civil eng.",
+    "Coarse aggregate share of concrete" = "Coarse aggregate in concrete"
+  )) +
   coord_cartesian(clip = "off") +
   labs(x = "Share of demand or material (%)", y = NULL, title = "Secondary room,\nnon-metallic minerals") +
   THEME_ROW
@@ -293,8 +303,8 @@ p_target <- ggplot(scalar_data |> dplyr::filter(panel == "Target years") |> drop
   geom_point(aes(x = now, y = item), shape = 21, fill = "white", stroke = 0.4, size = 1.0) +
   scale_x_continuous(
     limits = c(
-      floor(min(TARGET_YEAR_MIN, RECYC_CONVERGENCE_YR_MIN) / 10) * 10,
-      ceiling(max(TARGET_YEAR_MAX, RECYC_CONVERGENCE_YR_MAX) / 10) * 10
+      floor(min(TARGET_YEAR, RECYC_CONVERGENCE_YR_MIN) / 10) * 10,
+      ceiling(max(TARGET_YEAR, RECYC_CONVERGENCE_YR_MAX) / 10) * 10
     ),
     breaks = scales::breaks_width(5),
     labels = \(b) ifelse(b %% 10 == 0, b, ""),
@@ -417,12 +427,12 @@ wrap_plots(
     theme = theme(plot.caption = element_text(size = 7, hjust = 0, colour = "#666666"))
   )
 
-ggsave("Figures/Supporting-Figures/S10_SamplingBounds.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 17, height = 29)
-ggsave("Figures/SVG/Supporting-Figures/S10_SamplingBounds.svg", ggplot2::last_plot(), units = "cm", width = 17, height = 29)
-group_svg_layers("Figures/SVG/Supporting-Figures/S10_SamplingBounds.svg")
+ggsave("Figures/Ext-Data-Figures/ExtFig02_SamplingBounds.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 17, height = 29)
+ggsave("Figures/SVG/Ext-Data-Figures/ExtFig02_SamplingBounds.svg", ggplot2::last_plot(), units = "cm", width = 17, height = 29)
+group_svg_layers("Figures/SVG/Ext-Data-Figures/ExtFig02_SamplingBounds.svg")
 
 # Save figure data: every bar (lo-hi) and open circle (now) in one long table
-dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
+dir.create("Figures/Ext-Data-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
 write_csv(
   dplyr::bind_rows(
     driver_data |> dplyr::transmute(panel = "SSP drivers", variable, region = as.character(region), lo, hi, now),
@@ -434,9 +444,9 @@ write_csv(
     life_data |> dplyr::transmute(panel = "Mean lifetime (years)", variable = as.character(item), region = "All regions", lo, hi, central = now),
     life_data |> dplyr::transmute(panel = "Weibull shape k", variable = as.character(item), region = "All regions", lo = k_lo, hi = k_hi, central = k_now)
   ),
-  "Figures/Supporting-Figures/RawData/S10_SamplingBounds.csv"
+  "Figures/Ext-Data-Figures/RawData/ExtFig02_SamplingBounds.csv"
 )
 
-cat("  Saved", "Figures/Supporting-Figures/S10_SamplingBounds.png", "\n")
+cat("  Saved", "Figures/Ext-Data-Figures/ExtFig02_SamplingBounds.png", "\n")
 
 # EoF
