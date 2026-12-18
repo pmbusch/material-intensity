@@ -103,3 +103,19 @@ Sub-Saharan Africa,solar_csp,0.4312754945750511
 Sub-Saharan Africa,solar_pv,11.118122334081182
 Sub-Saharan Africa,wind_offshore,0.10598699957699916
 Sub-Saharan Africa,wind_onshore,6.211023063644785
+East Asia,ev_ldv,24.403200000000002
+East Asia,ev_truck,0.5641720065845772
+Europe & Russia,ev_ldv,7.998
+Europe & Russia,ev_truck,0.036365559166820785
+Latin America,ev_ldv,0.1966
+Latin America,ev_truck,0.0023994367814547907
+Middle East & North Africa,ev_ldv,0.266
+Middle East & North Africa,ev_truck,0.001974512408377792
+North America,ev_ldv,5.32
+North America,ev_truck,0.010401816099891485
+Oceania,ev_ldv,0.328
+Oceania,ev_truck,3.475729249983964e-4
+South Asia,ev_ldv,0.24
+South Asia,ev_truck,0.0030986063967856216
+Sub-Saharan Africa,ev_ldv,0.0033
+Sub-Saharan Africa,ev_truck,0.001240489637093942

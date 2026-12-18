@@ -44,13 +44,17 @@
 ## over STOCK_GROWTH_BLEND_YRS (00-Parameters.R) to avoid a seam jump in flows.
 ##
 ## Power sector (inputs from 02-PowerSector.R; no new sampled parameters):
-##   the run's coal/gas/oil draws -> fossil index -> bracketing ScenarioMIP runs
-##   within each of its two SSPs -> blended capacity path (GW) per region x tech;
-##   batteries = BATTERY_GWH_PER_GW x (PV + wind) GW. One DSM per technology
+##   the run's coal/gas/oil draws -> fossil index -> bracketing scenarios of one
+##   reference model (POWER_REFERENCE_MODEL, any SSP) -> capacity path (GW) per
+##   region x tech and 2060 warming;
+##   batteries = BATTERY_GWH_PER_GW x (PV + wind) GW + EV pack kWh x BEV stock
+##   (million vehicles; oil index among EV_REFERENCE_MODEL scenarios). One DSM per technology
 ##   (fixed lifetimes), materials = units x fixed t/unit, reported as 4 extra
 ##   end uses ("Power: ...") of the metal groups and nonmetallic_minerals,
-##   pooled with the other end uses for recycling / downcycling. The 2025
-##   power-sector stock is carved out of the civil-engineering base stock.
+##   pooled with the other end uses for recycling / downcycling. EV battery
+##   material is added to the "Vehicles" end use instead (not power). The 2025
+##   power-sector stock is carved out of the civil-engineering base stock
+##   (EV battery part: vehicles).
 ##   Extra outputs (Results/MC/): mc_power_capacity.csv, mc_power_materials.csv,
 ##   mc_power_run_link.csv (run fossil index + 2060 warming), mc_power_run_brackets.csv
 ## =============================================================================
@@ -215,7 +219,7 @@ stock_2024_raw <- readr::read_csv("Parameters/MISO-Stock/stock_2024_total.csv", 
   rename(region = Region)
 
 # Power-sector carve-out (02-PowerSector.R): the 2025 generation + storage stock
-# is removed from the civil-engineering base stock before the stock-per-GDP rule;
+# is removed from the civil-engineering base stock (EV batteries: vehicles) before the stock-per-GDP rule;
 # its age profile is scaled by the same factor below (the DSM starts from cohorts)
 power_carveout <- readr::read_csv("Parameters/Simulation/power_carveout_2025.csv", show_col_types = FALSE)
 stopifnot(all(power_carveout$remaining_Mt >= 0))
@@ -269,7 +273,7 @@ age_profile_raw <- age_profile_raw |>
   tidyr::unnest(years) |>
   transmute(material, region, sub_use, cohort_year = years, surviving_stock_Mt = stock_per_yr)
 
-# Carve-out applied to the civil-engineering cohorts (same factor as the base stock)
+# Carve-out applied to the civil-engineering and vehicles cohorts (same factor as the base stock)
 age_profile_raw <- age_profile_raw |>
   left_join(carve_scale, by = c("material", "region", "sub_use")) |>
   mutate(surviving_stock_Mt = surviving_stock_Mt * dplyr::coalesce(carve_scale, 1)) |>
@@ -344,7 +348,8 @@ power_factor <- readr::read_csv("Parameters/Simulation/power_capacity_factor.csv
   filter(year %in% YEARS_DSM)
 stopifnot(all(power_factor$region %in% regions_vec))
 power_scen_ids <- sort(unique(power_factor$scen_id))
-POWER_TECH_KEYS <- POWER_TECHS$tech
+# EV techs (million vehicles) ride along; run_one turns them into battery GWh
+POWER_TECH_KEYS <- c(POWER_TECHS$tech, VEHICLE_TECHS$tech)
 power_factor_arr <- array(
   0,
   dim = c(length(power_scen_ids), length(regions_vec), length(POWER_TECH_KEYS), N_YR),
@@ -374,7 +379,19 @@ power_mi_mat <- tapply(power_mi$t_per_unit, list(power_mi$unit_key, power_mi$mat
 power_mi_mat[is.na(power_mi_mat)] <- 0
 
 # Unit (technology or battery) -> lifetime class (= power end use)
-POWER_UNIT_CLASS <- c(setNames(POWER_TECHS$sub_use, POWER_TECHS$tech), "battery" = "power_battery")
+POWER_UNIT_CLASS <- c(
+  setNames(POWER_TECHS$sub_use, POWER_TECHS$tech),
+  "battery" = "power_battery",
+  setNames(rep("power_battery", nrow(VEHICLE_TECHS)), VEHICLE_TECHS$unit_key)
+)
+
+# EV battery 2024 age profile (IEA BEV sales by year) -> lookup [region][unit_key] = list(cohort_years, shares)
+ev_age_raw <- readr::read_csv("Parameters/Simulation/power_ev_age_2024.csv", show_col_types = FALSE) |>
+  filter(share > 0) |>
+  arrange(cohort_year)
+ev_age_lookup <- lapply(split(ev_age_raw, ev_age_raw$region), function(rd) {
+  lapply(split(rd, rd$unit_key), function(ud) list(cohort_years = as.integer(ud$cohort_year), shares = ud$share))
+})
 
 # Regional 2024 anchors for world aggregation (World Bank GDP, UN population),
 # same anchors as the figure scripts: world pop / GDP of a run = sum over
@@ -637,11 +654,12 @@ intensity_by_run <- split(intensity_ep, intensity_ep$run_id)
 # -- Power sector: fossil draws -> bracketing emissions scenarios -------------
 # No new draws. Under EACH of the run's two SSPs, its 2060 coal/gas/oil ratios
 # (same u as the flows, that SSP's own bounds) are averaged with the region's
-# 2024 fossil energy shares -> fossil index. Within that SSP the two ScenarioMIP
-# runs whose index brackets it are interpolated linearly (clamped at the ends;
-# one-scenario SSP -> that scenario); the two SSP results are blended with the
-# run's SSP weights. Regional index -> capacity path; world index (2024 energy
-# weights) -> 2060 warming. Same blend as population, GDP/cap and fossil flows.
+# 2024 fossil energy shares -> fossil index. The two scenarios of the power
+# reference model (POWER_REFERENCE_MODEL, any SSP) whose index brackets it are
+# interpolated linearly (clamped at the ends); the two SSP results are blended
+# with the run's SSP weights. Regional index -> capacity path; world index (2024
+# energy weights) -> 2060 warming. EV stocks: same rule with the run's oil ratio
+# (oil index) among the scenarios of EV_REFERENCE_MODEL.
 power_shares <- readr::read_csv("Parameters/Simulation/power_fossil_shares.csv", show_col_types = FALSE)
 power_scen_index <- readr::read_csv("Parameters/Simulation/power_scenario_index.csv", show_col_types = FALSE)
 power_scenarios <- readr::read_csv("Parameters/Simulation/power_scenarios.csv", show_col_types = FALSE)
@@ -661,15 +679,23 @@ run_fossil_side <- collect_u(mc_input_matrix, "intensity_", "_global", c("coal",
   group_by(run_id, side, ssp, side_share, region, world_weight) |>
   summarise(
     fossil_index = sum(share * (ratio_min + u_global * (ratio_max - ratio_min))),
+    # the run's oil ratio alone -> brackets the EV stocks
+    oil_index = sum((mat_key == "oil") * (ratio_min + u_global * (ratio_max - ratio_min))),
     n_fuel = n(),
     .groups = "drop"
   )
 stopifnot(all(run_fossil_side$n_fuel == 3L), nrow(run_fossil_side) == N_RUNS * 2L * length(regions_vec))
 
+# One reference model per sector: the bracket uses all of that model's
+# scenarios (any SSP), so the two neighbours never come from different models
+power_ref_scen <- power_scenarios$scen_id[stringr::str_detect(power_scenarios$model, POWER_REFERENCE_MODEL)]
+ev_ref_scen <- power_scenarios$scen_id[stringr::str_detect(power_scenarios$model, EV_REFERENCE_MODEL)]
+stopifnot(length(power_ref_scen) >= 2L, length(ev_ref_scen) >= 2L)
+
 run_power_bracket <- run_fossil_side |>
   inner_join(
-    power_scen_index |> rename(scen_index = fossil_index),
-    by = c("ssp", "region"),
+    power_scen_index |> filter(scen_id %in% power_ref_scen) |> dplyr::select(scen_id, region, scen_index = fossil_index),
+    by = "region",
     relationship = "many-to-many"
   ) |>
   group_by(run_id, side, ssp, side_share, region, fossil_index) |>
@@ -703,14 +729,48 @@ stopifnot(all(
 ))
 power_w_by_run <- split(run_power_weights, run_power_weights$run_id)
 
-# World bracket -> 2060 median warming (scenarios with climate data only)
+# EV stocks: same bracket rule on the oil index, among the EV reference model's scenarios
+run_ev_bracket <- run_fossil_side |>
+  inner_join(
+    power_scen_index |> filter(scen_id %in% ev_ref_scen) |> dplyr::select(scen_id, region, scen_index = oil_index),
+    by = "region",
+    relationship = "many-to-many"
+  ) |>
+  group_by(run_id, side, ssp, side_share, region, oil_index) |>
+  summarise(
+    scen_lo = if (any(scen_index <= oil_index)) {
+      scen_id[scen_index <= oil_index][which.max(scen_index[scen_index <= oil_index])]
+    } else {
+      scen_id[which.min(scen_index)]
+    },
+    scen_hi = if (any(scen_index >= oil_index)) {
+      scen_id[scen_index >= oil_index][which.min(scen_index[scen_index >= oil_index])]
+    } else {
+      scen_id[which.max(scen_index)]
+    },
+    idx_lo = scen_index[scen_id == scen_lo],
+    idx_hi = scen_index[scen_id == scen_hi],
+    .groups = "drop"
+  ) |>
+  mutate(w_hi = if_else(idx_hi > idx_lo, (oil_index - idx_lo) / (idx_hi - idx_lo), 0))
+run_ev_weights <- bind_rows(
+  run_ev_bracket |> transmute(run_id, region, scen_id = scen_lo, w = side_share * (1 - w_hi)),
+  run_ev_bracket |> transmute(run_id, region, scen_id = scen_hi, w = side_share * w_hi)
+) |>
+  group_by(run_id, region, scen_id) |>
+  summarise(w = sum(w), .groups = "drop") |>
+  filter(w > 0)
+stopifnot(all(abs(tapply(run_ev_weights$w, paste(run_ev_weights$run_id, run_ev_weights$region), sum) - 1) < 1e-9))
+ev_w_by_run <- split(run_ev_weights, run_ev_weights$run_id)
+
+# World bracket -> 2060 median warming (power reference model's scenarios)
 run_power_world <- run_fossil_side |>
   group_by(run_id, side, ssp, side_share) |>
   summarise(fossil_index = sum(world_weight * fossil_index), .groups = "drop") |>
-  inner_join(
-    power_scenarios |> filter(!is.na(t_2060)) |> dplyr::select(scen_id, ssp, scen_index = fossil_index_world, t_2060),
-    by = "ssp",
-    relationship = "many-to-many"
+  cross_join(
+    power_scenarios |>
+      filter(!is.na(t_2060), scen_id %in% power_ref_scen) |>
+      dplyr::select(scen_id, scen_index = fossil_index_world, t_2060)
   ) |>
   group_by(run_id, side, ssp, side_share, fossil_index) |>
   summarise(
@@ -741,9 +801,23 @@ run_power_link <- run_power_world |>
 stopifnot(nrow(run_power_link) == N_RUNS)
 
 cat(
-  "  Power bracket: share of run x region x SSP cells clamped at the scenario range:",
-  round(mean(run_power_bracket$scen_lo == run_power_bracket$scen_hi), 3),
+  "  Power bracket (", POWER_REFERENCE_MODEL, ", fossil index): share of run x region x SSP cells below / above the model's range:",
+  round(mean(run_power_bracket$fossil_index < run_power_bracket$idx_lo), 3), "/",
+  round(mean(run_power_bracket$fossil_index > run_power_bracket$idx_hi), 3),
   "\n"
+)
+cat(
+  "  EV bracket (", EV_REFERENCE_MODEL, ", oil index): share below / above:",
+  round(mean(run_ev_bracket$oil_index < run_ev_bracket$idx_lo), 3), "/",
+  round(mean(run_ev_bracket$oil_index > run_ev_bracket$idx_hi), 3),
+  "\n"
+)
+cat("  Scenario weights across runs (mean weight per run x region, %):\n")
+print(
+  bind_rows(run_power_weights |> mutate(sector = "power"), run_ev_weights |> mutate(sector = "EV")) |>
+    group_by(sector, scen_id) |>
+    summarise(weight_pct = round(100 * sum(w) / (N_RUNS * length(regions_vec)), 1), .groups = "drop") |>
+    as.data.frame()
 )
 
 # -- Global scalar parameters (semi-uniform around the central value) ---------
@@ -854,7 +928,7 @@ scalar_params <- param_draws |>
   )
 scalar_by_run <- split(scalar_params, scalar_params$run_id)
 
-target_year_vec <- as.integer(round(param_draws$target_year))
+target_year_vec <- rep(as.integer(TARGET_YEAR), nrow(param_draws)) # deterministic (00-Parameters.R)
 
 cat("  Trajectories rebuilt.\n")
 
@@ -902,6 +976,7 @@ run_one <- function(i) {
   # against a growing one), then material = units x fixed t/unit, summed per
   # lifetime class (= power end use).
   pw_w_i <- power_w_by_run[[i]]
+  ev_w_i <- ev_w_by_run[[i]]
   cap_rows <- list()
   pw_rows <- list()
   for (rg in regions_vec) {
@@ -910,32 +985,46 @@ run_one <- function(i) {
     for (k in seq_len(nrow(w_rg))) {
       f_rg <- f_rg + w_rg$w[k] * power_factor_arr[w_rg$scen_id[k], rg, , ]
     }
+    # EV stocks follow their own bracket (EV reference model, oil index)
+    ev_w_rg <- ev_w_i[ev_w_i$region == rg, ]
+    f_rg[VEHICLE_TECHS$tech, ] <- 0
+    for (k in seq_len(nrow(ev_w_rg))) {
+      f_rg[VEHICLE_TECHS$tech, ] <- f_rg[VEHICLE_TECHS$tech, ] + ev_w_rg$w[k] * power_factor_arr[ev_w_rg$scen_id[k], rg, VEHICLE_TECHS$tech, ]
+    }
     target_units <- sweep(f_rg, 2, pop_i[rg, ] * gdppc_i[rg, ], "*")
-    # Storage: battery GWh = BATTERY_GWH_PER_GW x (PV + onshore + offshore GW)
+    # Storage: battery GWh = BATTERY_GWH_PER_GW x (PV + onshore + offshore GW);
+    # EV batteries: one unit per class, GWh = pack kWh x million vehicles; the
+    # vehicle rows are then dropped (no DSM of their own)
+    ev_target <- target_units[VEHICLE_TECHS$tech, , drop = FALSE] * EV_PACK_KWH[VEHICLE_TECHS$tech]
+    rownames(ev_target) <- VEHICLE_TECHS$unit_key
     target_units <- rbind(
-      target_units,
-      battery = BATTERY_GWH_PER_GW * colSums(target_units[BATTERY_SOURCE_TECHS, , drop = FALSE])
+      target_units[!rownames(target_units) %in% VEHICLE_TECHS$tech, , drop = FALSE],
+      battery = BATTERY_GWH_PER_GW * colSums(target_units[BATTERY_SOURCE_TECHS, , drop = FALSE]),
+      ev_target
     )
     anchor_units <- c(
-      power_anchor_mat[rg, ],
-      battery = BATTERY_GWH_PER_GW * sum(power_anchor_mat[rg, BATTERY_SOURCE_TECHS])
+      power_anchor_mat[rg, !colnames(power_anchor_mat) %in% VEHICLE_TECHS$tech],
+      battery = BATTERY_GWH_PER_GW * sum(power_anchor_mat[rg, BATTERY_SOURCE_TECHS]),
+      setNames(power_anchor_mat[rg, VEHICLE_TECHS$tech] * EV_PACK_KWH[VEHICLE_TECHS$tech], VEHICLE_TECHS$unit_key)
     )
 
     for (uk in rownames(target_units)) {
       lc <- POWER_LIFE_CLASSES[POWER_LIFE_CLASSES$sub_use == POWER_UNIT_CLASS[[uk]], ]
-      age <- power_age_lookup[[rg]][[lc$donor_sub_use]]
+      donor <- lifetime_params[lifetime_params$sub_use == lc$donor_sub_use, ]
+      # EV batteries: cohorts from IEA sales, aged with their own lifetime (no CEM splice)
+      is_ev <- uk %in% VEHICLE_TECHS$unit_key
+      age <- if (is_ev) ev_age_lookup[[rg]][[uk]] else power_age_lookup[[rg]][[lc$donor_sub_use]]
       if (is.null(age)) {
         age <- list(cohort_years = integer(0), shares = numeric(0))
       }
-      donor <- lifetime_params[lifetime_params$sub_use == lc$donor_sub_use, ]
       res <- run_forward_dsm_fast(
         cohort_years = age$cohort_years,
         cohort_stocks_2024 = anchor_units[[uk]] * age$shares,
         target_stock = target_units[uk, ],
         mean_life = lc$mean_life,
         k = lc$weibull_k,
-        mean_life_hist = donor$mean_life[1],
-        k_hist = donor$weibull_k[1],
+        mean_life_hist = if (is_ev) lc$mean_life else donor$mean_life[1],
+        k_hist = if (is_ev) lc$weibull_k else donor$weibull_k[1],
         start_year = 2024L,
         end_year = FORECAST_END
       )
@@ -954,10 +1043,11 @@ run_one <- function(i) {
         if (mi <= 0) {
           next
         }
+        # EV batteries are reported under vehicles (machinery), not power
         pw_rows[[length(pw_rows) + 1L]] <- data.frame(
           region = rg,
-          sub_use = lc$sub_use,
-          super_key = "power",
+          sub_use = if (is_ev) EV_CARVEOUT_SUB_USE else lc$sub_use,
+          super_key = if (is_ev) "machinery" else "power",
           material_group = mg,
           year = res$year,
           total_stock_Mt = res$total_stock * mi,
@@ -1158,7 +1248,11 @@ run_one <- function(i) {
     if (length(sr_rows) == 0) {
       return(NULL)
     }
-    sr <- do.call(rbind, sr_rows)
+    # EV battery rows add to the vehicles DSM rows (one row per region x end use x year)
+    sr <- do.call(rbind, sr_rows) |>
+      group_by(region, sub_use, year) |>
+      summarise(across(ends_with("_Mt"), sum), .groups = "drop") |>
+      as.data.frame()
 
     sr <- merge(sr, rec_i, by = c("region", "year"), all.x = TRUE)
     recycling_rate <- sr$recycling_rate
@@ -1294,7 +1388,11 @@ run_one <- function(i) {
   }
 
   if (length(nm_rows) > 0) {
-    nm_sr <- do.call(rbind, nm_rows)
+    # EV battery rows add to the vehicles DSM rows (one row per region x end use x year)
+    nm_sr <- do.call(rbind, nm_rows) |>
+      group_by(region, sub_use, super_key, year) |>
+      summarise(across(ends_with("_Mt"), sum), .groups = "drop") |>
+      as.data.frame()
     nm_sr <- merge(nm_sr, dow_i, by = c("region", "year"), all.x = TRUE)
 
     # End-of-life (allocate_eol): only residential, non-residential, civil
@@ -1484,6 +1582,7 @@ cat("\nSTEP 7b: Power-sector outputs and checks\n")
 readr::write_csv(power_materials, "Results/MC/mc_power_materials.csv")
 readr::write_csv(run_power_link, "Results/MC/mc_power_run_link.csv")
 readr::write_csv(run_power_bracket, "Results/MC/mc_power_run_brackets.csv")
+readr::write_csv(run_ev_bracket, "Results/MC/mc_ev_run_brackets.csv")
 cat("  Saved: mc_power_capacity.csv, mc_power_materials.csv, mc_power_run_link.csv, mc_power_run_brackets.csv\n")
 
 # Check 1: 2025 world capacity vs the input file
@@ -1501,6 +1600,11 @@ print(
     mutate(across(-tech, ~ round(.x, 1))) |>
     as.data.frame()
 )
+cat(sprintf(
+  "  2025 battery anchor (GWh, world): stationary %.0f | %s\n",
+  BATTERY_GWH_PER_GW * sum(power_anchor_mat[, BATTERY_SOURCE_TECHS]),
+  paste(VEHICLE_TECHS$unit_key, round(colSums(power_anchor_mat[, VEHICLE_TECHS$tech, drop = FALSE]) * EV_PACK_KWH[VEHICLE_TECHS$tech]), collapse = " | ")
+))
 
 # Check 2: power-sector share of total in-use stock, by material group
 cat("\n  [Check 2] Power-sector share of world in-use stock (p05 / median / p95 across runs)\n")

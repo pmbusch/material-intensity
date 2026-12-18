@@ -13,7 +13,7 @@
 # -- sourced before this file in every entry point -- so it's a single global
 # knob shared by every simulation and figure, not redefined here.
 BASE_YEAR <- 2024L
-TARGET_YEAR <- 2050L # intensity convergence: log-linear BASE_YEAR→TARGET_YEAR, flat after
+TARGET_YEAR <- FORECAST_END # intensity and ore-grade convergence (deterministic, every run): BASE_YEAR→horizon
 SNAPSHOT_YEARS <- seq(2030L, FORECAST_END, by = 10L)
 
 # -- Input file paths ----------------------------------------------------------
@@ -32,7 +32,7 @@ lifetime_params <- read_excel("Inputs/MC_Assumptions.xlsx", sheet = "Lifetimes")
   dplyr::select(sub_use, super_category, mean_life, weibull_k)
 
 # -- MC run control ------------------------------------------------------------
-N_RUNS <- 10000L
+N_RUNS <- 1000L
 # N_RUNS <- 200L # DEBUG
 GLOBAL_SEED <- 12062026L
 # Max relative departure of any SSP's share of runs (by ssp_label) from an
@@ -59,8 +59,7 @@ MC_PARAM_NAMES <- c(
   "GRADE_ORE_FE",
   "GRADE_ORE_CU",
   "GRADE_ORE_AL",
-  "GRADE_ORE_OTHERNONFE",
-  "TARGET_YEAR"
+  "GRADE_ORE_OTHERNONFE"
 )
 MC_PARAMS <- read_excel("Inputs/MC_Assumptions.xlsx", sheet = "Parameters") |>
   dplyr::filter(parameter_name %in% MC_PARAM_NAMES) |>
@@ -156,6 +155,53 @@ BATTERY_GWH_PER_GW <- BATTERY_HOURS * BATTERY_COVERAGE # 0.4
 BATTERY_SOURCE_TECHS <- c("solar_pv", "wind_onshore", "wind_offshore")
 BATTERY_CHEMISTRIES <- c("LFP", "NMC 811") # simple average, kg/kWh
 
+# EV batteries: ScenarioMIP battery-electric vehicle stocks (million vehicles)
+# -> one battery unit per vehicle class (unit_key), GWh = pack kWh x million
+# vehicles, own chemistry (mean kg/kWh of the listed chemistries) and 2024 age
+# profile (IEA BEV sales by year). Pack sizes (fixed, central_value) from
+# MC_Assumptions.xlsx sheet Parameters; observed BEV stock and sales from the
+# IEA Global EV Outlook data.
+VEHICLE_FILE <- "Inputs/IIASA_SSP/2026-MIP-CMIP7/stock_vehicles_iamc_data-42b343b7-dada-44ac-822c-94ad1b9f6a24.csv"
+VEHICLE_TECHS <- tibble::tribble(
+  ~variable                                                   , ~tech      , ~vehicle_class , ~pack_param          , ~unit_key           ,
+  "Stocks|Transportation|Light-Duty Vehicle|Battery-Electric" , "ev_ldv"   , "ldv"          , "EV_PACK_KWH_LDV"   , "battery_ev_ldv"   ,
+  "Stocks|Transportation|Truck|Battery-Electric"              , "ev_truck" , "truck"        , "EV_PACK_KWH_TRUCK" , "battery_ev_truck"
+)
+EV_BATTERY_CHEMISTRIES <- list(
+  battery_ev_ldv = c("LFP", "NMC 811"), # 50/50
+  battery_ev_truck = c("LFP", "NMC 811") # 50/50
+)
+# Near-term bridge: EV stock = observed 2024 stock + 2024 sales per year, blended
+# (smoothstep weight 0 -> 1) into the scenario's own path by this model year
+EV_BLEND_END_YEAR <- 2035L
+ev_pack_rows <- read_excel("Inputs/MC_Assumptions.xlsx", sheet = "Parameters") |>
+  dplyr::filter(parameter_name %in% VEHICLE_TECHS$pack_param, !is.na(central_value))
+if (!setequal(ev_pack_rows$parameter_name, VEHICLE_TECHS$pack_param)) {
+  stop(
+    "MC_Assumptions.xlsx (sheet Parameters) is missing central_value for: ",
+    paste(setdiff(VEHICLE_TECHS$pack_param, ev_pack_rows$parameter_name), collapse = ", ")
+  )
+}
+# kWh per vehicle, named by tech (million vehicles x kWh = GWh)
+EV_PACK_KWH <- setNames(
+  as.numeric(ev_pack_rows$central_value[match(VEHICLE_TECHS$pack_param, ev_pack_rows$parameter_name)]),
+  VEHICLE_TECHS$tech
+)
+EV_CARVEOUT_SUB_USE <- "vehicles_group"
+# IEA (GEVO layout: region_country, category, parameter, mode, powertrain, year, unit, value)
+IEA_EV_FILE <- "Inputs/IEA/EV data by country 2026.xlsx"
+IEA_EV_SHEET <- "GEVO_EV_2026"
+EV_STOCK_YEAR <- BASE_YEAR # end-of-year stock = model anchor stock (scenario 2025)
+IEA_MODE_CLASS <- c("Cars" = "ldv", "Trucks" = "truck") # ScenarioMIP reports only light-duty vehicles and trucks
+EV_RESIDUAL_MAX <- 0.1 # stop if World minus matched countries exceeds this share of world stock
+
+# Reference models (pattern in the ScenarioMIP model name). Each run brackets
+# its index among ALL scenarios of one model (any SSP), clamped at the ends:
+# power capacity + 2060 warming by the fossil index, EV stocks by the oil index.
+# Mixing models in the bracket predicts worse than no index (98-Exploratory/25-BracketQuality.R)
+POWER_REFERENCE_MODEL <- "GCAM" # widest fossil range; index explains 93% of its 2060 warming
+EV_REFERENCE_MODEL <- "REMIND" # 2025 stock and 2035 path closest to IEA; reports cars and trucks
+
 # Material -> model material group (metals in metal mass; ore via sampled grades)
 WANG_MATERIAL_GROUP <- c(
   "Steel" = "metal_fe",
@@ -166,7 +212,7 @@ WANG_MATERIAL_GROUP <- c(
   "Cement" = "nonmetallic_minerals",
   "Aggregates" = "nonmetallic_minerals" # = AGGREGATE_PER_CEMENT x cement
 )
-AGGREGATE_PER_CEMENT <- 7 # t aggregates per t cement (Kane 2026; no water)
+AGGREGATE_PER_CEMENT <- 7.2 # t aggregates per t cement (Kane 2026; no water)
 BATTERY_MATERIAL_GROUP <- c(
   "Steel" = "metal_fe",
   "Stainless steel" = "metal_fe",

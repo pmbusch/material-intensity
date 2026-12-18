@@ -307,7 +307,7 @@ lhs_col_names <- c(
   paste0("intensity_", fossil_mats_sampled, "_global"),
   paste0("intensity_", stock_combos, "_global"),
   # Global scalars (Parameters sheet, lowercase names): recovery endpoints and
-  # convergence year, secondary room shares, ore grades, intensity target year.
+  # convergence year, secondary room shares, ore grades (intensity target year is fixed, 00-Parameters.R).
   # Mapped semi-uniformly around the central value downstream (03-RunSimulations.R).
   MC_PARAMS$col,
   # Lifetime params (mean and k per super_category; applied proportionally to sub_uses)

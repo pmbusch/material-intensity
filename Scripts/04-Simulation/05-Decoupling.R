@@ -32,7 +32,7 @@
 ##
 ## Canonical producer of Results/MC/mc_decoupling.parquet, consumed by
 ## Figure 3 - Contours-GrowthRate.R, Figure 5 - Sensitivity - PrepareData.R,
-## Supporting-Figures/S12 - TimeSeriesProjection.R.
+## Other-Figures/TimeSeriesProjection.R.
 ## Scripts/05-Exploratory/19-Decoupling.R sources this script and adds
 ## exploratory diagnostic figures on top (decoupling_all etc. stay available
 ## in the calling environment after source()).

@@ -1,0 +1,241 @@
+region,unit_key,cohort_year,share
+East Asia,battery_ev_ldv,2010,1.6121070587791933e-4
+East Asia,battery_ev_ldv,2011,7.796137677792783e-4
+East Asia,battery_ev_ldv,2012,9.626085725087454e-4
+East Asia,battery_ev_ldv,2013,0.0012456859175992178
+East Asia,battery_ev_ldv,2014,0.002767864700196995
+East Asia,battery_ev_ldv,2015,0.006667029519861495
+East Asia,battery_ev_ldv,2016,0.011237621602550693
+East Asia,battery_ev_ldv,2017,0.020188603650604257
+East Asia,battery_ev_ldv,2018,0.036346988555771155
+East Asia,battery_ev_ldv,2019,0.03595758978451507
+East Asia,battery_ev_ldv,2020,0.03959570773786778
+East Asia,battery_ev_ldv,2021,0.11358170007718651
+East Asia,battery_ev_ldv,2022,0.1928004237529958
+East Asia,battery_ev_ldv,2023,0.24525165634566554
+East Asia,battery_ev_ldv,2024,0.29245569530901955
+East Asia,battery_ev_truck,2010,1.1702916177509292e-6
+East Asia,battery_ev_truck,2011,1.0825197464196088e-4
+East Asia,battery_ev_truck,2012,7.02174970650557e-6
+East Asia,battery_ev_truck,2013,1.4043499413011145e-5
+East Asia,battery_ev_truck,2014,1.6969228457388464e-5
+East Asia,battery_ev_truck,2015,0.030416123930829986
+East Asia,battery_ev_truck,2016,0.08284291845806427
+East Asia,battery_ev_truck,2017,0.1269989823532306
+East Asia,battery_ev_truck,2018,0.06482243847564886
+East Asia,battery_ev_truck,2019,0.04312097095154364
+East Asia,battery_ev_truck,2020,0.025673554170184184
+East Asia,battery_ev_truck,2021,0.05790951306439947
+East Asia,battery_ev_truck,2022,0.11282762110650474
+East Asia,battery_ev_truck,2023,0.13920587039687168
+East Asia,battery_ev_truck,2024,0.31603455034888595
+Europe & Russia,battery_ev_ldv,2010,1.4311153488758067e-4
+Europe & Russia,battery_ev_ldv,2011,0.001151763441477878
+Europe & Russia,battery_ev_ldv,2012,0.0019724759080997005
+Europe & Russia,battery_ev_ldv,2013,0.0036932880644150365
+Europe & Russia,battery_ev_ldv,2014,0.007033604421951941
+Europe & Russia,battery_ev_ldv,2015,0.0100807742541836
+Europe & Russia,battery_ev_ldv,2016,0.010474159620359804
+Europe & Russia,battery_ev_ldv,2017,0.015575148508746724
+Europe & Russia,battery_ev_ldv,2018,0.023506596396282515
+Europe & Russia,battery_ev_ldv,2019,0.041204667039256335
+Europe & Russia,battery_ev_ldv,2020,0.08458271305776922
+Europe & Russia,battery_ev_ldv,2021,0.14084559164771668
+Europe & Russia,battery_ev_ldv,2022,0.18216042126234328
+Europe & Russia,battery_ev_ldv,2023,0.23746190376949425
+Europe & Russia,battery_ev_ldv,2024,0.2401137810730155
+Europe & Russia,battery_ev_truck,2010,9.707422988924844e-4
+Europe & Russia,battery_ev_truck,2011,0.0015638959646410628
+Europe & Russia,battery_ev_truck,2012,4.4390288772383203e-4
+Europe & Russia,battery_ev_truck,2013,3.8073815083321716e-4
+Europe & Russia,battery_ev_truck,2014,7.511529760169495e-4
+Europe & Russia,battery_ev_truck,2015,2.2536338871753192e-4
+Europe & Russia,battery_ev_truck,2016,0.007507330533815005
+Europe & Russia,battery_ev_truck,2017,0.0012113282143567342
+Europe & Russia,battery_ev_truck,2018,0.013737893302152429
+Europe & Russia,battery_ev_truck,2019,0.024224814580685972
+Europe & Russia,battery_ev_truck,2020,0.035500157962767544
+Europe & Russia,battery_ev_truck,2021,0.04381008286523276
+Europe & Russia,battery_ev_truck,2022,0.10260735611884046
+Europe & Russia,battery_ev_truck,2023,0.36674042304748194
+Europe & Russia,battery_ev_truck,2024,0.40032481770784195
+Latin America,battery_ev_ldv,2010,6.900453604021843e-5
+Latin America,battery_ev_ldv,2011,8.908104025734578e-5
+Latin America,battery_ev_ldv,2012,0.0011567808987274436
+Latin America,battery_ev_ldv,2013,3.8601784111516504e-4
+Latin America,battery_ev_ldv,2014,0.0017272213839290788
+Latin America,battery_ev_ldv,2015,0.0010145340695975492
+Latin America,battery_ev_ldv,2016,0.0025045055221302884
+Latin America,battery_ev_ldv,2017,0.0038006319004368076
+Latin America,battery_ev_ldv,2018,0.012398473462871635
+Latin America,battery_ev_ldv,2019,0.010719418510967275
+Latin America,battery_ev_ldv,2020,0.02022634508509846
+Latin America,battery_ev_ldv,2021,0.06004652985633459
+Latin America,battery_ev_ldv,2022,0.0989789336192731
+Latin America,battery_ev_ldv,2023,0.23012602066480994
+Latin America,battery_ev_ldv,2024,0.5567565016084112
+Latin America,battery_ev_truck,2010,6.446128703075204e-5
+Latin America,battery_ev_truck,2011,0.0059626690503445596
+Latin America,battery_ev_truck,2012,3.867677221845119e-4
+Latin America,battery_ev_truck,2013,7.735354443690241e-4
+Latin America,battery_ev_truck,2014,9.346886619459042e-4
+Latin America,battery_ev_truck,2015,0
+Latin America,battery_ev_truck,2016,0.029942267825784505
+Latin America,battery_ev_truck,2017,0
+Latin America,battery_ev_truck,2018,0.01888715710001044
+Latin America,battery_ev_truck,2019,0.0020949918284995225
+Latin America,battery_ev_truck,2020,0.027234893770492725
+Latin America,battery_ev_truck,2021,0.001708224106314847
+Latin America,battery_ev_truck,2022,0.031328185496945486
+Latin America,battery_ev_truck,2023,0.37343026291511866
+Latin America,battery_ev_truck,2024,0.507251894790959
+Middle East & North Africa,battery_ev_ldv,2010,1.4533348992252465e-5
+Middle East & North Africa,battery_ev_ldv,2011,1.380975188476583e-5
+Middle East & North Africa,battery_ev_ldv,2012,0.004024413691402773
+Middle East & North Africa,battery_ev_ldv,2013,0.0025502008480534234
+Middle East & North Africa,battery_ev_ldv,2014,7.942536631108562e-4
+Middle East & North Africa,battery_ev_ldv,2015,1.6111377198893467e-4
+Middle East & North Africa,battery_ev_ldv,2016,2.222908268235128e-4
+Middle East & North Africa,battery_ev_ldv,2017,0.0038284008572242083
+Middle East & North Africa,battery_ev_ldv,2018,0.00759170294046497
+Middle East & North Africa,battery_ev_ldv,2019,0.0058461282978842
+Middle East & North Africa,battery_ev_ldv,2020,0.011047801507812665
+Middle East & North Africa,battery_ev_ldv,2021,0.08192253012064654
+Middle East & North Africa,battery_ev_ldv,2022,0.17584417399935154
+Middle East & North Africa,battery_ev_ldv,2023,0.2854015389518271
+Middle East & North Africa,battery_ev_ldv,2024,0.4207371074225323
+Middle East & North Africa,battery_ev_truck,2010,6.26843938436512e-5
+Middle East & North Africa,battery_ev_truck,2011,0.0057983064305377335
+Middle East & North Africa,battery_ev_truck,2012,3.7610636306190695e-4
+Middle East & North Africa,battery_ev_truck,2013,7.522127261238141e-4
+Middle East & North Africa,battery_ev_truck,2014,9.089237107329421e-4
+Middle East & North Africa,battery_ev_truck,2015,0
+Middle East & North Africa,battery_ev_truck,2016,0.029116900940376163
+Middle East & North Africa,battery_ev_truck,2017,0
+Middle East & North Africa,battery_ev_truck,2018,0.01836652739618989
+Middle East & North Africa,battery_ev_truck,2019,0.002037242799918743
+Middle East & North Africa,battery_ev_truck,2020,0.031646319203198346
+Middle East & North Africa,battery_ev_truck,2021,0.0073395155215379634
+Middle East & North Africa,battery_ev_truck,2022,0.035110561931844635
+Middle East & North Africa,battery_ev_truck,2023,0.3673691915001181
+Middle East & North Africa,battery_ev_truck,2024,0.5011155070825162
+North America,battery_ev_ldv,2010,2.2922049773775295e-4
+North America,battery_ev_ldv,2011,0.001900699862413302
+North America,battery_ev_ldv,2012,0.0030004044965380827
+North America,battery_ev_ldv,2013,0.009408654009550876
+North America,battery_ev_ldv,2014,0.01256560776824464
+North America,battery_ev_ldv,2015,0.014302671619357582
+North America,battery_ev_ldv,2016,0.017511299422772596
+North America,battery_ev_ldv,2017,0.020680713199346192
+North America,battery_ev_ldv,2018,0.05049827768441217
+North America,battery_ev_ldv,2019,0.051595844568504814
+North America,battery_ev_ldv,2020,0.05064739154334847
+North America,battery_ev_ldv,2021,0.10165550106299273
+North America,battery_ev_ldv,2022,0.16901432908285952
+North America,battery_ev_ldv,2023,0.23331944418845924
+North America,battery_ev_ldv,2024,0.2636699409934621
+North America,battery_ev_truck,2010,1.336300440856147e-4
+North America,battery_ev_truck,2011,0.003218045737567036
+North America,battery_ev_truck,2012,4.987062311318432e-4
+North America,battery_ev_truck,2013,0.001199461817851583
+North America,battery_ev_truck,2014,0.0010789258779928526
+North America,battery_ev_truck,2015,9.09222100145535e-4
+North America,battery_ev_truck,2016,0.015145192642479132
+North America,battery_ev_truck,2017,0
+North America,battery_ev_truck,2018,0.010260545068015936
+North America,battery_ev_truck,2019,0.0010596744044791986
+North America,battery_ev_truck,2020,0.013775767258229045
+North America,battery_ev_truck,2021,0.003894782540547568
+North America,battery_ev_truck,2022,0.09969669058672698
+North America,battery_ev_truck,2023,0.39072030763462434
+North America,battery_ev_truck,2024,0.45840904805612326
+Oceania,battery_ev_ldv,2010,3.337472519246137e-5
+Oceania,battery_ev_ldv,2011,1.9573352238174077e-4
+Oceania,battery_ev_ldv,2012,6.485900810093628e-4
+Oceania,battery_ev_ldv,2013,6.945383052255318e-4
+Oceania,battery_ev_ldv,2014,0.001610559619819553
+Oceania,battery_ev_ldv,2015,0.003346411834268471
+Oceania,battery_ev_ldv,2016,0.0059283222095771115
+Oceania,battery_ev_ldv,2017,0.013013222716802103
+Oceania,battery_ev_ldv,2018,0.020264591491369565
+Oceania,battery_ev_ldv,2019,0.0366211106391644
+Oceania,battery_ev_ldv,2020,0.028728629897965176
+Oceania,battery_ev_ldv,2021,0.07662079707300035
+Oceania,battery_ev_ldv,2022,0.1641635994169439
+Oceania,battery_ev_ldv,2023,0.34095516801980646
+Oceania,battery_ev_ldv,2024,0.3071753504474738
+Oceania,battery_ev_truck,2010,6.451612903225807e-5
+Oceania,battery_ev_truck,2011,0.005967741935483869
+Oceania,battery_ev_truck,2012,3.8709677419354816e-4
+Oceania,battery_ev_truck,2013,7.741935483870965e-4
+Oceania,battery_ev_truck,2014,9.354838709677416e-4
+Oceania,battery_ev_truck,2015,0
+Oceania,battery_ev_truck,2016,0.029967741935484057
+Oceania,battery_ev_truck,2017,0
+Oceania,battery_ev_truck,2018,0.018903225806451707
+Oceania,battery_ev_truck,2019,0.0020967741935484685
+Oceania,battery_ev_truck,2020,0.027258064516129027
+Oceania,battery_ev_truck,2021,0.0017096774193547572
+Oceania,battery_ev_truck,2022,0.031354838709677424
+Oceania,battery_ev_truck,2023,0.3733225806451616
+Oceania,battery_ev_truck,2024,0.5072580645161284
+South Asia,battery_ev_ldv,2010,0.00166061026056594
+South Asia,battery_ev_ldv,2011,0.005108485985942305
+South Asia,battery_ev_ldv,2012,0.0011306794961368817
+South Asia,battery_ev_ldv,2013,0.0014960566101688178
+South Asia,battery_ev_ldv,2014,0.004629905455308236
+South Asia,battery_ev_ldv,2015,0.0016420133526243122
+South Asia,battery_ev_ldv,2016,0.0029187027683200994
+South Asia,battery_ev_ldv,2017,0.004073701297919108
+South Asia,battery_ev_ldv,2018,0.010479620818119761
+South Asia,battery_ev_ldv,2019,0.0024812646217434054
+South Asia,battery_ev_ldv,2020,0.011311647540300817
+South Asia,battery_ev_ldv,2021,0.06309607467047312
+South Asia,battery_ev_ldv,2022,0.1842703873500617
+South Asia,battery_ev_ldv,2023,0.32621331938803005
+South Asia,battery_ev_ldv,2024,0.37948753038428545
+South Asia,battery_ev_truck,2010,6.451612903225807e-5
+South Asia,battery_ev_truck,2011,0.005967741935483869
+South Asia,battery_ev_truck,2012,3.8709677419354816e-4
+South Asia,battery_ev_truck,2013,7.741935483870965e-4
+South Asia,battery_ev_truck,2014,9.354838709677417e-4
+South Asia,battery_ev_truck,2015,0
+South Asia,battery_ev_truck,2016,0.02996774193548406
+South Asia,battery_ev_truck,2017,0
+South Asia,battery_ev_truck,2018,0.01890322580645171
+South Asia,battery_ev_truck,2019,0.0020967741935484685
+South Asia,battery_ev_truck,2020,0.027258064516129027
+South Asia,battery_ev_truck,2021,0.0017096774193547572
+South Asia,battery_ev_truck,2022,0.031354838709677424
+South Asia,battery_ev_truck,2023,0.3733225806451616
+South Asia,battery_ev_truck,2024,0.5072580645161284
+Sub-Saharan Africa,battery_ev_ldv,2010,3.0128354833162767e-4
+Sub-Saharan Africa,battery_ev_ldv,2011,0
+Sub-Saharan Africa,battery_ev_ldv,2012,0.00708595730018422
+Sub-Saharan Africa,battery_ev_ldv,2013,0.005460756779773453
+Sub-Saharan Africa,battery_ev_ldv,2014,0.018141254083811988
+Sub-Saharan Africa,battery_ev_ldv,2015,0.019755090703298082
+Sub-Saharan Africa,battery_ev_ldv,2016,0.022119436235325855
+Sub-Saharan Africa,battery_ev_ldv,2017,0.027350832804779058
+Sub-Saharan Africa,battery_ev_ldv,2018,0.13113142737624184
+Sub-Saharan Africa,battery_ev_ldv,2019,0.03164026722398148
+Sub-Saharan Africa,battery_ev_ldv,2020,0.018952038235684334
+Sub-Saharan Africa,battery_ev_ldv,2021,0.29292567935387254
+Sub-Saharan Africa,battery_ev_ldv,2022,0.08624783502171601
+Sub-Saharan Africa,battery_ev_ldv,2023,0.14615554910570125
+Sub-Saharan Africa,battery_ev_ldv,2024,0.19273259222729833
+Sub-Saharan Africa,battery_ev_truck,2010,5.917199056814493e-5
+Sub-Saharan Africa,battery_ev_truck,2011,0.005473409127553403
+Sub-Saharan Africa,battery_ev_truck,2012,3.5503194340886926e-4
+Sub-Saharan Africa,battery_ev_truck,2013,7.100638868177389e-4
+Sub-Saharan Africa,battery_ev_truck,2014,8.579938632381012e-4
+Sub-Saharan Africa,battery_ev_truck,2015,0
+Sub-Saharan Africa,battery_ev_truck,2016,0.02748538961890349
+Sub-Saharan Africa,battery_ev_truck,2017,0
+Sub-Saharan Africa,battery_ev_truck,2018,0.017337393236466547
+Sub-Saharan Africa,battery_ev_truck,2019,0.0019230896934647845
+Sub-Saharan Africa,battery_ev_truck,2020,0.025000166015041226
+Sub-Saharan Africa,battery_ev_truck,2021,0.0015680577500557656
+Sub-Saharan Africa,battery_ev_truck,2022,0.02875758741611844
+Sub-Saharan Africa,battery_ev_truck,2023,0.3481397038518409
+Sub-Saharan Africa,battery_ev_truck,2024,0.5423329416065227
