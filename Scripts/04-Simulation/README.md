@@ -16,13 +16,12 @@ Run order: `01-Sampling.R` → `02-PowerSector.R` → `03-RunSimulations.R` → 
 
 No calculations. Holds every model constant and reads the sampling ranges from Excel.
 
-- Years: `BASE_YEAR = 2024`; `TARGET_YEAR = 2050` (default intensity convergence; sampled per run); `SNAPSHOT_YEARS`.
+- Years: `BASE_YEAR = 2024`; `TARGET_YEAR = FORECAST_END` (2060; intensity and ore-grade convergence, fixed for every run); `SNAPSHOT_YEARS`.
 - Run control: `N_RUNS = 1000`, `GLOBAL_SEED`, `SSP_SHARE_TOL`.
 - Scalar parameters (`MC_PARAM_NAMES`), read from `Inputs/MC_Assumptions.xlsx` sheet `Parameters` as `<NAME>_MIN/_CENTRAL/_MAX`. The script stops and names any missing row.
   - recovery: recycling rate of Fe, Cu, Al and other non-Fe; downcycling rate; convergence year
   - room for secondary minerals: maximum secondary share (buildings/civil, roads); concrete shares (buildings, civil); aggregate share of concrete; granular share of roads
   - ore grade of Fe, Cu, Al and other non-Fe
-  - target year of intensity convergence
 - `METAL_PARAM_SUFFIX`: stock-metal group → suffix of its recycling and grade parameters (`metal_cu` → `recycling_rate_cu`, `grade_ore_cu`).
 - Lifetimes: `lifetime_params` (central values, 8 sub-uses) and `LIFETIME_SAMPLE_PARAMS` (min/max), sheet `Lifetimes`.
 - `STOCK_GROWTH_BLEND_YRS = 3`: years over which stock growth blends from the 2024 historical rate into the model rate.
@@ -31,9 +30,9 @@ No calculations. Holds every model constant and reads the sampling ranges from E
   - Technology map to Wang (2023) material intensities (`POWER_TECHS`).
   - Battery sizing: GWh = 4 h × 0.1 × (PV + wind GW).
   - Material-to-group maps:
-    - Wang Al → `metal_al`, Cu → `metal_cu`.
-    - Battery Al → `metal_al`, Cu → `metal_cu`; cobalt, lithium, manganese, nickel → `metal_othernonfe`.
-    - 7 t aggregates per t cement.
+    - Wang: steel → `metal_fe`; Al → `metal_al`; Cu → `metal_cu`; Si, glass, cement, aggregates → `nonmetallic_minerals`.
+    - Battery: steel, stainless steel → `metal_fe`; Al → `metal_al`; Cu → `metal_cu`; cobalt, lithium, manganese, nickel → `metal_othernonfe`; graphite → `nonmetallic_minerals`.
+    - 7.2 t aggregates per t cement (`AGGREGATE_PER_CEMENT`).
   - Fossil energy densities (MJ/kg).
   - `POWER_CARVEOUT_SUB_USE = civil_engineering`; `POWER_CALIB_MAX = 5`.
 
@@ -64,9 +63,9 @@ No calculations. Holds every model constant and reads the sampling ranges from E
 
 Fixed inputs that link generation capacity to each run's fossil-fuel draws.
 
-Capacity follows real ScenarioMIP scenarios, not a rule:
+Capacity follows real ScenarioMIP scenarios of one reference model, not a rule:
 - Each run's coal, gas and oil draws give it a fossil index: the 2024-energy-weighted 2060/2025 change in fossil extraction per GDP.
-- In each region, the run sits between the two scenarios of its SSP with the nearest lower and higher index, and takes their interpolated capacity of all 13 technologies (`03-RunSimulations.R`).
+- In each region, the run sits between the two scenarios of the reference model (`POWER_REFERENCE_MODEL` = GCAM, all its scenarios, any SSP) with the nearest lower and higher index, and takes their interpolated capacity of all 13 technologies (`03-RunSimulations.R`).
 - High-fossil runs therefore tend to follow scenarios with less renewable capacity, and vice versa. This comes from the scenarios, not from an imposed complement.
 
 1. **Scenario set**: ScenarioMIP runs (model × family × SSP) that report coal, gas and oil extraction per GDP at R10 level. These are the runs behind the fossil bounds. Prints which capacity variables each run reports.
@@ -84,7 +83,7 @@ Capacity follows real ScenarioMIP scenarios, not a rule:
    - World index = regional indices weighted by 2024 fossil energy.
    - Prints the index range of scenarios against the range implied by the sampling bounds.
 5. **Warming**: 2060 median global surface temperature of each scenario (MAGICC).
-6. **Material intensities**: Wang (2023) t/GW, averaged per technology × material, plus aggregates = 7 × cement. Batteries: mean kg/kWh of LFP and NMC 811, converted to t/GWh. Grouped into Fe, Cu, Al, other non-Fe and non-metallic minerals.
+6. **Material intensities**: Wang (2023) t/GW, averaged per technology × material, plus aggregates = 7.2 × cement. Batteries: mean kg/kWh of LFP and NMC 811, converted to t/GWh. Grouped into Fe, Cu, Al, other non-Fe and non-metallic minerals.
 7. **Carve-out**: MISO2's civil-engineering stock already contains today's power plants. Because the power sector is modelled as its own stock:
    - its 2025 material is subtracted from the 2024 civil-engineering stock, per region and material (Fe, Cu, Al, other non-Fe, minerals);
    - `03` scales the civil-engineering cohorts down by the same factor;
@@ -92,8 +91,17 @@ Capacity follows real ScenarioMIP scenarios, not a rule:
    Without this, power infrastructure would be counted twice. The script stops if any stock becomes negative.
 8. Saves. Capacity factors are shifted one year earlier (scenario 2025 = model 2024), and the last year is held to 2060.
 
-- **Inputs**: `Parameters/IIASA-Trajectories/metrics_levels_raw.csv`, `ssp_long_clean.csv`, `summary_ratio_2060_2025.csv`; `Parameters/Simulation/r10_region_weights.csv`, `flow_ratio_bounds.csv`; `Parameters/UNEP-Materials/materials_region_DMC.csv`; `Parameters/MISO-Stock/stock_2024_total.csv`; climate CSV; `Inputs/Wang2023_material_intensity_technology.xlsx`; `Inputs/Battery_intensity.xlsx`.
-- **Outputs** (`Parameters/Simulation/`): `power_scenarios.csv`, `power_scenario_index.csv`, `power_fossil_shares.csv`, `power_capacity_factor.csv`, `power_capacity_anchor.csv`, `power_capacity_check_2025.csv`, `power_material_intensity.csv`, `power_carveout_2025.csv`.
+**EV batteries.** Batteries of battery-electric cars and trucks are modelled as their own stock. Their material is reported under Vehicles, not under power.
+1. Vehicle stocks come from ScenarioMIP (million vehicles, by region).
+2. The 2024 starting stock is the observed IEA stock.
+3. From 2024 to 2035 the stock moves gradually from the observed trend (2024 stock + 2024 sales per year) to the scenario path.
+4. Each run picks its scenario path from its oil draw, between two REMIND scenarios.
+5. Battery GWh = vehicles × pack size (kWh per vehicle; fixed, from `MC_Assumptions.xlsx`). Material = GWh × material per GWh (mean of LFP and NMC 811).
+6. Battery lifetime is 15 years. The 2024 age profile comes from IEA sales by year.
+7. The 2025 EV battery material is subtracted from the 2024 vehicles stock, so it is not counted twice.
+
+- **Inputs**: `Parameters/IIASA-Trajectories/metrics_levels_raw.csv`, `ssp_long_clean.csv`, `summary_ratio_2060_2025.csv`; `Parameters/Simulation/r10_region_weights.csv`, `flow_ratio_bounds.csv`; `Parameters/UNEP-Materials/materials_region_DMC.csv`; `Parameters/MISO-Stock/stock_2024_total.csv`; climate CSV; ScenarioMIP vehicle stocks CSV (`stock_vehicles_iamc_data-*.csv`); `Inputs/IEA/EV data by country 2026.xlsx`; `Parameters/Worldbank-GDP/gdp_region.csv`; `Inputs/Wang2023_material_intensity_technology.xlsx`; `Inputs/Battery_intensity.xlsx`.
+- **Outputs** (`Parameters/Simulation/`): `power_scenarios.csv`, `power_scenario_index.csv`, `power_fossil_shares.csv`, `power_capacity_factor.csv`, `power_capacity_anchor.csv`, `power_capacity_check_2025.csv`, `power_material_intensity.csv`, `power_carveout_2025.csv`, `power_ev_age_2024.csv`.
 
 ## `03-RunSimulations.R`: Monte Carlo runner
 
@@ -121,8 +129,9 @@ Capacity follows real ScenarioMIP scenarios, not a rule:
 - **Intensity endpoints**: endpoint = int_2024 × ratio, with ratio = min + u × (max − min) from each region's own bounds. For flows, the ratio is computed under both bracketing SSPs and blended.
 - **Power bracket**:
   - Under each of the run's two SSPs, the run's coal/gas/oil draws give a fossil index per region.
-  - The two ScenarioMIP scenarios whose index brackets it are interpolated linearly (clamped at the ends), then the two SSPs are blended.
+  - The two scenarios of `POWER_REFERENCE_MODEL` (GCAM, any SSP) whose index brackets it are interpolated linearly (clamped at the ends), then the two SSPs are blended.
   - The world index gives the run's 2060 warming the same way.
+- **EV bracket**: same rule, using the run's oil draw alone (oil index) and the scenarios of `EV_REFERENCE_MODEL` (REMIND).
 - **Scalar parameters**: semi-uniform around the central value: u < 0.5 maps min → central, u ≥ 0.5 maps central → max.
 - **Recovery rates** (per metal, and downcycling): each region ramps from its 2024 rate to the run's sampled global endpoint by the convergence year (smoothstep), then holds.
 - **Lifetimes**: mean = max(0.3, min + u (max − min)); k likewise (≥ 0.1). One draw per super-category, applied to its sub-uses.
@@ -130,7 +139,7 @@ Capacity follows real ScenarioMIP scenarios, not a rule:
 
 **STEP 5. One run (`run_one`).**
 1. Population and GDP-per-capita indices = blend of the two SSP matrices.
-2. Time weight α = smoothstep from 2024 (0) to the run's target year (1), then 1. **Intensity index = (endpoint / int_2024)^α**, a log-linear path with zero slope at both ends.
+2. Time weight α = smoothstep from 2024 (0) to `TARGET_YEAR` (1). **Intensity index = (endpoint / int_2024)^α**, a log-linear path with zero slope at both ends.
 3. **Power sector**: for each region and technology, target GW = weighted scenario capacity factor × population index × GDP-per-capita index; batteries = 0.4 × (PV + wind) GWh. One DSM per technology with fixed lifetimes. Materials = units × t/unit, summed to the 4 power end uses.
 4. **Biomass and fossil fuels**: M = M_2024 × population × GDP per capita × intensity index. Crop residues follow the crops index; other biomass and other fossil stay at the 2024 intensity.
 5. **Gold ore** (`metal_gold`): M_r = gold ore DMC 2024 of region r × world GDP index (constant 2024 world intensity; regional shares fixed at 2024, since gold ore is mined for a global market). No stock, recycling or grade.
@@ -171,14 +180,14 @@ Capacity follows real ScenarioMIP scenarios, not a rule:
     - Material groups: `biomass`, `fossil_fuels`, `metal_fe`, `metal_cu`, `metal_al`, `metal_othernonfe`, `metal_gold`, `nonmetallic_minerals`.
     - Columns: total inflow, in-use stock, primary and secondary (ore equivalent and `_pure`), new additions, replacement, waste, surplus (`secondary_spilled_Mt`), not recovered, target stock, SSP blend (`ssp_lo`, `ssp_hi`, `ssp_share_lo`, `ssp_label`), run flags.
   - `mc_ssp_assignment.csv`: per run, target and achieved world GDP-per-capita growth, population growth, SSP blend and label.
-  - `mc_power_capacity.csv`, `mc_power_materials.csv`, `mc_power_run_link.csv` (fossil index, 2060 warming), `mc_power_run_brackets.csv`.
+  - `mc_power_capacity.csv`, `mc_power_materials.csv`, `mc_power_run_link.csv` (fossil index, 2060 warming), `mc_power_run_brackets.csv`, `mc_ev_run_brackets.csv`.
   - `hist_flows_model_basis.csv`.
 
 ## `04-Diagnostics.R`: Monte Carlo checks
 
 All metal groups (gold included) are pooled into metal ores.
 
-1. **Convergence**: P01/P50/P99 of global primary consumption in `TARGET_YEAR` (2050) as the number of runs grows.
+1. **Convergence**: P01/P50/P99 of global primary consumption in `TARGET_YEAR` (2060) as the number of runs grows.
 2. **Standardised rank regression coefficients (SRRC)**: regression of the rank of 2050 global primary consumption on the ranks of all inputs; top 20 plotted.
 3. **Envelope**: P5-P95, P25-P75 and min-max of global primary consumption by material group, joined to UNEP history at 2024.
 4. **Recycling tests** at 2060, after every run's convergence year, per stock metal (Fe, Cu, Al, other non-Fe; gold excluded) and for minerals:

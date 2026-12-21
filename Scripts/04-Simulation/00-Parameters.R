@@ -110,11 +110,8 @@ TEMP_MEDIAN_VAR <- "Climate Assessment|Surface Temperature (GSAT)|Median [MAGICC
 CAPACITY_ANCHOR_YEAR <- 2025L # ScenarioMIP "today" = the model's anchor stock (DSM start)
 
 # Fossil-fuel energy densities (MJ/kg) -> 2024 energy shares of coal/gas/oil.
-# PLACEHOLDER values to confirm: IPCC (2006) default NCVs, same as Figure 3.
 ENERGY_DENSITY_MJ_PER_KG <- c(coal = 25.8, gas = 48.0, oil = 42.3)
-if (anyNA(ENERGY_DENSITY_MJ_PER_KG) || length(ENERGY_DENSITY_MJ_PER_KG) != 3L) {
-  stop("ENERGY_DENSITY_MJ_PER_KG (00-Parameters.R) is empty -- fill in coal/gas/oil MJ/kg")
-}
+
 
 # Lifetime classes (fixed lifetimes; k = 2.5 as for every long-lived sub_use).
 # donor_sub_use: existing sub_use with the closest central lifetime -- its 2024
@@ -123,10 +120,10 @@ if (anyNA(ENERGY_DENSITY_MJ_PER_KG) || length(ENERGY_DENSITY_MJ_PER_KG) != 3L) {
 # before FORECAST_END, modelled as a very long mean lifetime.
 POWER_LIFE_CLASSES <- tibble::tribble(
   ~sub_use              , ~label                   , ~mean_life , ~weibull_k , ~donor_sub_use      ,
-  "power_thermal"       , "Power: thermal"         , 40         , 2.5        , "roads"             ,
-  "power_solar_wind"    , "Power: solar & wind"    , 27         , 2.5        , "machinery_group"   ,
-  "power_hydro_nuclear" , "Power: hydro & nuclear" , 1e4        , 2.5        , "civil_engineering" ,
-  "power_battery"       , "Power: batteries"       , 15         , 2.5        , "vehicles_group"
+  "power_thermal"       , "Power: thermal"         ,         40 , 2.5        , "roads"             ,
+  "power_solar_wind"    , "Power: solar & wind"    ,         27 , 2.5        , "machinery_group"   ,
+  "power_hydro_nuclear" , "Power: hydro & nuclear" ,        1e4 , 2.5        , "civil_engineering" ,
+  "power_battery"       , "Power: batteries"       ,         15 , 2.5        , "vehicles_group"
 )
 
 # IAMC capacity variable -> tech key, Wang (2023) technology (no CCS), class.
@@ -163,7 +160,7 @@ BATTERY_CHEMISTRIES <- c("LFP", "NMC 811") # simple average, kg/kWh
 # IEA Global EV Outlook data.
 VEHICLE_FILE <- "Inputs/IIASA_SSP/2026-MIP-CMIP7/stock_vehicles_iamc_data-42b343b7-dada-44ac-822c-94ad1b9f6a24.csv"
 VEHICLE_TECHS <- tibble::tribble(
-  ~variable                                                   , ~tech      , ~vehicle_class , ~pack_param          , ~unit_key           ,
+  ~variable                                                   , ~tech      , ~vehicle_class , ~pack_param         , ~unit_key          ,
   "Stocks|Transportation|Light-Duty Vehicle|Battery-Electric" , "ev_ldv"   , "ldv"          , "EV_PACK_KWH_LDV"   , "battery_ev_ldv"   ,
   "Stocks|Transportation|Truck|Battery-Electric"              , "ev_truck" , "truck"        , "EV_PACK_KWH_TRUCK" , "battery_ev_truck"
 )
