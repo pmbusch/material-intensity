@@ -3,6 +3,12 @@
 ## Monte Carlo runner. Reads LHS draws, 2024 intensities and bounds from 01 + static
 ## data, rebuilds all trajectories upfront, runs N_RUNS simulations in parallel.
 ##
+## Arguments (Rscript Scripts/04-Simulation/03-RunSimulations.R <matrix> <folder>):
+##   1. input matrix of draws (default Parameters/Simulation/mc_input_matrix.csv)
+##   2. output folder (default Results/MC)
+## Every other runner (03b-RunGroupSimulations.R) builds its own draws and calls
+## this script with these two arguments, so there is one copy of the model.
+##
 ## Flow model (Kaya):  biomass + fossil fuels; gold ore (metal_gold, fixed
 ##                     2024 intensity per GDP)
 ## Stock model (DSM):  metals (metal_fe, metal_cu, metal_al, metal_othernonfe)
@@ -18,7 +24,7 @@
 ##   non-metals/biomass/fossil -> carrier == reported mass (no separate ore
 ##              stage, grade == 1), so *_Mt_pure mirrors the base columns.
 ##
-## Output: Results/MC/mc_results.parquet
+## Output: <output folder>/mc_results.parquet
 ##   key: run_id, region, material_group, material_key, year
 ##   value: total_inflow_Mt, in_use_stock_Mt,
 ##          primary_consumption_Mt, secondary_supply_Mt,
@@ -34,7 +40,7 @@
 ##            (SSP blend used for this run's population, GDP-percap, flow-
 ##             intensity bounds and power-sector bracket; ssp_label = SSP whose
 ##             world GDP/cap growth is closest to the run's target -- see STEP 4)
-## Also: Results/MC/mc_ssp_assignment.csv (one row per run: target and
+## Also: <output folder>/mc_ssp_assignment.csv (one row per run: target and
 ##   achieved world GDP/cap growth, world population growth, blend, label)
 ##
 ## Intensity endpoints are region-specific: endpoint = int_2024 * ratio, with
@@ -55,7 +61,7 @@
 ##   material is added to the "Vehicles" end use instead (not power). The 2025
 ##   power-sector stock is carved out of the civil-engineering base stock
 ##   (EV battery part: vehicles).
-##   Extra outputs (Results/MC/): mc_power_capacity.csv, mc_power_materials.csv,
+##   Extra outputs (<output folder>): mc_power_capacity.csv, mc_power_materials.csv,
 ##   mc_power_run_link.csv (run fossil index + 2060 warming), mc_power_run_brackets.csv
 ## =============================================================================
 
@@ -67,7 +73,14 @@ library(furrr)
 library(arrow)
 library(future)
 
-cat("=== MC Runner | seed:", GLOBAL_SEED, "===\n\n")
+# Arguments: input matrix of draws and output folder (defaults = main run)
+run_args <- commandArgs(TRUE)
+MC_INPUT_MATRIX <- if (length(run_args) >= 1) run_args[1] else "Parameters/Simulation/mc_input_matrix.csv"
+MC_OUT_DIR <- if (length(run_args) >= 2) run_args[2] else "Results/MC"
+dir.create(MC_OUT_DIR, showWarnings = FALSE, recursive = TRUE)
+
+cat("=== MC Runner | seed:", GLOBAL_SEED, "===\n")
+cat("  Draws:", MC_INPUT_MATRIX, "| Output folder:", MC_OUT_DIR, "\n\n")
 
 # -- Label maps ---------------------------------------------------------------
 BIOMASS_LABEL <- c(
@@ -105,7 +118,7 @@ SUB_USE_BY_MATKEY <- list(
 # =============================================================================
 cat("STEP 1: Load LHS draws\n")
 
-mc_input_matrix <- readr::read_csv("Parameters/Simulation/mc_input_matrix.csv", show_col_types = FALSE)
+mc_input_matrix <- readr::read_csv(MC_INPUT_MATRIX, show_col_types = FALSE)
 N_RUNS <- nrow(mc_input_matrix)
 cat("  Runs:", N_RUNS, "| Cols:", ncol(mc_input_matrix), "\n")
 
@@ -502,7 +515,7 @@ ssp_assignment <- ssp_bracket |>
     pop_growth = (rowSums(ssp_pop_end) / sum(pop0_vec))^(1 / SSP_GROWTH_YRS) - 1
   )
 stopifnot(max(abs(ssp_assignment$gdppc_growth - ssp_target)) < 1e-7)
-readr::write_csv(ssp_assignment, "Results/MC/mc_ssp_assignment.csv")
+readr::write_csv(ssp_assignment, file.path(MC_OUT_DIR, "mc_ssp_assignment.csv"))
 
 cat(
   "  SSP rank (world GDP/capita growth, %/yr):",
@@ -1484,8 +1497,8 @@ POWER_LABELS <- POWER_LIFE_CLASSES$label
 # summaries needed by the STEP 7/7b checks are kept.
 CHUNK_SIZE <- 1000L
 run_chunks <- split(seq_len(N_RUNS), ceiling(seq_len(N_RUNS) / CHUNK_SIZE))
-unlink("Results/MC/mc_power_capacity.csv")
-pq_sink <- arrow::FileOutputStream$create("Results/MC/mc_results.parquet")
+unlink(file.path(MC_OUT_DIR, "mc_power_capacity.csv"))
+pq_sink <- arrow::FileOutputStream$create(file.path(MC_OUT_DIR, "mc_results.parquet"))
 pq_writer <- NULL
 n_rows_written <- 0
 spill_runs <- list()
@@ -1512,7 +1525,7 @@ for (k in seq_along(run_chunks)) {
   pq_writer$WriteTable(tbl$cast(pq_schema), chunk_size = 1024^2)
   n_rows_written <- n_rows_written + nrow(results)
   rm(tbl)
-  readr::write_csv(power_capacity, "Results/MC/mc_power_capacity.csv", append = k > 1)
+  readr::write_csv(power_capacity, file.path(MC_OUT_DIR, "mc_power_capacity.csv"), append = k > 1)
 
   # Per-chunk pieces for STEP 7 / 7b
   spill_runs[[k]] <- results |> dplyr::distinct(run_id, run_total_spill_Mt)
@@ -1555,7 +1568,7 @@ power_stock_share <- bind_rows(power_stock_share)
 # STEP 7: Save
 # =============================================================================
 cat("\nSTEP 7: Save\n")
-cat("  Saved:", n_rows_written, "rows to Results/MC/mc_results.parquet\n")
+cat("  Saved:", n_rows_written, "rows to", file.path(MC_OUT_DIR, "mc_results.parquet"), "\n")
 
 # Quick spill audit -> if non-trivial, recycling/downcycling params are
 # saturating demand and their sensitivity contribution is suspect.
@@ -1579,10 +1592,10 @@ cat(sprintf(
 # =============================================================================
 cat("\nSTEP 7b: Power-sector outputs and checks\n")
 
-readr::write_csv(power_materials, "Results/MC/mc_power_materials.csv")
-readr::write_csv(run_power_link, "Results/MC/mc_power_run_link.csv")
-readr::write_csv(run_power_bracket, "Results/MC/mc_power_run_brackets.csv")
-readr::write_csv(run_ev_bracket, "Results/MC/mc_ev_run_brackets.csv")
+readr::write_csv(power_materials, file.path(MC_OUT_DIR, "mc_power_materials.csv"))
+readr::write_csv(run_power_link, file.path(MC_OUT_DIR, "mc_power_run_link.csv"))
+readr::write_csv(run_power_bracket, file.path(MC_OUT_DIR, "mc_power_run_brackets.csv"))
+readr::write_csv(run_ev_bracket, file.path(MC_OUT_DIR, "mc_ev_run_brackets.csv"))
 cat("  Saved: mc_power_capacity.csv, mc_power_materials.csv, mc_power_run_link.csv, mc_power_run_brackets.csv\n")
 
 # Check 1: 2025 world capacity vs the input file
@@ -1745,8 +1758,8 @@ hist_flows_model_basis <- hist_flows |>
     not_recovered_Mt
   )
 
-readr::write_csv(hist_flows_model_basis, "Results/MC/hist_flows_model_basis.csv")
-cat("  Saved: Results/MC/hist_flows_model_basis.csv (", nrow(hist_flows_model_basis), "rows )\n")
+readr::write_csv(hist_flows_model_basis, file.path(MC_OUT_DIR, "hist_flows_model_basis.csv"))
+cat("  Saved:", file.path(MC_OUT_DIR, "hist_flows_model_basis.csv"), "(", nrow(hist_flows_model_basis), "rows )\n")
 
 cat("\n=== MC run complete ===\n")
 
