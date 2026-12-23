@@ -3,7 +3,7 @@
 ## Eight-panel Kaya figure: historical (1970-2024) + MC projected (2025-FORECAST_END).
 ##   (a) Global population
 ##   (b) World GDP per capita
-##   (c) Biomass per capita (kg per person) by sub-material; the per-GDP version
+##   (c) Biomass per capita (axis in tons per person) by sub-material; the per-GDP version
 ##       (kg/$) is saved on its own to Figures/Exploratory/Fig2c_Biomass_perGDP.png
 ##   (d) M/G Fossil fuels sub-materials
 ##   (e) S/G Metal ores by end-use
@@ -473,7 +473,7 @@ stock_env <- results |>
   env_quantiles("stock_Gt", "year")
 
 # Panel g: per-run total material consumption growth 2025 -> PROJ_END (ratio
-# and %/yr); median and 90% interval (p05-p95) across runs
+# and %/yr); median and 2.5th-97.5th percentiles across runs (as Table 1)
 dmc_growth_g <- results |>
   filter(year %in% c(2025L, PROJ_END)) |>
   group_by(run_id, year) |>
@@ -486,11 +486,11 @@ dmc_growth_g <- results |>
 cat("  Panel g -- total material consumption growth 2025 ->", PROJ_END, "across runs:\n")
 print(
   tibble::tibble(
-    stat = c("p05", "median", "p95"),
-    Gt_2025 = round(quantile(dmc_growth_g$M2025, c(0.05, 0.5, 0.95), names = FALSE), 1),
-    Gt_end = round(quantile(dmc_growth_g[[paste0("M", PROJ_END)]], c(0.05, 0.5, 0.95), names = FALSE), 1),
-    ratio = round(quantile(dmc_growth_g$ratio, c(0.05, 0.5, 0.95), names = FALSE), 2),
-    pct_yr = round(quantile(dmc_growth_g$cagr, c(0.05, 0.5, 0.95), names = FALSE), 2)
+    stat = c("p2.5", "median", "p97.5"),
+    Gt_2025 = round(quantile(dmc_growth_g$M2025, c(0.025, 0.5, 0.975), names = FALSE), 1),
+    Gt_end = round(quantile(dmc_growth_g[[paste0("M", PROJ_END)]], c(0.025, 0.5, 0.975), names = FALSE), 1),
+    ratio = round(quantile(dmc_growth_g$ratio, c(0.025, 0.5, 0.975), names = FALSE), 2),
+    pct_yr = round(quantile(dmc_growth_g$cagr, c(0.025, 0.5, 0.975), names = FALSE), 2)
   ) |>
     as.data.frame()
 )
@@ -1042,14 +1042,15 @@ p3 <- ggplot() +
   ) +
   present_line +
   x_sc +
+  # Axis in tons per person (data stay in kg per person; only the labels convert)
   scale_y_continuous(breaks = seq(0, 2500, 250), labels = function(x) {
-    ifelse(x %% 500 == 0, scales::comma(x), "")
+    ifelse(x %% 500 == 0, ifelse(x == 0, "0", sprintf("%.1f", x / 1000)), "")
   }) +
   coord_cartesian(xlim = c(1970, PROJ_END), ylim = c(0, 2500), clip = "off", expand = FALSE) +
   scale_colour_manual(values = PALETTE_MATERIALS, guide = "none") +
   scale_fill_manual(values = PALETTE_MATERIALS, guide = "none") +
   panel_tag("c") +
-  labs(x = NULL, y = "Consumption per capita (kg/person)", title = "Biomass consumption per capita") +
+  labs(x = NULL, y = "Consumption per capita (tons/person)", title = "Biomass consumption per capita") +
   theme_pb_large() +
   FONT_BUMP
 
@@ -1165,10 +1166,10 @@ p4 <- ggplot() +
   ) +
   present_line +
   x_sc +
-  scale_y_continuous(breaks = seq(0, 0.12, 0.02), labels = function(x) {
-    ifelse(abs(x / 0.04 - round(x / 0.04)) < 1e-9, x, "") # tolerance: 0.12 %% 0.04 != 0 in floating point
+  scale_y_continuous(breaks = seq(0, 0.10, 0.025), labels = function(x) {
+    ifelse(abs(x / 0.05 - round(x / 0.05)) < 1e-9, ifelse(x == 0, "0", sprintf("%.2f", x)), "") # 2 decimals: 0.05, 0.10
   }) +
-  coord_cartesian(xlim = c(1970, PROJ_END), ylim = c(0, 0.12), clip = "off", expand = FALSE) +
+  coord_cartesian(xlim = c(1970, PROJ_END), ylim = c(0, 0.10), clip = "off", expand = FALSE) +
   scale_colour_manual(values = PALETTE_MATERIALS, guide = "none") +
   scale_fill_manual(values = PALETTE_MATERIALS, guide = "none") +
   panel_tag("e", side = "right") +
