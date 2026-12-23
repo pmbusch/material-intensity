@@ -7,7 +7,7 @@
 ## Values are ABSOLUTE endpoints (2024 value x ratio bounds), not ratios.
 ## Rows (top to bottom):
 ##   Population / GDP per capita (range across SSPs in FORECAST_END)
-##   Biomass flow intensities (kg/$): per SSP cluster x region (SSP_SAMPLED; SSP4 excluded)
+##   Biomass consumption per capita (kg per person): per SSP cluster x region (SSP_SAMPLED; SSP4 excluded)
 ##   Fossil fuel flow intensities (kg/$)
 ##   Metal ore stock intensities (4 panels, 2 rows)
 ##   Non-metallic mineral stock intensities
@@ -47,9 +47,10 @@ pb_set_geom_defaults("wide")
 cat("STEP 1: Load 2024 values and bounds\n")
 
 intensity_2024 <- readr::read_csv("Parameters/Simulation/intensity_2024.csv", show_col_types = FALSE)
+# Biomass is sampled per capita: 2024 value in kg per person (int_2024_pc)
 int_biomass <- intensity_2024 |>
   dplyr::filter(material_group == "biomass", mat_key != "other_biomass") |>
-  dplyr::select(region, mat_key, int_2024)
+  dplyr::select(region, mat_key, int_2024 = int_2024_pc)
 int_fossil <- intensity_2024 |>
   dplyr::filter(material_group == "fossil_fuels", mat_key != "other_fossil") |>
   dplyr::select(region, mat_key, int_2024)
@@ -107,6 +108,7 @@ flow_data <- flow_ratio_bounds |>
     lo = int_2024 * ratio_min,
     hi = int_2024 * ratio_max,
     var_label = factor(FLOW_LABELS[mat_key], levels = FLOW_LABELS),
+    unit = dplyr::if_else(material_group == "biomass", "kg/person", "kg/$"),
     s = match(ssp, SSP_LEVELS),
     r = match(region, REGION_ORDER),
     y = s + (r - (length(REGION_ORDER) + 1) / 2) * REGION_STEP
@@ -120,12 +122,12 @@ p_bio <- ggplot(flow_data |> dplyr::filter(mat_key %in% c("crops", "grazed_bioma
   scale_y_reverse(breaks = seq_along(SSP_LEVELS), labels = SSP_LEVELS) +
   facet_wrap(~var_label, ncol = 3, scales = "free_x", labeller = label_wrap_gen(width = 30)) +
   coord_cartesian(clip = "off") +
-  labs(x = "kg/$ of GDP", y = NULL, title = "Biomass flow intensity in the target year") +
+  labs(x = "kg per person", y = NULL, title = "Biomass consumption per capita in the target year") +
   THEME_ROW
 
 p_fossil <- p_bio +
   (flow_data |> dplyr::filter(mat_key %in% c("coal", "oil", "gas"))) +
-  labs(title = "Fossil fuel flow intensity in the target year")
+  labs(x = "kg/$ of GDP", title = "Fossil fuel flow intensity in the target year")
 
 
 # Step 4: Region-level variables -- one bar per region -------------------------
@@ -421,8 +423,8 @@ wrap_plots(
       "Bars: sampled min–max of the target-year value (one LHS draw per variable, shared by all regions, mapped into each\n",
       "region's own bounds); black = one range for all regions. Open circles: current 2024 value (scalars and target years:\n",
       "central value; lifetimes: historical central value); black tick on recovery rates: central endpoint. Global scalars are\n",
-      "sampled with half of the draws on each side of the central value. Flow intensities: ScenarioMIP R10 2060/2025 ratios,\n",
-      "GDP-weighted to model regions; SSP4 excluded (single ScenarioMIP run)."
+      "sampled with half of the draws on each side of the central value. Biomass per capita and fossil fuel intensities:\n",
+      "ScenarioMIP R10 2060/2025 ratios, GDP-weighted to model regions; SSP4 excluded (single ScenarioMIP run)."
     ),
     theme = theme(plot.caption = element_text(size = 7, hjust = 0, colour = "#666666"))
   )
@@ -436,7 +438,7 @@ dir.create("Figures/Ext-Data-Figures/RawData/", showWarnings = FALSE, recursive 
 write_csv(
   dplyr::bind_rows(
     driver_data |> dplyr::transmute(panel = "SSP drivers", variable, region = as.character(region), lo, hi, now),
-    flow_data |> dplyr::transmute(panel = "Flow intensity (kg/$)", variable = as.character(var_label), region, ssp, lo, hi, now = int_2024),
+    flow_data |> dplyr::transmute(panel = paste0("Flow intensity (", unit, ")"), variable = as.character(var_label), region, ssp, lo, hi, now = int_2024),
     stock_data |> dplyr::transmute(panel = paste("Stock intensity (kg/$),", material_group), variable = as.character(var_label), region = as.character(region), lo, hi, now),
     RATE_VARS |> dplyr::transmute(panel = "Recovery rates", variable = var_label, region = "All regions", lo, hi, central),
     rate_now |> dplyr::transmute(panel = "Recovery rates", variable = as.character(var_label), region, now),

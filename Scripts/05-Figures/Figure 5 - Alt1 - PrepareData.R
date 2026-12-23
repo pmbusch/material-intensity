@@ -12,6 +12,9 @@
 ##   I_g = M_g / G, w_g = L(I_g,60, I_g,25) / L(I_60, I_25), L(a,b) = (a - b) / (ln a - ln b);
 ##   population and GDP per capita carry weight 1, so they are identical in every panel;
 ##   flows    (biomass, fossil): M_g = P * (G/P) * (M_g/G)
+##     Note: the model samples and projects biomass per capita (M_g = P * M_g/P,
+##     01-Sampling.R and 03-RunSimulations.R); this decomposition keeps the
+##     per-GDP term (M_g/G) for biomass, as for every other group.
 ##   gold ore (flow):            M_g = P * (G/P) * (M_g/G)
 ##   metals   (Fe, Cu, Al, other non-Fe each):  Ore = P * (G/P) * (S/G) * (Out/S) * (In/Out) * (Prim/In) * (Ore/Prim)
 ##   minerals:                   Prim = P * (G/P) * (S/G) * (Out/S) * (In/Out) * (PrimU/In) * (Prim/PrimU)

@@ -23,14 +23,14 @@ tab_ssp <- s10 |>
     Detail = "2060; set by one SSP draw"
   )
 
-# Flow intensity (central = midpoint, uniform draw) -------------------
+# Flow intensity (central = midpoint, uniform draw); biomass per capita, fossil fuels per GDP -------------------
 tab_flow <- s10 |>
-  filter(panel == "Flow intensity (kg/$)") |>
+  filter(grepl("^Flow intensity", panel)) |>
   transmute(
     Group = "Flow intensity",
     Parameter = variable, Region = region, SSP = ssp,
     Value_2024 = now, Min = lo, Central = (lo + hi) / 2, Max = hi,
-    Unit = "kg/$", Detail = "2060; one draw, all regions"
+    Unit = if_else(grepl("kg/person", panel), "kg/person", "kg/$"), Detail = "2060; one draw, all regions"
   )
 
 # Stock intensity -------------------

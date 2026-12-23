@@ -7,14 +7,16 @@
 ## matrix and the bounds tables.
 ##
 ## Outputs:
-##   Parameters/Simulation/intensity_2024.csv      (region, material_group, mat_key, int_2024; kg/$ PPP)
+##   Parameters/Simulation/intensity_2024.csv      (region, material_group, mat_key, int_2024; kg/$ PPP;
+##     int_2024_pc: kg per person, biomass rows only -- biomass is sampled per capita)
 ##   Parameters/Simulation/mc_input_matrix.csv
 ##     columns: run_id, ssp_u, <one column per sampled parameter, all in [0,1]>
 ##   Parameters/Simulation/flow_ratio_bounds.csv   (region, material_group, mat_key, ssp, ratio_min, ratio_max)
 ##   Parameters/Simulation/stock_ratio_bounds.csv  (region, material_group, mat_key, ratio_min, ratio_max)
 ##   Parameters/Simulation/r10_region_weights.csv  (region, r10, weight = share of region's 2024 GDP in r10, gdp)
-##   Parameters/Simulation/intensity_world_bounds.csv (param, bound_min, bound_max, int_2024; world kg/$,
-##     2024-GDP-weighted -- display only, for figures that express a draw u in kg/$)
+##   Parameters/Simulation/intensity_world_bounds.csv (param, bound_min, bound_max, int_2024, unit; world kg/$,
+##     2024-GDP-weighted; biomass: world kg per person, 2024-population-weighted -- display only,
+##     for figures that express a draw u in real units)
 ##
 ## 03-RunSimulations.R reads this matrix + the bounds tables + intensity_2024.csv
 ## to reconstruct trajectories on the fly. Each [0,1] draw is shared by
@@ -73,16 +75,30 @@ mass_2024_stock <- readr::read_csv("Parameters/MISO-Stock/stock_2024_total.csv",
   dplyr::group_by(region = Region, material_group, mat_key) |>
   dplyr::summarise(mass_Mt = sum(stock_Mt, na.rm = TRUE), .groups = "drop")
 
-# Mt x 1e9 kg/Mt / $ = kg/$
+pop_2024 <- readr::read_csv("Parameters/UN-Population/population_region_historical.csv", show_col_types = FALSE) |>
+  dplyr::filter(year == BASE_YEAR) |>
+  dplyr::select(region = Region, population)
+
+# Mt x 1e9 kg/Mt / $ = kg/$; biomass also per capita (kg per person): the
+# sampled biomass ratios are per capita (FLOW_VAR_MAP, Step 1)
 intensity_2024 <- dplyr::bind_rows(mass_2024_flow, mass_2024_stock) |>
   dplyr::inner_join(gdp_2024, by = "region") |>
-  dplyr::transmute(region, material_group, mat_key, int_2024 = mass_Mt * 1e9 / gdp)
+  dplyr::inner_join(pop_2024, by = "region") |>
+  dplyr::transmute(
+    region,
+    material_group,
+    mat_key,
+    int_2024 = mass_Mt * 1e9 / gdp,
+    int_2024_pc = dplyr::if_else(material_group == "biomass", mass_Mt * 1e9 / population, NA_real_)
+  )
 stopifnot(!anyNA(intensity_2024$mat_key), !anyNA(intensity_2024$int_2024))
+stopifnot(!anyNA(intensity_2024$int_2024_pc[intensity_2024$material_group == "biomass"]))
 stopifnot(nrow(dplyr::count(intensity_2024, region)) == nrow(gdp_2024))
 
 cat("  2024 intensities (kg/$), region x material:\n")
 print(
   intensity_2024 |>
+    dplyr::select(-int_2024_pc) |>
     dplyr::mutate(int_2024 = signif(int_2024, 3)) |>
     tidyr::pivot_wider(names_from = region, values_from = int_2024) |>
     as.data.frame()
@@ -94,17 +110,18 @@ write_csv(intensity_2024, "Parameters/Simulation/intensity_2024.csv")
 
 cat("Step 1: flow-intensity ratio bounds from ScenarioMIP summary\n")
 
-# ScenarioMIP /GDP variable -> model flow material key (other_biomass,
+# ScenarioMIP variable -> model flow material key (other_biomass,
 # other_fossil stay fixed at 2024; Crop Residues follows crops in 03-RunSimulations.R).
 # Fossil fuels: primary energy per GDP (Resource|Extraction fails the guard in
 # 03-SSP Trajectories/03-compute_metrics.R and is not used).
+# Biomass: per capita (crops, livestock, roundwood per person), not per GDP.
 FLOW_VAR_MAP <- c(
   "pe_coal_gdp" = "coal",
   "pe_oil_gdp" = "oil",
   "pe_gas_gdp" = "gas",
-  "forestry_production_gdp" = "wood",
-  "agri_crops_gdp" = "crops",
-  "agri_livestock_gdp" = "grazed_biomass"
+  "forestry_production_pc" = "wood",
+  "agri_crops_pc" = "crops",
+  "agri_livestock_pc" = "grazed_biomass"
 )
 FLOW_GROUP <- c(
   "coal" = "fossil_fuels",
@@ -221,15 +238,24 @@ stock_ratio_bounds <- readxl::read_excel("Inputs/MC_Assumptions.xlsx", sheet = "
 # World endpoint = sum_r w_r * int_2024_r * (min_r + u * (max_r - min_r)) with
 # w_r = region's 2024 GDP share -- linear in u, so each LHS intensity column
 # gets a single world [bound_min, bound_max] in kg/$ (flows: mean across SSPs).
+# Biomass: same rule in kg per person (int_2024_pc), w_r = 2024 population share.
 # Display only: the simulation itself always uses the regional bounds.
 
 gdp_w_2024 <- readr::read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE) |>
   dplyr::filter(year == 2024L) |>
   dplyr::transmute(region = Region, w = GDP_PPP2017USD / sum(GDP_PPP2017USD))
+pop_w_2024 <- pop_2024 |> dplyr::transmute(region, w = population / sum(population))
 
-int_2024_flow <- intensity_2024 |>
-  dplyr::filter(material_group %in% c("biomass", "fossil_fuels")) |>
-  dplyr::select(region, mat_key, int_2024)
+int_2024_flow <- dplyr::bind_rows(
+  intensity_2024 |>
+    dplyr::filter(material_group == "fossil_fuels") |>
+    dplyr::select(region, mat_key, int_2024) |>
+    dplyr::inner_join(gdp_w_2024, by = "region"),
+  intensity_2024 |>
+    dplyr::filter(material_group == "biomass") |>
+    dplyr::select(region, mat_key, int_2024 = int_2024_pc) |>
+    dplyr::inner_join(pop_w_2024, by = "region")
+)
 
 int_2024_stock <- intensity_2024 |>
   dplyr::filter(material_group %in% c("metal_ores", "nonmetallic_minerals")) |>
@@ -238,7 +264,6 @@ int_2024_stock <- intensity_2024 |>
 intensity_world_bounds <- dplyr::bind_rows(
   flow_ratio_bounds |>
     dplyr::inner_join(int_2024_flow, by = c("region", "mat_key")) |>
-    dplyr::inner_join(gdp_w_2024, by = "region") |>
     dplyr::group_by(mat_key, ssp) |>
     dplyr::summarise(
       bound_min = sum(w * int_2024 * ratio_min),
@@ -263,7 +288,14 @@ intensity_world_bounds <- dplyr::bind_rows(
       param = paste0("intensity_", mat_key, dplyr::if_else(material_group == "metal_ores", "_metalOres", "_nonMetallic"), "_global")
     )
 ) |>
-  dplyr::select(param, bound_min, bound_max, int_2024)
+  dplyr::mutate(
+    unit = dplyr::if_else(
+      param %in% paste0("intensity_", names(FLOW_GROUP)[FLOW_GROUP == "biomass"], "_global"),
+      "kg per person",
+      "kg/$"
+    )
+  ) |>
+  dplyr::select(param, bound_min, bound_max, int_2024, unit)
 
 write_csv(intensity_world_bounds, "Parameters/Simulation/intensity_world_bounds.csv")
 

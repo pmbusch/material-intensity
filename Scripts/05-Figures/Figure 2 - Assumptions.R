@@ -3,7 +3,8 @@
 ## Eight-panel Kaya figure: historical (1970-2024) + MC projected (2025-FORECAST_END).
 ##   (a) Global population
 ##   (b) World GDP per capita
-##   (c) M/G Biomass sub-materials
+##   (c) Biomass per capita (kg per person) by sub-material; the per-GDP version
+##       (kg/$) is saved on its own to Figures/Exploratory/Fig2c_Biomass_perGDP.png
 ##   (d) M/G Fossil fuels sub-materials
 ##   (e) S/G Metal ores by end-use
 ##   (f) S/G Non-metallic minerals by end-use
@@ -278,8 +279,11 @@ biomass_hist <- dmc_hist |>
   group_by(year, material_category) |>
   summarise(DMC_Mt = sum(DMC_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(gdp_world_hist, by = "year") |>
+  left_join(pop_world_hist |> dplyr::select(year, population), by = "year") |>
   filter(!is.na(GDP_PPP2017USD), year <= HIST_END) |>
-  mutate(mg = DMC_Mt * 1e9 / GDP_PPP2017USD)
+  # mg = kg per person (panel c: biomass is sampled per capita);
+  # mg_gdp = kg/$ (per-GDP copy of the panel, Figures/Exploratory/)
+  mutate(mg = DMC_Mt * 1e9 / population, mg_gdp = DMC_Mt * 1e9 / GDP_PPP2017USD)
 
 fossil_hist <- dmc_hist |>
   filter(
@@ -415,14 +419,16 @@ gdpcap_env <- world_pop_by_run |>
   mutate(gdpcap = world_gdp / world_pop / 1e3) |>
   env_quantiles("gdpcap", "year")
 
-## Biomass M/G per run × sub-material × year
-biomass_env <- results |>
+## Biomass per capita (kg per person) and per GDP (kg/$) per run × sub-material × year
+biomass_run <- results |>
   filter(material_group == "biomass", material_key %in% BIOMASS_CATS) |>
   group_by(run_id, material_key, year) |>
   summarise(M_Mt = sum(primary_consumption_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(world_gdp_by_run, by = c("run_id", "year")) |>
-  mutate(mg = M_Mt * 1e9 / world_gdp) |>
-  env_quantiles("mg", c("material_key", "year"))
+  left_join(world_pop_by_run, by = c("run_id", "year")) |>
+  mutate(mg = M_Mt * 1e9 / world_pop, mg_gdp = M_Mt * 1e9 / world_gdp)
+biomass_env <- biomass_run |> env_quantiles("mg", c("material_key", "year"))
+biomass_env_gdp <- biomass_run |> env_quantiles("mg_gdp", c("material_key", "year"))
 
 ## Fossil M/G per run × sub-material × year
 fossil_env <- results |>
@@ -603,6 +609,13 @@ biomass_env <- biomass_env |>
     biomass_hist |>
       filter(year == HIST_END) |>
       transmute(material_key = material_category, year, p_min = mg, p25 = mg, p50 = mg, p75 = mg, p_max = mg)
+  )
+biomass_env_gdp <- biomass_env_gdp |>
+  filter(year > HIST_END) |>
+  bind_rows(
+    biomass_hist |>
+      filter(year == HIST_END) |>
+      transmute(material_key = material_category, year, p_min = mg_gdp, p25 = mg_gdp, p50 = mg_gdp, p75 = mg_gdp, p_max = mg_gdp)
   )
 
 fossil_env <- fossil_env |>
@@ -849,6 +862,9 @@ bio_range <- biomass_env |>
       T ~ 0
     )
   )
+bio_range_gdp <- biomass_env_gdp |>
+  filter(year == PROJ_END) |>
+  inner_join(bio_range |> dplyr::select(material_key, pos_x), by = "material_key")
 
 fossil_range <- fossil_env |>
   filter(year == PROJ_END) |>
@@ -973,7 +989,7 @@ p2 <- ggplot() +
   FONT_BUMP
 
 
-## Panel (c) — M/G Biomass -----------------------------------------------------
+## Panel (c) — Biomass per capita ------------------------------------------------
 
 p3 <- ggplot() +
   geom_ribbon(
@@ -997,6 +1013,69 @@ p3 <- ggplot() +
   ) +
   geom_rect(
     data = bio_range,
+    aes(
+      xmin = PROJ_END + pos_x + 1,
+      xmax = PROJ_END + pos_x + 1 + 0.45,
+      ymin = p_min,
+      ymax = pmax(p_max, p_min + 15), # min visible height: Other biomass's range is ~0 wide
+      fill = material_key
+    ),
+    color = NA
+  ) +
+  # Fixed label spots next to each line
+  geom_text(
+    data = bio_labels |>
+      dplyr::select(material_category, label_x) |>
+      dplyr::inner_join(
+        tibble::tribble(
+          ~label_x, ~x, ~y, ~angle,
+          "Grazed biomass", 1989, 1370, -14,
+          "Crops", 1977, 1070, 0,
+          "Crop Residues", 1986, 570, 0,
+          "Wood", 1980, 270, 0,
+          "Other biomass", 1996, 120, 0
+        ),
+        by = "label_x"
+      ),
+    aes(x = x, y = y, colour = material_category, label = label_x, angle = angle),
+    size = LABEL_SZ, show.legend = FALSE
+  ) +
+  present_line +
+  x_sc +
+  scale_y_continuous(breaks = seq(0, 2500, 250), labels = function(x) {
+    ifelse(x %% 500 == 0, scales::comma(x), "")
+  }) +
+  coord_cartesian(xlim = c(1970, PROJ_END), ylim = c(0, 2500), clip = "off", expand = FALSE) +
+  scale_colour_manual(values = PALETTE_MATERIALS, guide = "none") +
+  scale_fill_manual(values = PALETTE_MATERIALS, guide = "none") +
+  panel_tag("c") +
+  labs(x = NULL, y = "Consumption per capita (kg/person)", title = "Biomass consumption per capita") +
+  theme_pb_large() +
+  FONT_BUMP
+
+# Per-GDP copy of panel c (kg/$), saved on its own to Figures/Exploratory/
+p3_gdp <- ggplot() +
+  geom_ribbon(
+    data = biomass_env_gdp,
+    aes(x = year, ymin = p_min, ymax = p_max, fill = material_key),
+    alpha = RIBBON_ALPHA_MINMAX,
+    show.legend = FALSE
+  ) +
+  geom_ribbon(
+    data = biomass_env_gdp,
+    aes(x = year, ymin = p25, ymax = p75, fill = material_key),
+    alpha = RIBBON_ALPHA_IQR,
+    show.legend = FALSE
+  ) +
+  geom_line(data = biomass_hist, aes(x = year, y = mg_gdp, colour = material_category), linewidth = HIST_LW) +
+  geom_line(
+    data = biomass_env_gdp |> filter(year >= HIST_END),
+    aes(x = year, y = p50, colour = material_key),
+    linewidth = PROJ_LW,
+    linetype = "dashed"
+  ) +
+  geom_rect(
+    data = bio_range_gdp,
     aes(
       xmin = PROJ_END + pos_x + 1,
       xmax = PROJ_END + pos_x + 1 + 0.45,
@@ -1374,6 +1453,10 @@ ggsave("Figures/SVG/Fig2 - Assumptions.svg", fig, units = "cm", width = 8.7 * 2,
 group_svg_layers("Figures/SVG/Fig2 - Assumptions.svg")
 
 cat("  Saved: Figures/Fig2 - Assumptions.png\n")
+
+# Per-GDP copy of panel c (biomass in kg/$)
+dir.create("Figures/Exploratory/", showWarnings = FALSE, recursive = TRUE)
+ggsave("Figures/Exploratory/Fig2c_Biomass_perGDP.png", p3_gdp, units = "cm", dpi = 600, width = 8.7, height = 8.7)
 
 
 ## Save figure data, one file per panel ----------------------------------------

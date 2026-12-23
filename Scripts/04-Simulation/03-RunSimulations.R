@@ -9,8 +9,10 @@
 ## Every other runner (03b-RunGroupSimulations.R) builds its own draws and calls
 ## this script with these two arguments, so there is one copy of the model.
 ##
-## Flow model (Kaya):  biomass + fossil fuels; gold ore (metal_gold, fixed
-##                     2024 intensity per GDP)
+## Flow model:         fossil fuels (Kaya: population x GDP per capita x intensity
+##                     per GDP); biomass (population x consumption per capita,
+##                     no GDP term; "Other biomass" fixed per capita); gold ore
+##                     (metal_gold, fixed 2024 intensity per GDP)
 ## Stock model (DSM):  metals (metal_fe, metal_cu, metal_al, metal_othernonfe)
 ##                     + nonmetallic_minerals
 ##                     8 sub_uses; intensity sampled at super_category level (4),
@@ -43,7 +45,7 @@
 ## Also: <output folder>/mc_ssp_assignment.csv (one row per run: target and
 ##   achieved world GDP/cap growth, world population growth, blend, label)
 ##
-## Intensity endpoints are region-specific: endpoint = int_2024 * ratio, with
+## Intensity endpoints (biomass: per-capita endpoints) are region-specific: endpoint = int_2024 * ratio, with
 ## ratio = min + u * (max - min) from each region's own bounds (01-Sampling.R),
 ## u shared by all regions; reached at target_year (smoothstep, log-linear).
 ## Target-stock growth blends from the historical 2024 rate into the Kaya rate
@@ -128,9 +130,9 @@ cat("  Runs:", N_RUNS, "| Cols:", ncol(mc_input_matrix), "\n")
 # =============================================================================
 cat("\nSTEP 2: Read bounds\n")
 
-# Region x material 2024 intensity (kg/$ PPP; 01-Sampling.R Step 0)
+# Region x material 2024 intensity (kg/$ PPP; biomass: kg per person; 01-Sampling.R Step 0)
 intensity_2024 <- readr::read_csv("Parameters/Simulation/intensity_2024.csv", show_col_types = FALSE)
-biomass_bounds <- intensity_2024 |> filter(material_group == "biomass") |> dplyr::select(region, mat_key, int_2024)
+biomass_bounds <- intensity_2024 |> filter(material_group == "biomass") |> dplyr::select(region, mat_key, int_2024 = int_2024_pc)
 fossil_bounds <- intensity_2024 |> filter(material_group == "fossil_fuels") |> dplyr::select(region, mat_key, int_2024)
 metal_bounds <- intensity_2024 |> filter(material_group == "metal_ores") |> dplyr::select(region, mat_key, int_2024)
 nonmet_bounds <- intensity_2024 |> filter(material_group == "nonmetallic_minerals") |> dplyr::select(region, mat_key, int_2024)
@@ -1109,7 +1111,9 @@ run_one <- function(i) {
     )
   }
 
-  # -- Biomass (Kaya): M(t) = M_2024 * pop_idx * gdp_pcap_idx * intensity_idx ---
+  # -- Biomass (per capita): M(t) = M_2024 * pop_idx * percap_idx ----------------
+  # percap_idx = per-capita consumption index (2024 = 1); no GDP-per-capita term.
+  # Other biomass: fixed per capita (percap_idx = 1)
   bio <- ie_i |>
     filter(material_group == "biomass") |>
     mutate(unep_label = BIOMASS_LABEL[mat_key]) |>
@@ -1122,14 +1126,14 @@ run_one <- function(i) {
     endpoint_j <- max(bio$endpoint[j], 1e-12)
     mg_ratio <- int_2024_j * (endpoint_j / int_2024_j)^alpha
     mg_index <- mg_ratio / max(abs(bio$int_2024[j]), 1e-12)
-    M_Mt <- bio$M_2024_Mt[j] * pop_i[rg, ] * gdppc_i[rg, ] * mg_index
+    M_Mt <- bio$M_2024_Mt[j] * pop_i[rg, ] * mg_index
     if (any(is.na(M_Mt))) {
       next
     }
     out_list[[length(out_list) + 1L]] <- emit_flow(rg, "biomass", bio$unep_label[j], M_Mt)
   }
 
-  # Crop residues: share crops' intensity index, own 2024 anchor
+  # Crop residues: share crops' per-capita index, own 2024 anchor
   crops_rows <- bio[bio$mat_key == "crops", ]
   cr_m2024 <- m_2024_biomass |> filter(unep_label == "Crop Residues")
   for (j in seq_len(nrow(crops_rows))) {
@@ -1142,7 +1146,7 @@ run_one <- function(i) {
     endpoint_j <- max(crops_rows$endpoint[j], 1e-12)
     mg_ratio <- int_2024_j * (endpoint_j / int_2024_j)^alpha
     mg_index <- mg_ratio / max(abs(crops_rows$int_2024[j]), 1e-12)
-    M_Mt <- cr * pop_i[rg, ] * gdppc_i[rg, ] * mg_index
+    M_Mt <- cr * pop_i[rg, ] * mg_index
     out_list[[length(out_list) + 1L]] <- emit_flow(rg, "biomass", "Crop Residues", M_Mt)
   }
 
