@@ -16,7 +16,8 @@
 ## Stock model (DSM):  metals (metal_fe, metal_cu, metal_al, metal_othernonfe)
 ##                     + nonmetallic_minerals
 ##                     8 sub_uses; intensity sampled at super_category level (4),
-##                     applied proportionally across sub_uses.
+##                     applied proportionally across sub_uses; mean lifetime and
+##                     Weibull shape sampled per sub_use (8 independent draws each).
 ##
 ## UNITS NOTE (important):
 ##   metals  -> base *_Mt columns (primary_consumption_Mt, secondary_supply_Mt,
@@ -900,13 +901,20 @@ downcycling_traj <- make_recycling_traj(downcycling_now, "downcycling") |>
   dplyr::select(run_id, region, year, downcycling_rate = recycling_rate)
 downcycling_by_run <- split(downcycling_traj, downcycling_traj$run_id)
 
-# -- Lifetime params (4 super_category draws -> expanded to 8 sub_uses) ---------
+# -- Lifetime params (one draw per sub_use: 8 mean lifetimes, 8 Weibull shapes) --
+lifetime_cols_missing <- setdiff(
+  c(paste0("lifetime_mean_", LIFETIME_SAMPLE_PARAMS$sub_use), paste0("lifetime_k_", LIFETIME_SAMPLE_PARAMS$sub_use)),
+  names(mc_input_matrix)
+)
+if (length(lifetime_cols_missing) > 0) {
+  stop("Input matrix has no per-sub_use lifetime columns (rerun 01-Sampling.R): ", paste(lifetime_cols_missing, collapse = ", "))
+}
 lifetime_dr <- mc_input_matrix |>
   dplyr::select(run_id, matches("^lifetime_(mean|k)_")) |>
-  tidyr::pivot_longer(-run_id, names_to = c("param", "super_cat"), names_pattern = "^lifetime_(mean|k)_(.+)") |>
+  tidyr::pivot_longer(-run_id, names_to = c("param", "sub_use"), names_pattern = "^lifetime_(mean|k)_(.+)") |>
   tidyr::pivot_wider(names_from = param, values_from = value) |>
   rename(u_mean = mean, u_k = k) |>
-  left_join(LIFETIME_SAMPLE_PARAMS, by = c("super_cat" = "super_category")) |>
+  left_join(LIFETIME_SAMPLE_PARAMS, by = "sub_use") |>
   mutate(
     mean_life_hist = mean_life, # central value from Lifetimes sheet (used by CEM)
     k_hist = weibull_k,

@@ -307,23 +307,35 @@ ore_grade_df <- mc_input_matrix |>
   dplyr::select(run_id, ore_grade)
 
 # Shape (panel d, Non-metallic minerals): average lifetime, 3 bins ----------
-# Exact replication of Scripts/04-Simulation/03-RunSimulations.R lines 609-621,
-# averaged across buildings + civil_infrastructure (the two super-categories
-# feeding non-metallic minerals stock).
+# Same decoding as Scripts/04-Simulation/03-RunSimulations.R (one draw per
+# sub_use). Category averages are stock-weighted: weights = 2024 world in-use
+# stock of each sub_use (stock_2024_total.csv) for the panel's material group.
+# Panel d: the four construction sub_uses of non-metallic minerals.
 
 lifetime_dr <- mc_input_matrix |>
   dplyr::select(run_id, dplyr::matches("^lifetime_(mean|k)_")) |>
-  tidyr::pivot_longer(-run_id, names_to = c("param", "super_cat"), names_pattern = "^lifetime_(mean|k)_(.+)") |>
+  tidyr::pivot_longer(-run_id, names_to = c("param", "sub_use"), names_pattern = "^lifetime_(mean|k)_(.+)") |>
   tidyr::pivot_wider(names_from = param, values_from = value) |>
   dplyr::rename(u_mean = mean, u_k = k) |>
-  dplyr::left_join(LIFETIME_SAMPLE_PARAMS, by = c("super_cat" = "super_category")) |>
+  dplyr::left_join(LIFETIME_SAMPLE_PARAMS, by = "sub_use") |>
   dplyr::mutate(mean_life = pmax(LIFETIME_MIN, mean_life_min + u_mean * (mean_life_max - mean_life_min))) |>
-  dplyr::select(run_id, sub_use, super_cat, mean_life)
+  dplyr::select(run_id, sub_use, super_cat = super_category, mean_life)
+
+# 2024 world stock by sub_use: non-metallic minerals and all metals pooled
+lifetime_w_nonmet <- stock_2024_total |>
+  dplyr::filter(material == "Non-metallic minerals") |>
+  dplyr::group_by(sub_use) |>
+  dplyr::summarise(w_2024 = sum(stock_Mt), .groups = "drop")
+lifetime_w_metal <- stock_2024_total |>
+  dplyr::filter(grepl("^Metal_", material)) |>
+  dplyr::group_by(sub_use) |>
+  dplyr::summarise(w_2024 = sum(stock_Mt), .groups = "drop")
 
 lifetime_bin_df <- lifetime_dr |>
   dplyr::filter(super_cat %in% c("buildings", "civil_infrastructure")) |>
+  dplyr::inner_join(lifetime_w_nonmet, by = "sub_use") |>
   dplyr::group_by(run_id) |>
-  dplyr::summarise(mean_life = mean(mean_life), .groups = "drop") |>
+  dplyr::summarise(mean_life = stats::weighted.mean(mean_life, w_2024), .groups = "drop") |>
   dplyr::mutate(
     lifetime_bin = cut(
       mean_life,
@@ -811,7 +823,8 @@ grade_u_star <- mean(c(
 
 lifetime_star <- LIFETIME_SAMPLE_PARAMS |>
   dplyr::filter(super_category %in% c("buildings", "civil_infrastructure")) |>
-  dplyr::summarise(mean_life = mean(mean_life, na.rm = TRUE)) |>
+  dplyr::inner_join(lifetime_w_nonmet, by = "sub_use") |>
+  dplyr::summarise(mean_life = stats::weighted.mean(mean_life, w_2024)) |>
   dplyr::pull(mean_life)
 
 # Historical star (all 6 panels), keyed by `panel` a-f -- x is always the same
@@ -965,24 +978,20 @@ nonmet_civil_cagr <- results |>
 # Scripts/04-Simulation/00-Parameters.R) -- these differ a lot in real units
 # (~0.4 vs ~0.016 metal fraction) even though both sit at u = 0.5; buildings/
 # civil lifetime average LIFETIME_SAMPLE_PARAMS' own central "mean_life"
-# value WITHIN each super_category (it has one row per sub_use, not one per
-# super_category -- same fan-out lifetime_dr's join above relies on -- so
-# each super_category's own sub_use rows still need averaging down to a
-# single anchor, same idea as the pooled lifetime_star above, just scoped to
-# one super_category instead of both).
+# value WITHIN each super_category (one row per sub_use), weighted by the
+# 2024 world non-metallic-mineral stock of each sub_use (same weights as the
+# pooled lifetime_star above, scoped to one super_category).
 grade_fe_star <- GRADE_ORE_FE_2024 # 2024 baseline (00-CommonParameters.R)
 grade_nonfe_star <- GRADE_ORE_NONFE_2024
 buildings_lifetime_star <- LIFETIME_SAMPLE_PARAMS |>
   dplyr::filter(super_category == "buildings") |>
-  dplyr::summarise(mean_life = mean(mean_life, na.rm = TRUE)) |>
+  dplyr::inner_join(lifetime_w_nonmet, by = "sub_use") |>
+  dplyr::summarise(mean_life = stats::weighted.mean(mean_life, w_2024)) |>
   dplyr::pull(mean_life)
 civil_lifetime_star <- LIFETIME_SAMPLE_PARAMS |>
   dplyr::filter(super_category == "civil_infrastructure") |>
-  dplyr::summarise(mean_life = mean(mean_life, na.rm = TRUE)) |>
-  dplyr::pull(mean_life)
-machinery_lifetime_star <- LIFETIME_SAMPLE_PARAMS |>
-  dplyr::filter(super_category == "machinery") |>
-  dplyr::summarise(mean_life = mean(mean_life, na.rm = TRUE)) |>
+  dplyr::inner_join(lifetime_w_nonmet, by = "sub_use") |>
+  dplyr::summarise(mean_life = stats::weighted.mean(mean_life, w_2024)) |>
   dplyr::pull(mean_life)
 
 star_df <- dplyr::bind_rows(
@@ -996,16 +1005,17 @@ star_df <- dplyr::bind_rows(
 
 # Star, panels f/h (metal recycling / mineral downcycling vs stock-weighted
 # lifetime): Y is the same real 2024 recycling_world_2024/downcycling_world_2024
-# already used for panels e/g's own star. X has no real 2024 stock-by-enduse
-# breakdown to weight by (mc_results.parquet only starts at year 2025, no
-# BASE_YEAR row to reconstruct 2024 stock mix from) -- so, like the i/j/k/l
-# stars above, X is a central-assumption anchor instead of a measurement: the
-# simple (unweighted) mean of each applicable end-use's own central lifetime
-# assumption (buildings/civil/machinery for metals; buildings/civil for
-# minerals) -- not stock-weighted the way each MC run's own X is, since no
-# real weight exists for "today".
-metal_lt_star <- mean(c(buildings_lifetime_star, civil_lifetime_star, machinery_lifetime_star))
-nonmet_lt_star <- mean(c(buildings_lifetime_star, civil_lifetime_star))
+# already used for panels e/g's own star. X is the central lifetime
+# assumption of each applicable sub_use (buildings/civil/machinery for metals;
+# buildings/civil for minerals), weighted by that material group's 2024 world
+# stock per sub_use (stock_2024_total.csv); each MC run's own X uses its 2060
+# stock as weights.
+metal_lt_star <- LIFETIME_SAMPLE_PARAMS |>
+  dplyr::filter(super_category %in% c("buildings", "civil_infrastructure", "machinery")) |>
+  dplyr::inner_join(lifetime_w_metal, by = "sub_use") |>
+  dplyr::summarise(mean_life = stats::weighted.mean(mean_life, w_2024)) |>
+  dplyr::pull(mean_life)
+nonmet_lt_star <- lifetime_star
 
 star_df <- dplyr::bind_rows(
   star_df,
@@ -1051,8 +1061,9 @@ panel_e_nonfe_contour_df <- mc_input_matrix |>
 
 panel_f_bldg_contour_df <- lifetime_dr |>
   dplyr::filter(super_cat == "buildings") |>
+  dplyr::inner_join(lifetime_w_nonmet, by = "sub_use") |>
   dplyr::group_by(run_id) |>
-  dplyr::summarise(y_var = mean(mean_life), .groups = "drop") |>
+  dplyr::summarise(y_var = stats::weighted.mean(mean_life, w_2024), .groups = "drop") |>
   dplyr::inner_join(growth_decoupling_total |> dplyr::filter(material == "Non-metallic minerals"), by = "run_id") |>
   dplyr::rename(x_var = gdp_cagr) |>
   dplyr::inner_join(nonmet_buildings_cagr, by = "run_id") |>
@@ -1060,8 +1071,9 @@ panel_f_bldg_contour_df <- lifetime_dr |>
 
 panel_f_civil_contour_df <- lifetime_dr |>
   dplyr::filter(super_cat == "civil_infrastructure") |>
+  dplyr::inner_join(lifetime_w_nonmet, by = "sub_use") |>
   dplyr::group_by(run_id) |>
-  dplyr::summarise(y_var = mean(mean_life), .groups = "drop") |>
+  dplyr::summarise(y_var = stats::weighted.mean(mean_life, w_2024), .groups = "drop") |>
   dplyr::inner_join(growth_decoupling_total |> dplyr::filter(material == "Non-metallic minerals"), by = "run_id") |>
   dplyr::rename(x_var = gdp_cagr) |>
   dplyr::inner_join(nonmet_civil_cagr, by = "run_id") |>
@@ -2453,28 +2465,35 @@ p_nonmet_int <- ggplot(panel_nonmet_int_contour_df, aes(x = x_var, y = y_var)) +
 # which paired recycling/downcycling rate with in-use stock per $ GDP; that
 # X axis duplicated too much of what panels c/d already show, so f/h now use
 # a genuinely new X instead --------------------------------------------
-## X = average lifetime across the material's own end-use categories,
-## weighted by each end-use's in-use stock mass (not a plain mean across
-## sub_use like k/l above) -- buildings + civil_infrastructure + machinery
-## for Metal ores (its full ENDUSE_CATEGORY scope), buildings +
-## civil_infrastructure for Non-metallic minerals (matches x_minerals'
-## own scope elsewhere in this figure). Y = the same recycling/downcycling
-## rate already used by panels e/g (x_metals_recyc/x_minerals_downcyc).
+## X = average lifetime across the material's own end uses, weighted by the
+## run's own FIG_YEAR in-use stock of each sub_use (one lifetime draw per
+## sub_use) -- buildings + civil_infrastructure + machinery sub_uses for
+## Metal ores (its full ENDUSE_CATEGORY scope), buildings +
+## civil_infrastructure sub_uses for Non-metallic minerals (matches
+## x_minerals' own scope elsewhere in this figure). Y = the same
+## recycling/downcycling rate already used by panels e/g
+## (x_metals_recyc/x_minerals_downcyc).
 
-ENDUSE_TO_SUPERCAT <- c(buildings = "buildings", civil = "civil_infrastructure", machinery = "machinery")
+SUB_USE_TO_KEY <- c(
+  residential = "Residential",
+  non_residential = "Non-residential",
+  roads = "Roads",
+  civil_engineering = "Civil engineering",
+  machinery_group = "Machinery",
+  vehicles_group = "Vehicles"
+)
 
-lifetime_supercat_df <- lifetime_dr |>
-  dplyr::group_by(run_id, super_cat) |>
-  dplyr::summarise(mean_life = mean(mean_life), .groups = "drop")
+lifetime_key_df <- lifetime_dr |>
+  dplyr::filter(sub_use %in% names(SUB_USE_TO_KEY)) |>
+  dplyr::transmute(run_id, material_key = unname(SUB_USE_TO_KEY[sub_use]), mean_life)
 
 metal_lifetime_weighted <- results |>
   dplyr::filter(year == FIG_YEAR, material_group %in% c("metal_fe", "metal_nonfe")) |>
   dplyr::mutate(enduse_category = ENDUSE_CATEGORY[material_key]) |>
   dplyr::filter(!is.na(enduse_category)) |>
-  dplyr::group_by(run_id, enduse_category) |>
+  dplyr::group_by(run_id, material_key) |>
   dplyr::summarise(stock_Mt = sum(in_use_stock_Mt, na.rm = TRUE), .groups = "drop") |>
-  dplyr::mutate(super_cat = ENDUSE_TO_SUPERCAT[enduse_category]) |>
-  dplyr::inner_join(lifetime_supercat_df, by = c("run_id", "super_cat")) |>
+  dplyr::inner_join(lifetime_key_df, by = c("run_id", "material_key")) |>
   dplyr::group_by(run_id) |>
   dplyr::summarise(x = sum(mean_life * stock_Mt) / sum(stock_Mt), .groups = "drop") |>
   dplyr::mutate(material = "Metal ores")
@@ -2483,10 +2502,9 @@ nonmet_lifetime_weighted <- results |>
   dplyr::filter(year == FIG_YEAR, material_group == "nonmetallic_minerals") |>
   dplyr::mutate(enduse_category = ENDUSE_CATEGORY[material_key]) |>
   dplyr::filter(enduse_category %in% c("buildings", "civil")) |>
-  dplyr::group_by(run_id, enduse_category) |>
+  dplyr::group_by(run_id, material_key) |>
   dplyr::summarise(stock_Mt = sum(in_use_stock_Mt, na.rm = TRUE), .groups = "drop") |>
-  dplyr::mutate(super_cat = ENDUSE_TO_SUPERCAT[enduse_category]) |>
-  dplyr::inner_join(lifetime_supercat_df, by = c("run_id", "super_cat")) |>
+  dplyr::inner_join(lifetime_key_df, by = c("run_id", "material_key")) |>
   dplyr::group_by(run_id) |>
   dplyr::summarise(x = sum(mean_life * stock_Mt) / sum(stock_Mt), .groups = "drop") |>
   dplyr::mutate(material = "Non-metallic minerals")

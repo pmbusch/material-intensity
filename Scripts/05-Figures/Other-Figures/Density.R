@@ -362,14 +362,22 @@ param_labels <- c(
   grade_ore_cu                            = "Ore grade – Cu",
   grade_ore_al                            = "Ore grade – Al",
   grade_ore_othernonfe                    = "Ore grade – other non-Fe",
-  lifetime_mean_buildings                 = "Lifetime mean – Buildings",
-  lifetime_mean_civil_infrastructure      = "Lifetime mean – Civil infra",
-  lifetime_mean_machinery                 = "Lifetime mean – Machinery",
-  lifetime_mean_short_lived               = "Lifetime mean – Short-lived products",
-  lifetime_k_buildings                    = "Lifetime shape k – Buildings",
-  lifetime_k_civil_infrastructure         = "Lifetime shape k – Civil infra",
-  lifetime_k_machinery                    = "Lifetime shape k – Machinery",
-  lifetime_k_short_lived                  = "Lifetime shape k – Short-lived products"
+  lifetime_mean_residential               = "Lifetime mean – Residential",
+  lifetime_mean_non_residential           = "Lifetime mean – Non-residential",
+  lifetime_mean_roads                     = "Lifetime mean – Roads",
+  lifetime_mean_civil_engineering         = "Lifetime mean – Civil engineering",
+  lifetime_mean_machinery_group           = "Lifetime mean – Machinery",
+  lifetime_mean_vehicles_group            = "Lifetime mean – Vehicles",
+  lifetime_mean_durables                  = "Lifetime mean – Durables",
+  lifetime_mean_packaging                 = "Lifetime mean – Packaging",
+  lifetime_k_residential                  = "Lifetime shape k – Residential",
+  lifetime_k_non_residential              = "Lifetime shape k – Non-residential",
+  lifetime_k_roads                        = "Lifetime shape k – Roads",
+  lifetime_k_civil_engineering            = "Lifetime shape k – Civil engineering",
+  lifetime_k_machinery_group              = "Lifetime shape k – Machinery",
+  lifetime_k_vehicles_group               = "Lifetime shape k – Vehicles",
+  lifetime_k_durables                     = "Lifetime shape k – Durables",
+  lifetime_k_packaging                    = "Lifetime shape k – Packaging"
 )
 
 make_label <- function(col) {

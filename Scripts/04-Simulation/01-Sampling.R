@@ -10,7 +10,8 @@
 ##   Parameters/Simulation/intensity_2024.csv      (region, material_group, mat_key, int_2024; kg/$ PPP;
 ##     int_2024_pc: kg per person, biomass rows only -- biomass is sampled per capita)
 ##   Parameters/Simulation/mc_input_matrix.csv
-##     columns: run_id, ssp_u, <one column per sampled parameter, all in [0,1]>
+##     columns: run_id, ssp_u, <one column per sampled parameter, all in [0,1]>;
+##     lifetimes: lifetime_mean_<sub_use> and lifetime_k_<sub_use>, one draw per sub_use (8 each)
 ##   Parameters/Simulation/flow_ratio_bounds.csv   (region, material_group, mat_key, ssp, ratio_min, ratio_max)
 ##   Parameters/Simulation/stock_ratio_bounds.csv  (region, material_group, mat_key, ratio_min, ratio_max)
 ##   Parameters/Simulation/r10_region_weights.csv  (region, r10, weight = share of region's 2024 GDP in r10, gdp)
@@ -329,7 +330,7 @@ cat("  Stock combos:   ", paste(stock_combos, collapse = ", "), "\n")
 
 cat("\nStep 3: build LHS column names\n")
 
-lifetime_super_cats <- sort(unique(LIFETIME_SAMPLE_PARAMS$super_category))
+lifetime_sub_uses <- LIFETIME_SAMPLE_PARAMS$sub_use # 8 sub-uses, order of the Lifetimes sheet
 
 lhs_col_names <- c(
   # Continuous SSP position (single draw): 03-RunSimulations.R maps it onto the
@@ -344,9 +345,10 @@ lhs_col_names <- c(
   # convergence year, secondary room shares, ore grades (intensity target year is fixed, 00-Parameters.R).
   # Mapped semi-uniformly around the central value downstream (03-RunSimulations.R).
   MC_PARAMS$col,
-  # Lifetime params (mean and k per super_category; applied proportionally to sub_uses)
-  paste0("lifetime_mean_", lifetime_super_cats),
-  paste0("lifetime_k_", lifetime_super_cats)
+  # Lifetime params: mean and Weibull shape k, one independent draw per sub_use
+  # (8 + 8 columns), each mapped into that sub_use's own range (Lifetimes sheet)
+  paste0("lifetime_mean_", lifetime_sub_uses),
+  paste0("lifetime_k_", lifetime_sub_uses)
 )
 
 n_cols <- length(lhs_col_names)

@@ -6,7 +6,8 @@
 ##   Optimistic = each parameter drawn in the best 10% of its range (lowest material use),
 ##   Median = 45th-55th percentile, Pessimistic = worst 10%.
 ##   ssp_u: full range, the same 100 values in the three groups.
-##   lifetime_k_*: full range in every group (no clear direction).
+##   lifetime_k_<sub_use> (8 Weibull shapes): full range in every group (no clear direction).
+##   lifetime_mean_<sub_use> (8 mean lifetimes): favourable at a high draw.
 ##
 ## Reads:  Parameters/Simulation/mc_input_matrix.csv (column names only)
 ## Writes: Parameters/Simulation/mc_input_matrix_groups.csv (draws),

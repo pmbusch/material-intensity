@@ -52,7 +52,7 @@ No calculations. Holds every model constant and reads the sampling ranges from E
    - `ssp_u`: position between SSPs
    - one intensity draw per material, shared by all regions: crops, grazed biomass, wood, coal, gas, oil; metal stock for 4 end uses (shared by all metals); mineral stock for buildings and civil. Other biomass, other fossil, gold, and mineral machinery/short-lived products stay at 2024 values.
    - the scalar parameters, including recycling rate and ore grade for each of Fe, Cu, Al and other non-Fe
-   - lifetime mean and Weibull k per super-category
+   - lifetime mean and Weibull k per sub-use (8 + 8 independent columns: residential, non-residential, roads, civil engineering, machinery, vehicles, durables, packaging)
 
 **Why a Latin hypercube**: each parameter's range is cut into `N_RUNS` equal-probability strata, and every stratum is drawn exactly once, so every range is covered evenly. For the same number of runs, percentiles and sensitivity estimates converge faster than with plain random sampling. Columns are drawn independently (no correlation imposed).
 
@@ -134,7 +134,7 @@ Capacity follows real ScenarioMIP scenarios of one reference model, not a rule:
 - **EV bracket**: same rule, using the run's oil draw alone (oil index) and the scenarios of `EV_REFERENCE_MODEL` (REMIND).
 - **Scalar parameters**: semi-uniform around the central value: u < 0.5 maps min → central, u ≥ 0.5 maps central → max.
 - **Recovery rates** (per metal, and downcycling): each region ramps from its 2024 rate to the run's sampled global endpoint by the convergence year (smoothstep), then holds.
-- **Lifetimes**: mean = max(0.3, min + u (max − min)); k likewise (≥ 0.1). One draw per super-category, applied to its sub-uses.
+- **Lifetimes**: mean = max(0.3, min + u (max − min)); k likewise (≥ 0.1). One independent draw per sub-use (8 mean lifetimes, 8 shapes), each within that sub-use's own range.
 - **Ore grade** (per metal): smoothstep from the 2024 value (`GRADE_ORE_*_2024`) to the sampled target, with the same timing as intensity.
 
 **STEP 5. One run (`run_one`).**

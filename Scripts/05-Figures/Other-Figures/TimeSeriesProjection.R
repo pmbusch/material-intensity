@@ -192,20 +192,25 @@ bldg_nonmet_max <- intensity_bounds$bound_max[intensity_bounds$param == "intensi
 civil_nonmet_min <- intensity_bounds$bound_min[intensity_bounds$param == "intensity_civil_nonMetallic_global"]
 civil_nonmet_max <- intensity_bounds$bound_max[intensity_bounds$param == "intensity_civil_nonMetallic_global"]
 
-# Lifetime bounds (buildings & civil infrastructure), sub-uses averaged to
-# their super_category, same as Figure 4 - PrepareData.R
-lifetime_bounds <- LIFETIME_SAMPLE_PARAMS |>
-  dplyr::filter(super_category %in% c("buildings", "civil_infrastructure")) |>
-  dplyr::group_by(super_category) |>
-  dplyr::summarise(mean_life_min = mean(mean_life_min), mean_life_max = mean(mean_life_max), .groups = "drop")
+# Lifetime of non-metallic minerals per run: sampled mean lifetime of the four
+# construction sub_uses (one draw per sub_use, decoded as 03-RunSimulations.R),
+# weighted by the 2024 world non-metallic-mineral stock of each sub_use
+lifetime_w_minerals <- stock_2024 |>
+  dplyr::filter(material == "Non-metallic minerals", super_category %in% c("buildings", "civil_infrastructure")) |>
+  dplyr::group_by(sub_use) |>
+  dplyr::summarise(w_2024 = sum(stock_Mt), .groups = "drop")
 
-life_bldg_min <- lifetime_bounds$mean_life_min[lifetime_bounds$super_category == "buildings"]
-life_bldg_max <- lifetime_bounds$mean_life_max[lifetime_bounds$super_category == "buildings"]
-life_civil_min <- lifetime_bounds$mean_life_min[lifetime_bounds$super_category == "civil_infrastructure"]
-life_civil_max <- lifetime_bounds$mean_life_max[lifetime_bounds$super_category == "civil_infrastructure"]
+lifetime_minerals_run <- mc_input_matrix |>
+  dplyr::select(run_id, dplyr::starts_with("lifetime_mean_")) |>
+  tidyr::pivot_longer(-run_id, names_to = "sub_use", names_prefix = "lifetime_mean_", values_to = "u_mean") |>
+  dplyr::inner_join(lifetime_w_minerals, by = "sub_use") |>
+  dplyr::left_join(LIFETIME_SAMPLE_PARAMS, by = "sub_use") |>
+  dplyr::mutate(mean_life = pmax(LIFETIME_MIN, mean_life_min + u_mean * (mean_life_max - mean_life_min))) |>
+  dplyr::group_by(run_id) |>
+  dplyr::summarise(lifetime_minerals = stats::weighted.mean(mean_life, w_2024), .groups = "drop")
 
 # 2024 stock weights (buildings vs civil infrastructure) for non-metallic
-# minerals, used to blend the buildings/civil stock-intensity & lifetime draws
+# minerals, used to blend the buildings/civil stock-intensity draws
 mineral_stock_weights <- stock_2024 |>
   dplyr::filter(material == "Non-metallic minerals", super_category %in% c("buildings", "civil_infrastructure")) |>
   dplyr::group_by(super_category) |>
@@ -254,9 +259,7 @@ run_vars <- mc_input_matrix |>
     intensity_bldg_nonmet = bldg_nonmet_min +
       intensity_buildings_nonMetallic_global * (bldg_nonmet_max - bldg_nonmet_min),
     intensity_civil_nonmet = civil_nonmet_min +
-      intensity_civil_nonMetallic_global * (civil_nonmet_max - civil_nonmet_min),
-    lifetime_bldg = life_bldg_min + lifetime_mean_buildings * (life_bldg_max - life_bldg_min),
-    lifetime_civil = life_civil_min + lifetime_mean_civil_infrastructure * (life_civil_max - life_civil_min)
+      intensity_civil_nonMetallic_global * (civil_nonmet_max - civil_nonmet_min)
   ) |>
   dplyr::mutate(
     oil_ng_intensity = oil_intensity + gas_intensity,
@@ -264,9 +267,9 @@ run_vars <- mc_input_matrix |>
       intensity_civil_metal +
       intensity_machinery_metal +
       intensity_sl_metal,
-    stock_intensity_minerals = intensity_bldg_nonmet + intensity_civil_nonmet,
-    lifetime_minerals = (w_bldg * lifetime_bldg + w_civil * lifetime_civil) / (w_bldg + w_civil)
+    stock_intensity_minerals = intensity_bldg_nonmet + intensity_civil_nonmet
   ) |>
+  dplyr::left_join(lifetime_minerals_run, by = "run_id") |>
   dplyr::left_join(gdp_growth, by = "run_id") |>
   dplyr::left_join(recycling_index_run, by = "run_id")
 
@@ -344,15 +347,10 @@ recycling_index_hist <- secondary_flows_hist |>
   dplyr::summarise(rate = mean(rate)) |>
   dplyr::pull(rate)
 
-lifetime_bldg_2024 <- LIFETIME_SAMPLE_PARAMS |>
-  dplyr::filter(super_category == "buildings") |>
-  dplyr::summarise(mean_life = mean(mean_life, na.rm = TRUE)) |>
+lifetime_minerals_2024 <- LIFETIME_SAMPLE_PARAMS |>
+  dplyr::inner_join(lifetime_w_minerals, by = "sub_use") |>
+  dplyr::summarise(mean_life = stats::weighted.mean(mean_life, w_2024)) |>
   dplyr::pull(mean_life)
-lifetime_civil_2024 <- LIFETIME_SAMPLE_PARAMS |>
-  dplyr::filter(super_category == "civil_infrastructure") |>
-  dplyr::summarise(mean_life = mean(mean_life, na.rm = TRUE)) |>
-  dplyr::pull(mean_life)
-lifetime_minerals_2024 <- (w_bldg * lifetime_bldg_2024 + w_civil * lifetime_civil_2024) / (w_bldg + w_civil)
 
 
 # Panel 1: Spaghetti plots (primary consumption, 2010-2060) --------

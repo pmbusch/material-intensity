@@ -196,21 +196,12 @@ ssp_ratio_gdp_total <- world_end_bounds |>
   dplyr::left_join(world_2024_bounds, by = "scenario") |>
   dplyr::mutate(val = (pop_end * gdppc_end) / (pop_base * gdppc_base))
 
-lifetime_bounds <- LIFETIME_SAMPLE_PARAMS |>
-  dplyr::group_by(super_category) |>
-  dplyr::summarise(
-    mean_life_min = mean(mean_life_min),
-    mean_life_max = mean(mean_life_max),
-    k_min = mean(k_min),
-    k_max = mean(k_max),
-    .groups = "drop"
-  )
-
+# Lifetimes: one draw per sub_use, each with its own range (Lifetimes sheet)
 bound_lkp_lifetime <- dplyr::bind_rows(
-  lifetime_bounds |>
-    dplyr::transmute(param = paste0("lifetime_mean_", super_category), bound_min = mean_life_min, bound_max = mean_life_max, unit = "yrs"),
-  lifetime_bounds |>
-    dplyr::transmute(param = paste0("lifetime_k_", super_category), bound_min = k_min, bound_max = k_max, unit = "shape")
+  LIFETIME_SAMPLE_PARAMS |>
+    dplyr::transmute(param = paste0("lifetime_mean_", sub_use), bound_min = mean_life_min, bound_max = mean_life_max, unit = "yrs"),
+  LIFETIME_SAMPLE_PARAMS |>
+    dplyr::transmute(param = paste0("lifetime_k_", sub_use), bound_min = k_min, bound_max = k_max, unit = "shape")
 )
 
 # Global scalars (MC_PARAMS, 00-Parameters.R): min/central/max, sampled
@@ -323,14 +314,22 @@ label_map <- c(
   share_concrete_civil = "Concrete share: Civil",
   share_agg_concrete = "Coarse aggregate share of concrete",
   share_granular_road = "Granular share: Roads",
-  lifetime_mean_buildings = "Lifetime Buildings",
-  lifetime_mean_civil_infrastructure = "Lifetime Infrastructure",
-  lifetime_mean_machinery = "Lifetime Machinery",
-  lifetime_mean_short_lived = "Lifetime Short-lived",
-  lifetime_k_buildings = "Lifetime shape: Buildings",
-  lifetime_k_civil_infrastructure = "Lifetime shape: Infrastructure",
-  lifetime_k_machinery = "Lifetime shape: Machinery",
-  lifetime_k_short_lived = "Lifetime shape: Short-lived"
+  lifetime_mean_residential = "Lifetime Residential",
+  lifetime_mean_non_residential = "Lifetime Non-residential",
+  lifetime_mean_roads = "Lifetime Roads",
+  lifetime_mean_civil_engineering = "Lifetime Civil engineering",
+  lifetime_mean_machinery_group = "Lifetime Machinery",
+  lifetime_mean_vehicles_group = "Lifetime Vehicles",
+  lifetime_mean_durables = "Lifetime Durables",
+  lifetime_mean_packaging = "Lifetime Packaging",
+  lifetime_k_residential = "Lifetime shape: Residential",
+  lifetime_k_non_residential = "Lifetime shape: Non-residential",
+  lifetime_k_roads = "Lifetime shape: Roads",
+  lifetime_k_civil_engineering = "Lifetime shape: Civil engineering",
+  lifetime_k_machinery_group = "Lifetime shape: Machinery",
+  lifetime_k_vehicles_group = "Lifetime shape: Vehicles",
+  lifetime_k_durables = "Lifetime shape: Durables",
+  lifetime_k_packaging = "Lifetime shape: Packaging"
 )
 col_labels <- label_map[feature_cols]
 names(col_labels) <- feature_cols
@@ -485,8 +484,9 @@ coefs <- broom::tidy(mod) |>
 
 # Fixed lever order/labels/grouping/delta requested for panels c/d -- pop,
 # G/P, intensity (by material detail: biomass/fossil/metal/minerals),
-# recycling and ore grade per metal (Fe, Cu, Al, other non-Fe), lifetime (buildings/civil/
-# machinery/short-lived).
+# recycling and ore grade per metal (Fe, Cu, Al, other non-Fe), lifetime (one
+# lever per sub_use: residential, non-residential, roads, civil engineering,
+# machinery, vehicles, durables, packaging).
 LEVER_META <- tibble::tribble(
   ~param                                    , ~row_label       , ~group_key  , ~group_label          , ~delta_real , ~delta_label ,
   "ssp_u"                                    , "GDP"            , "growth"    , "Annual growth rate"  , 0.01        , "+1%/yr"     ,
@@ -510,10 +510,14 @@ LEVER_META <- tibble::tribble(
   "grade_ore_cu"                              , "Cu"             , "ore_grade" , "Ore grade"            , 0.001       , "+0.1%"      ,
   "grade_ore_al"                              , "Al"             , "ore_grade" , "Ore grade"            , 0.01        , "+1%"        ,
   "grade_ore_othernonfe"                      , "Other non-Fe"   , "ore_grade" , "Ore grade"            , 0.005       , "+0.5%"      ,
-  "lifetime_mean_buildings"                   , "Buildings"      , "lifetime"  , "Lifetime"             , 20          , "+20yr"      ,
-  "lifetime_mean_civil_infrastructure"        , "Infrastructure" , "lifetime"  , "Lifetime"             , 20          , "+20yr"      ,
-  "lifetime_mean_machinery"                   , "Machinery"      , "lifetime"  , "Lifetime"             , 5           , "+5yr"       ,
-  "lifetime_mean_short_lived"                 , "Short-lived"    , "lifetime"  , "Lifetime"             , 1           , "+1yr"
+  "lifetime_mean_residential"                 , "Residential"    , "lifetime"  , "Lifetime"             , 20          , "+20yr"      ,
+  "lifetime_mean_non_residential"             , "Non-residential", "lifetime"  , "Lifetime"             , 20          , "+20yr"      ,
+  "lifetime_mean_roads"                       , "Roads"          , "lifetime"  , "Lifetime"             , 20          , "+20yr"      ,
+  "lifetime_mean_civil_engineering"           , "Civil engineering", "lifetime", "Lifetime"             , 20          , "+20yr"      ,
+  "lifetime_mean_machinery_group"             , "Machinery"      , "lifetime"  , "Lifetime"             , 5           , "+5yr"       ,
+  "lifetime_mean_vehicles_group"              , "Vehicles"       , "lifetime"  , "Lifetime"             , 5           , "+5yr"       ,
+  "lifetime_mean_durables"                    , "Durables"       , "lifetime"  , "Lifetime"             , 1           , "+1yr"       ,
+  "lifetime_mean_packaging"                   , "Packaging"      , "lifetime"  , "Lifetime"             , 0.1         , "+0.1yr"
 ) |>
   dplyr::mutate(order = dplyr::row_number())
 

@@ -33,7 +33,7 @@ lifetime_params <- read_excel("Inputs/MC_Assumptions.xlsx", sheet = "Lifetimes")
 
 # -- MC run control ------------------------------------------------------------
 # N_RUNS <- 10000L
-N_RUNS <- 300L # DEBUG
+N_RUNS <- 200L # DEBUG
 GLOBAL_SEED <- 12062026L
 # Max relative departure of any SSP's share of runs (by ssp_label) from an
 # equal split before 03-RunSimulations.R warns (0.5 = +/-50%)
@@ -93,6 +93,8 @@ STOCK_GROWTH_BLEND_YRS <- 3L
 # Hermite in log space; reduces to the smoothstep when that slope is 0).
 
 # -- MC: lifetime sampling ranges (±20% around deterministic anchor) ----------
+# One row per sub_use (8): mean lifetime and Weibull shape are each drawn
+# independently per sub_use (lifetime_mean_<sub_use>, lifetime_k_<sub_use>)
 LIFETIME_MIN <- 0.3 # MC: minimum sampled lifetime (years)
 LIFETIME_SAMPLE_PARAMS <- read_excel("Inputs/MC_Assumptions.xlsx", sheet = "Lifetimes")
 

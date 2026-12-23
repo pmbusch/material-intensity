@@ -95,10 +95,10 @@ ssp_run <- results_fy |> dplyr::distinct(run_id, ssp_label)
 
 lifetime_dr <- mc_input_matrix |>
   dplyr::select(run_id, dplyr::matches("^lifetime_(mean|k)_")) |>
-  tidyr::pivot_longer(-run_id, names_to = c("param", "super_cat"), names_pattern = "^lifetime_(mean|k)_(.+)") |>
+  tidyr::pivot_longer(-run_id, names_to = c("param", "sub_use"), names_pattern = "^lifetime_(mean|k)_(.+)") |>
   tidyr::pivot_wider(names_from = param, values_from = value) |>
   dplyr::rename(u_mean = mean, u_k = k) |>
-  dplyr::left_join(LIFETIME_SAMPLE_PARAMS, by = c("super_cat" = "super_category"), relationship = "many-to-many") |> # several sub_uses per super_category
+  dplyr::left_join(LIFETIME_SAMPLE_PARAMS, by = "sub_use") |> # one draw per sub_use
   dplyr::mutate(
     mean_life = pmax(LIFETIME_MIN, mean_life_min + u_mean * (mean_life_max - mean_life_min)),
     end_use = unname(SUB_USE_KEY_LABELS[sub_use])
