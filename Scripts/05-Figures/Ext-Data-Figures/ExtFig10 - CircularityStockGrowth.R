@@ -119,7 +119,7 @@ lifetime_run <- results_fy |>
 
 gdp_2024_region <- gdp_region_hist |>
   dplyr::filter(year == 2024) |>
-  dplyr::select(region = Region, gdp_2024 = GDP_PPP2017USD)
+  dplyr::select(region = Region, gdp_2024 = GDP_PPP2021USD)
 idx_fy <- ssp_drivers |>
   dplyr::filter(variable %in% c("Population", "GDP|PPP [per capita]"), year == FIG_YEAR) |>
   dplyr::mutate(variable = dplyr::if_else(variable == "Population", "pop_idx", "gdppc_idx")) |>

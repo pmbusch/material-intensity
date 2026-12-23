@@ -184,7 +184,7 @@ gdp_percap_idx <- ssp_drivers |>
 
 gdp_base_vals <- readr::read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE) |>
   filter(year == 2024L) |>
-  dplyr::select(region = Region, GDP_PPP2017USD)
+  dplyr::select(region = Region, GDP_PPP2021USD)
 
 # NOTE: gdp_full is consumed only to derive regions_vec / ssp_labels below.
 # Kept minimal; drop entirely if those vectors are sourced elsewhere.
@@ -192,7 +192,7 @@ gdp_full <- ssp_drivers |>
   filter(variable == "GDP|PPP", year >= 2024L, year <= FORECAST_END) |>
   dplyr::select(scenario, region, year, gdp_index = index) |>
   left_join(gdp_base_vals, by = "region") |>
-  mutate(gdp_billion_usd = GDP_PPP2017USD * gdp_index / 1e9)
+  mutate(gdp_billion_usd = GDP_PPP2021USD * gdp_index / 1e9)
 
 unep_dmc <- readr::read_csv("Parameters/UNEP-Materials/materials_region_DMC.csv", show_col_types = FALSE)
 
@@ -419,9 +419,9 @@ world_anchor <- tibble::tibble(region = regions_vec) |>
       dplyr::select(region = Region, pop_2024 = population),
     by = "region"
   )
-stopifnot(!anyNA(world_anchor$GDP_PPP2017USD), !anyNA(world_anchor$pop_2024))
+stopifnot(!anyNA(world_anchor$GDP_PPP2021USD), !anyNA(world_anchor$pop_2024))
 pop0_vec <- setNames(world_anchor$pop_2024, world_anchor$region)
-gdppc0_vec <- setNames(world_anchor$GDP_PPP2017USD / world_anchor$pop_2024, world_anchor$region)
+gdppc0_vec <- setNames(world_anchor$GDP_PPP2021USD / world_anchor$pop_2024, world_anchor$region)
 gdppc0_world <- sum(pop0_vec * gdppc0_vec) / sum(pop0_vec)
 SSP_GROWTH_YRS <- FORECAST_END - 2024L
 END_COL <- as.character(FORECAST_END)

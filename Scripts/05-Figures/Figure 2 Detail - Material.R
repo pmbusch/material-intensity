@@ -73,7 +73,7 @@ results <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
   collect()
 
 ssp_drivers <- read_csv("Parameters/IIASA-Trajectories/ssp_drivers.csv", show_col_types = FALSE)
-gdp_2024_region <- gdp_region_hist |> filter(year == HIST_END) |> transmute(region, gdp_2024 = GDP_PPP2017USD)
+gdp_2024_region <- gdp_region_hist |> filter(year == HIST_END) |> transmute(region, gdp_2024 = GDP_PPP2021USD)
 
 run_ssp <- arrow::open_dataset("Results/MC/mc_results.parquet") |> distinct(run_id, ssp_lo, ssp_hi, ssp_share_lo) |> collect()
 
@@ -117,8 +117,8 @@ biomass_hist <- dmc_hist |>
   group_by(region, year, material_category) |>
   summarise(DMC_Mt = sum(DMC_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(gdp_region_hist, by = c("region", "year")) |>
-  filter(!is.na(GDP_PPP2017USD), year <= HIST_END) |>
-  transmute(region, material_key = material_category, year, mg = DMC_Mt * 1e9 / GDP_PPP2017USD)
+  filter(!is.na(GDP_PPP2021USD), year <= HIST_END) |>
+  transmute(region, material_key = material_category, year, mg = DMC_Mt * 1e9 / GDP_PPP2021USD)
 
 biomass_proj <- results |>
   filter(material_group == "biomass", material_key %in% BIOMASS_CATS, year > HIST_END) |>
@@ -153,8 +153,8 @@ fossil_hist <- dmc_hist |>
   group_by(region, year, material_category) |>
   summarise(DMC_Mt = sum(DMC_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(gdp_region_hist, by = c("region", "year")) |>
-  filter(!is.na(GDP_PPP2017USD), year <= HIST_END) |>
-  transmute(region, material_key = material_category, year, mg = DMC_Mt * 1e9 / GDP_PPP2017USD)
+  filter(!is.na(GDP_PPP2021USD), year <= HIST_END) |>
+  transmute(region, material_key = material_category, year, mg = DMC_Mt * 1e9 / GDP_PPP2021USD)
 
 fossil_proj <- results |>
   filter(material_group == "fossil_fuels", material_key %in% FOSSIL_CATS, year > HIST_END) |>
@@ -181,8 +181,8 @@ metal_hist <- stock_subenduse_hist |>
   group_by(region, year, end_use_label) |>
   summarise(stock_Mt = sum(stock_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(gdp_region_hist, by = c("region", "year")) |>
-  filter(!is.na(GDP_PPP2017USD), year <= HIST_END) |>
-  transmute(region, end_use_label, year, mg = stock_Mt * 1e9 / GDP_PPP2017USD)
+  filter(!is.na(GDP_PPP2021USD), year <= HIST_END) |>
+  transmute(region, end_use_label, year, mg = stock_Mt * 1e9 / GDP_PPP2021USD)
 
 metal_proj <- results |>
   filter(material_group == "metal_ores", year > HIST_END) |>
@@ -213,8 +213,8 @@ nonmet_hist <- stock_subenduse_hist |>
   group_by(region, year, end_use_label) |>
   summarise(stock_Mt = sum(stock_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(gdp_region_hist, by = c("region", "year")) |>
-  filter(!is.na(GDP_PPP2017USD), year <= HIST_END) |>
-  transmute(region, end_use_label, year, mg = stock_Mt * 1e9 / GDP_PPP2017USD)
+  filter(!is.na(GDP_PPP2021USD), year <= HIST_END) |>
+  transmute(region, end_use_label, year, mg = stock_Mt * 1e9 / GDP_PPP2021USD)
 
 nonmet_proj <- results |>
   filter(material_group == "nonmetallic_minerals", year > HIST_END) |>

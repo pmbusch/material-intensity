@@ -111,7 +111,7 @@ cat("STEP 2: Reconstruct region x run x year population & GDP\n")
 
 gdp_2024_region <- gdp_region_hist |>
   filter(year == 2024) |>
-  rename(region = Region, gdp_2024 = GDP_PPP2017USD) |>
+  rename(region = Region, gdp_2024 = GDP_PPP2021USD) |>
   dplyr::select(region, gdp_2024)
 
 pop_2024_region <- pop_region_hist |>

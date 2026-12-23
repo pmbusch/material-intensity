@@ -585,7 +585,7 @@ run_ssp <- results_fig |> dplyr::distinct(run_id, ssp_lo, ssp_hi, ssp_share_lo)
 
 base_2024 <- read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE) |>
   dplyr::filter(year == 2024L) |>
-  dplyr::select(region = Region, gdp_2024 = GDP_PPP2017USD) |>
+  dplyr::select(region = Region, gdp_2024 = GDP_PPP2021USD) |>
   dplyr::left_join(
     read_csv("Parameters/UN-Population/population_region_historical.csv", show_col_types = FALSE) |>
       dplyr::filter(year == 2024L) |>

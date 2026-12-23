@@ -163,7 +163,7 @@ run_ssp <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
 
 cat("C: Regional 2024 baselines\n")
 
-gdp_2024_region <- gdp_region_hist |> filter(year == HIST_END) |> transmute(region, gdp_2024 = GDP_PPP2017USD)
+gdp_2024_region <- gdp_region_hist |> filter(year == HIST_END) |> transmute(region, gdp_2024 = GDP_PPP2021USD)
 pop_2024_region <- pop_region_hist |> filter(year == HIST_END) |> transmute(region, pop_2024 = population)
 
 
@@ -225,8 +225,8 @@ biomass_hist <- dmc_hist |>
   group_by(region, year, material_category) |>
   summarise(DMC_Mt = sum(DMC_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(gdp_region_hist, by = c("region", "year")) |>
-  filter(!is.na(GDP_PPP2017USD), year <= HIST_END) |>
-  mutate(mg = DMC_Mt * 1e9 / GDP_PPP2017USD)
+  filter(!is.na(GDP_PPP2021USD), year <= HIST_END) |>
+  mutate(mg = DMC_Mt * 1e9 / GDP_PPP2021USD)
 
 fossil_hist <- dmc_hist |>
   filter(
@@ -244,8 +244,8 @@ fossil_hist <- dmc_hist |>
   group_by(region, year, material_category) |>
   summarise(DMC_Mt = sum(DMC_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(gdp_region_hist, by = c("region", "year")) |>
-  filter(!is.na(GDP_PPP2017USD), year <= HIST_END) |>
-  mutate(mg = DMC_Mt * 1e9 / GDP_PPP2017USD)
+  filter(!is.na(GDP_PPP2021USD), year <= HIST_END) |>
+  mutate(mg = DMC_Mt * 1e9 / GDP_PPP2021USD)
 
 metal_hist_eu <- stock_subenduse_hist |>
   filter(material %in% names(METAL_KEYS)) |>
@@ -253,8 +253,8 @@ metal_hist_eu <- stock_subenduse_hist |>
   group_by(region, year, end_use_label) |>
   summarise(stock_Mt = sum(stock_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(gdp_region_hist, by = c("region", "year")) |>
-  filter(!is.na(GDP_PPP2017USD), year <= HIST_END) |>
-  mutate(mg = stock_Mt * 1e9 / GDP_PPP2017USD)
+  filter(!is.na(GDP_PPP2021USD), year <= HIST_END) |>
+  mutate(mg = stock_Mt * 1e9 / GDP_PPP2021USD)
 
 nonmet_hist_eu <- stock_subenduse_hist |>
   filter(material == "Non-metallic minerals") |>
@@ -262,8 +262,8 @@ nonmet_hist_eu <- stock_subenduse_hist |>
   group_by(region, year, end_use_label) |>
   summarise(stock_Mt = sum(stock_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(gdp_region_hist, by = c("region", "year")) |>
-  filter(!is.na(GDP_PPP2017USD), year <= HIST_END) |>
-  mutate(mg = stock_Mt * 1e9 / GDP_PPP2017USD)
+  filter(!is.na(GDP_PPP2021USD), year <= HIST_END) |>
+  mutate(mg = stock_Mt * 1e9 / GDP_PPP2021USD)
 
 
 # ── SECTION E: MC projection envelopes (P5 / P50 / P95), per region ---------
@@ -411,9 +411,9 @@ gdpcap_env <- gdpcap_env |>
     gdp_region_hist |>
       left_join(pop_region_hist, by = c("region", "year")) |>
       filter(year == HIST_END) |>
-      transmute(region, year, p_min = GDP_PPP2017USD / population / 1e3, p25 = GDP_PPP2017USD / population / 1e3,
-                p50 = GDP_PPP2017USD / population / 1e3, p75 = GDP_PPP2017USD / population / 1e3,
-                p_max = GDP_PPP2017USD / population / 1e3)
+      transmute(region, year, p_min = GDP_PPP2021USD / population / 1e3, p25 = GDP_PPP2021USD / population / 1e3,
+                p50 = GDP_PPP2021USD / population / 1e3, p75 = GDP_PPP2021USD / population / 1e3,
+                p_max = GDP_PPP2021USD / population / 1e3)
   )
 
 biomass_env <- biomass_env |>
@@ -512,7 +512,7 @@ for (rg in REGIONS) {
   gdp_cap_hist_r <- gdp_region_hist |>
     left_join(pop_region_hist, by = c("region", "year")) |>
     filter(region == rg, year <= HIST_END) |>
-    mutate(v = GDP_PPP2017USD / population / 1e3)
+    mutate(v = GDP_PPP2021USD / population / 1e3)
   biomass_hist_r <- biomass_hist |> filter(region == rg)
   fossil_hist_r <- fossil_hist |> filter(region == rg)
   metal_hist_eu_r <- metal_hist_eu |> filter(region == rg)

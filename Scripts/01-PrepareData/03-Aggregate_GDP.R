@@ -1,7 +1,8 @@
 ## =============================================================================
 ## 03-Aggregate_GDP.R
-## Builds regional GDP aggregates (PPP, constant 2017 international $) from
-## World Bank data -- same PPP basis as the IIASA SSP GDP|PPP drivers.
+## Builds regional GDP aggregates (PPP, constant 2021 international $) from
+## World Bank data. The IIASA SSP GDP|PPP drivers (constant 2017 $) are used
+## downstream only as growth indices, never as dollar levels.
 ##
 ## Approach:
 ##   Step 1 — Read WB GDP PPP (NY.GDP.MKTP.PP.KD, constant 2021 intl $, from
@@ -10,8 +11,7 @@
 ##             aggregate) with the MER series scaled by that code's PPP/MER
 ##             ratio in its first PPP year: both are constant-LCU GDP times a
 ##             fixed conversion factor, so real growth is identical and the
-##             splice is continuous. Rebased 2021 -> 2017 intl $ with the US
-##             GDP deflator (FRED A191RD3A086NBEA: 2017 = 100, 2021 = 110.186).
+##             splice is continuous. PPP stays in constant 2021 intl $ (no rebase).
 ##             MER kept alongside (GDP_MER2015USD) to convert MER-based inputs.
 ##   Step 1b — Use WB regional aggregate codes as the base (EAS, ECS, LCN, MEA,
 ##             NAC, SAS, SSF, PSS).
@@ -31,17 +31,16 @@
 ##   AUS, NZL + Pacific islands: EAS → Oceania (new region)
 ##
 ## Outputs (Parameters/):
-##   gdp_region.csv   — (Region, year, GDP_PPP2017USD, GDP_MER2015USD)
-##   gdp_country.csv  — (ISO3, year, GDP_PPP2017USD, GDP_MER2015USD)  [selected countries]
-##   gdp_world.csv    — (year, GDP_PPP2017USD, GDP_MER2015USD)
+##   gdp_region.csv   — (Region, year, GDP_PPP2021USD, GDP_MER2015USD)
+##   gdp_country.csv  — (ISO3, year, GDP_PPP2021USD, GDP_MER2015USD)  [selected countries]
+##   gdp_world.csv    — (year, GDP_PPP2021USD, GDP_MER2015USD)
 ## =============================================================================
 
 source('Scripts/00-Libraries.R', encoding = 'UTF-8')
 
 gdp_ppp_path <- "Inputs/WorldBank/API_NY.GDP.MKTP.PP.KD_DS2_en_excel_v2_2811.xls" # PPP, constant 2021 intl $
 gdp_mer_path <- "Inputs/WorldBank/API_NY.GDP.MKTP.KD_DS2_en_excel_v2_753.xls" # MER, constant 2015 USD
-PPP_2021_TO_2017 <- 100 / 110.186 # US GDP deflator, 2017 = 100 (FRED A191RD3A086NBEA)
-GDP_COLS <- c("GDP_PPP2017USD", "GDP_MER2015USD")
+GDP_COLS <- c("GDP_PPP2021USD", "GDP_MER2015USD")
 
 # Pacific island small states (PSS members, from WB composition sheet)
 # fmt: skip
@@ -116,8 +115,7 @@ gdp_mer_long <- gdp_mer_raw %>%
   dplyr::select(ISO3, year, GDP_MER2015USD)
 
 # PPP backcast before each code's first PPP year: MER x PPP/MER ratio of that
-# first year (identical real growth, continuous at the splice); then rebase
-# 2021 -> 2017 intl $
+# first year (identical real growth, continuous at the splice)
 splice_ratio <- gdp_ppp_long %>%
   inner_join(gdp_mer_long, by = c("ISO3", "year")) %>%
   filter(!is.na(ppp), !is.na(GDP_MER2015USD)) %>%
@@ -131,7 +129,7 @@ gdp_long <- gdp_mer_long %>%
   left_join(splice_ratio, by = "ISO3") %>%
   mutate(
     ppp = if_else(is.na(ppp) & !is.na(splice_year) & year < splice_year, GDP_MER2015USD * ratio, ppp),
-    GDP_PPP2017USD = ppp * PPP_2021_TO_2017
+    GDP_PPP2021USD = ppp
   ) %>%
   filter(year >= 1970, year <= 2024) %>%
   dplyr::select(ISO3, year, all_of(GDP_COLS))
@@ -198,7 +196,7 @@ cat("\nSTEP 4: Apply corrections to WB regional aggregates\n")
 gdp_adjusted_base <- gdp_wb_regions %>%
   left_join(delta_subtract, by = c("wb_code" = "from_wb", "year")) %>%
   mutate(
-    GDP_PPP2017USD = GDP_PPP2017USD - replace_na(delta_GDP_PPP2017USD, 0),
+    GDP_PPP2021USD = GDP_PPP2021USD - replace_na(delta_GDP_PPP2021USD, 0),
     GDP_MER2015USD = GDP_MER2015USD - replace_na(delta_GDP_MER2015USD, 0)
   ) %>%
   dplyr::select(wb_code, year, all_of(GDP_COLS)) %>%
@@ -221,7 +219,7 @@ gdp_region_base <- gdp_adjusted_base %>%
   dplyr::select(Region, year, all_of(GDP_COLS)) %>%
   left_join(gdp_additions, by = c("Region", "year")) %>%
   mutate(
-    GDP_PPP2017USD = GDP_PPP2017USD + replace_na(delta_GDP_PPP2017USD, 0),
+    GDP_PPP2021USD = GDP_PPP2021USD + replace_na(delta_GDP_PPP2021USD, 0),
     GDP_MER2015USD = GDP_MER2015USD + replace_na(delta_GDP_MER2015USD, 0)
   ) %>%
   dplyr::select(Region, year, all_of(GDP_COLS))
@@ -231,9 +229,9 @@ gdp_region <- bind_rows(gdp_region_base, gdp_oceania) %>% arrange(Region, year)
 cat("Regions in output:", paste(sort(unique(gdp_region$Region)), collapse = ", "), "\n")
 
 # Sanity check: compare world total against WB World aggregate
-gdp_world_check <- gdp_long %>% filter(ISO3 == "WLD") %>% rename(WLD_GDP = GDP_PPP2017USD)
+gdp_world_check <- gdp_long %>% filter(ISO3 == "WLD") %>% rename(WLD_GDP = GDP_PPP2021USD)
 
-gdp_our_world <- gdp_region %>% group_by(year) %>% summarise(our_GDP = sum(GDP_PPP2017USD, na.rm = TRUE), .groups = "drop")
+gdp_our_world <- gdp_region %>% group_by(year) %>% summarise(our_GDP = sum(GDP_PPP2021USD, na.rm = TRUE), .groups = "drop")
 
 comparison <- gdp_our_world %>%
   left_join(gdp_world_check %>% dplyr::select(year, WLD_GDP), by = "year") %>%

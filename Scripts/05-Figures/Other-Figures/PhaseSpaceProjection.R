@@ -98,7 +98,7 @@ run_ssp <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
 ssp_drivers <- read_csv("Parameters/IIASA-Trajectories/ssp_drivers.csv", show_col_types = FALSE)
 gdp_2024 <- read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE) |>
   dplyr::filter(year == HIST_END) |>
-  dplyr::transmute(region = Region, gdp_2024 = GDP_PPP2017USD)
+  dplyr::transmute(region = Region, gdp_2024 = GDP_PPP2021USD)
 pop_2024 <- read_csv("Parameters/UN-Population/population_region_historical.csv", show_col_types = FALSE) |>
   dplyr::filter(year == HIST_END) |>
   dplyr::transmute(region = Region, pop_2024 = population)
@@ -262,12 +262,12 @@ for (ver in c("proj", "hist")) {
             TRUE ~ region
           )),
         aes(x = mat_gdp, y = gdp_pc, colour = region, label = label),
-        size = TXT_CD, lineheight = 0.8, direction = "y", nudge_x = 0.1, hjust = 0, segment.size = 0.15, min.segment.length = 0.3, seed = 1,
+        size = TXT_CD, lineheight = 0.8, direction = "y", nudge_x = 0.091, hjust = 0, segment.size = 0.15, min.segment.length = 0.3, seed = 1,
         bg.colour = "white", bg.r = 0.12
       ) +
       ggrepel::geom_text_repel(
         data = pw_b |> dplyr::filter(year == PROJ_START), aes(x = mat_gdp, y = gdp_pc, label = "World"),
-        size = TXT_CD, fontface = "bold", nudge_x = -0.06, nudge_y = -0.1, segment.size = 0.15, min.segment.length = 0.3, seed = 1,
+        size = TXT_CD, fontface = "bold", nudge_x = -0.054, nudge_y = -0.1, segment.size = 0.15, min.segment.length = 0.3, seed = 1,
         bg.colour = "white", bg.r = 0.12
       ) +
       {
@@ -308,7 +308,7 @@ for (ver in c("proj", "hist")) {
       ggrepel::geom_text_repel(
         data = pd_b |> dplyr::filter(year == PROJ_START, region_group == "Rest of World"),
         aes(x = mat_gdp, y = gdp_pc, colour = material, label = stringr::str_replace(material, "Non-metallic ", "Non-metallic\n")),
-        size = TXT_CD, lineheight = 0.8, nudge_x = 0.03, hjust = 0, direction = "y", segment.size = 0.15, min.segment.length = 0.3, seed = 1,
+        size = TXT_CD, lineheight = 0.8, nudge_x = 0.027, hjust = 0, direction = "y", segment.size = 0.15, min.segment.length = 0.3, seed = 1,
         bg.colour = "white", bg.r = 0.12
       ) +
       # Region groups labelled beside their (thick / thin) line bundles, as in Figure 1d

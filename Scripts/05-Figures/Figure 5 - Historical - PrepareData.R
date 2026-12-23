@@ -43,7 +43,7 @@ cat("STEP 1: Load historical data\n")
 
 gdp_hist <- read_csv("Parameters/Worldbank-GDP/gdp_world.csv", show_col_types = FALSE)
 pop_hist <- read_csv("Parameters/UN-Population/population_world_historical.csv", show_col_types = FALSE)
-GDP_H <- c(a = gdp_hist$GDP_PPP2017USD[gdp_hist$year == HIST_A], b = gdp_hist$GDP_PPP2017USD[gdp_hist$year == HIST_B])
+GDP_H <- c(a = gdp_hist$GDP_PPP2021USD[gdp_hist$year == HIST_A], b = gdp_hist$GDP_PPP2021USD[gdp_hist$year == HIST_B])
 POP_H <- c(a = pop_hist$population[pop_hist$year == HIST_A], b = pop_hist$population[pop_hist$year == HIST_B])
 
 # Flow components (biomass, fossil fuels): one per sub-material, as Figure 2
@@ -233,7 +233,7 @@ cat("STEP 3: Regional decomposition\n")
 
 reg_drv <- read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE) |>
   dplyr::filter(year %in% c(HIST_A, HIST_B)) |>
-  dplyr::select(region = Region, year, reg_gdp = GDP_PPP2017USD) |>
+  dplyr::select(region = Region, year, reg_gdp = GDP_PPP2021USD) |>
   dplyr::left_join(
     read_csv("Parameters/UN-Population/population_region_historical.csv", show_col_types = FALSE) |>
       dplyr::select(region = Region, year, reg_pop = population),

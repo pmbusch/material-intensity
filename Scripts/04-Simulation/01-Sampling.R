@@ -46,7 +46,7 @@ STOCK_KEY_2024 <- c("buildings" = "buildings", "civil_infrastructure" = "civil",
 
 gdp_2024 <- readr::read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE) |>
   dplyr::filter(year == BASE_YEAR) |>
-  dplyr::select(region = Region, gdp = GDP_PPP2017USD)
+  dplyr::select(region = Region, gdp = GDP_PPP2021USD)
 
 mass_2024_flow <- readr::read_csv("Parameters/UNEP-Materials/materials_region_DMC.csv", show_col_types = FALSE) |>
   dplyr::filter(year == BASE_YEAR) |>
@@ -142,7 +142,7 @@ ratio_r10 <- readr::read_csv("Parameters/IIASA-Trajectories/summary_ratio_2060_2
 ratio_r10 <- ratio_r10 |> dplyr::filter(ssp %in% SSP_SAMPLED)
 
 # Country 2024 GDP (World Bank PPP, constant 2021 intl $ -- same source as gdp_region.csv;
-# weights are shares, so the 2017-$ rebase is not needed);
+# weights are shares, so the price base does not matter);
 # latest available year <= 2024 when 2024 is missing
 gdp_wb <- suppressWarnings(readxl::read_excel(
   "Inputs/WorldBank/API_NY.GDP.MKTP.PP.KD_DS2_en_excel_v2_2811.xls",
@@ -243,7 +243,7 @@ stock_ratio_bounds <- readxl::read_excel("Inputs/MC_Assumptions.xlsx", sheet = "
 
 gdp_w_2024 <- readr::read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE) |>
   dplyr::filter(year == 2024L) |>
-  dplyr::transmute(region = Region, w = GDP_PPP2017USD / sum(GDP_PPP2017USD))
+  dplyr::transmute(region = Region, w = GDP_PPP2021USD / sum(GDP_PPP2021USD))
 pop_w_2024 <- pop_2024 |> dplyr::transmute(region, w = population / sum(population))
 
 int_2024_flow <- dplyr::bind_rows(

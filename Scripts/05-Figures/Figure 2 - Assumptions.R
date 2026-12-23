@@ -205,7 +205,7 @@ cat("C: Regional 2024 baselines\n")
 
 gdp_2024_region <- gdp_region_hist |>
   filter(year == HIST_END) |>
-  rename(region = Region, gdp_2024 = GDP_PPP2017USD) |>
+  rename(region = Region, gdp_2024 = GDP_PPP2021USD) |>
   dplyr::select(region, gdp_2024)
 
 pop_2024_region <- pop_region_hist |>
@@ -280,10 +280,10 @@ biomass_hist <- dmc_hist |>
   summarise(DMC_Mt = sum(DMC_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(gdp_world_hist, by = "year") |>
   left_join(pop_world_hist |> dplyr::select(year, population), by = "year") |>
-  filter(!is.na(GDP_PPP2017USD), year <= HIST_END) |>
+  filter(!is.na(GDP_PPP2021USD), year <= HIST_END) |>
   # mg = kg per person (panel c: biomass is sampled per capita);
   # mg_gdp = kg/$ (per-GDP copy of the panel, Figures/Exploratory/)
-  mutate(mg = DMC_Mt * 1e9 / population, mg_gdp = DMC_Mt * 1e9 / GDP_PPP2017USD)
+  mutate(mg = DMC_Mt * 1e9 / population, mg_gdp = DMC_Mt * 1e9 / GDP_PPP2021USD)
 
 fossil_hist <- dmc_hist |>
   filter(
@@ -301,8 +301,8 @@ fossil_hist <- dmc_hist |>
   group_by(year, material_category) |>
   summarise(DMC_Mt = sum(DMC_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(gdp_world_hist, by = "year") |>
-  filter(!is.na(GDP_PPP2017USD), year <= HIST_END) |>
-  mutate(mg = DMC_Mt * 1e9 / GDP_PPP2017USD)
+  filter(!is.na(GDP_PPP2021USD), year <= HIST_END) |>
+  mutate(mg = DMC_Mt * 1e9 / GDP_PPP2021USD)
 
 # Power sector history (panels d/f): EIA installed capacity per region, 1980-HIST_END
 # (01-PrepareData/05-Aggregate_EIA_Capacity.R) x the model's static material
@@ -359,8 +359,8 @@ power_hist_mg <- power_hist_region |>
   group_by(year, is_metal) |>
   summarise(stock_Mt = sum(power_Mt), .groups = "drop") |>
   left_join(gdp_world_hist, by = "year") |>
-  filter(!is.na(GDP_PPP2017USD)) |>
-  mutate(end_use_label = "Power sector", mg = stock_Mt * 1e9 / GDP_PPP2017USD)
+  filter(!is.na(GDP_PPP2021USD)) |>
+  mutate(end_use_label = "Power sector", mg = stock_Mt * 1e9 / GDP_PPP2021USD)
 
 # EIA starts in 1980: S/G extended back to 1970 (display only) with the average
 # annual change over 1980-1990, linear from the 1980 value (floored at 0)
@@ -393,8 +393,8 @@ metal_hist_eu <- stock_subenduse_hist |>
   group_by(year, end_use_label) |>
   summarise(stock_Mt = sum(stock_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(gdp_world_hist, by = "year") |>
-  filter(!is.na(GDP_PPP2017USD), year <= HIST_END) |>
-  mutate(mg = stock_Mt * 1e9 / GDP_PPP2017USD)
+  filter(!is.na(GDP_PPP2021USD), year <= HIST_END) |>
+  mutate(mg = stock_Mt * 1e9 / GDP_PPP2021USD)
 
 nonmet_hist_eu <- stock_subenduse_hist |>
   filter(material == "Non-metallic minerals") |>
@@ -402,8 +402,8 @@ nonmet_hist_eu <- stock_subenduse_hist |>
   group_by(year, end_use_label) |>
   summarise(stock_Mt = sum(stock_Mt, na.rm = TRUE), .groups = "drop") |>
   left_join(gdp_world_hist, by = "year") |>
-  filter(!is.na(GDP_PPP2017USD), year <= HIST_END) |>
-  mutate(mg = stock_Mt * 1e9 / GDP_PPP2017USD)
+  filter(!is.na(GDP_PPP2021USD), year <= HIST_END) |>
+  mutate(mg = stock_Mt * 1e9 / GDP_PPP2021USD)
 
 
 # ── SECTION E: MC projection envelopes (P5 / P50 / P95) ---------------------
@@ -595,11 +595,11 @@ gdpcap_env <- gdpcap_env |>
       filter(year == HIST_END) |>
       transmute(
         year,
-        p_min = GDP_PPP2017USD / population / 1e3,
-        p25 = GDP_PPP2017USD / population / 1e3,
-        p50 = GDP_PPP2017USD / population / 1e3,
-        p75 = GDP_PPP2017USD / population / 1e3,
-        p_max = GDP_PPP2017USD / population / 1e3
+        p_min = GDP_PPP2021USD / population / 1e3,
+        p25 = GDP_PPP2021USD / population / 1e3,
+        p50 = GDP_PPP2021USD / population / 1e3,
+        p75 = GDP_PPP2021USD / population / 1e3,
+        p_max = GDP_PPP2021USD / population / 1e3
       )
   )
 
@@ -959,7 +959,7 @@ p1 <- ggplot() +
 gdp_cap_hist <- gdp_world_hist |>
   left_join(pop_world_hist, by = "year") |>
   filter(year <= HIST_END) |>
-  mutate(v = GDP_PPP2017USD / population / 1e3)
+  mutate(v = GDP_PPP2021USD / population / 1e3)
 
 p2 <- ggplot() +
   geom_ribbon(
@@ -1080,7 +1080,7 @@ p3_gdp <- ggplot() +
       xmin = PROJ_END + pos_x + 1,
       xmax = PROJ_END + pos_x + 1 + 0.45,
       ymin = p_min,
-      ymax = pmax(p_max, p_min + 0.002), # min visible height: Other biomass's range is ~0 wide
+      ymax = pmax(p_max, p_min + 0.0018), # min visible height: Other biomass's range is ~0 wide
 
       fill = material_key
     ),
@@ -1093,11 +1093,11 @@ p3_gdp <- ggplot() +
       dplyr::inner_join(
         tibble::tribble(
           ~label_x, ~x, ~y, ~angle,
-          "Grazed biomass", 1982, 0.155, -50,
-          "Crops", 1979, 0.116, -9,
-          "Crop Residues", 1985, 0.089, -12,
-          "Wood", 1982.5, 0.055, -15,
-          "Other biomass", 1985, 0.011, 0
+          "Grazed biomass", 1982, 0.141, -50,
+          "Crops", 1979, 0.105, -9,
+          "Crop Residues", 1985, 0.081, -12,
+          "Wood", 1982.5, 0.050, -15,
+          "Other biomass", 1985, 0.010, 0
         ),
         by = "label_x"
       ),
@@ -1155,10 +1155,10 @@ p4 <- ggplot() +
   geom_text(
     data = tibble::tribble(
       ~material_category, ~x, ~y, ~angle,
-      "Coal", 1984, 0.099, 0,
-      "Petroleum", 1987.4, 0.053, -17,
-      "Natural Gas", 1982, 0.0295, 0,
-      "Other fossil fuels", 1987, 0.008, 0
+      "Coal", 1984, 0.090, 0,
+      "Petroleum", 1987.4, 0.048, -17,
+      "Natural Gas", 1982, 0.0268, 0,
+      "Other fossil fuels", 1987, 0.0073, 0
     ),
     aes(x = x, y = y, colour = material_category, label = material_category, angle = angle),
     size = LABEL_SZ, show.legend = FALSE
@@ -1217,14 +1217,14 @@ p5 <- ggplot() +
   geom_text(
     data = tibble::tribble(
       ~end_use_label, ~x, ~y, ~angle,
-      "Civil eng.", 1985, 0.103, 0,
-      "Residential Bldg", 1993, 0.068, 0,
-      "Machinery", 2014.5, 0.054, 0,
-      "Non-residential Bldg", 1998, 0.0376, -14,
-      "Vehicles", 1978.5, 0.0356, 7.6,
-      "Packaging", 1981.3, 0.0207, 0,
-      "Durables", 1988.1, 0.0133, 0,
-      "Power sector", 2010.9, 0.0124, 0
+      "Civil eng.", 1985, 0.0935, 0,
+      "Residential Bldg", 1993, 0.0617, 0,
+      "Machinery", 2014.5, 0.0490, 0,
+      "Non-residential Bldg", 1998, 0.0341, -14,
+      "Vehicles", 1978.5, 0.0323, 7.6,
+      "Packaging", 1981.3, 0.0188, 0,
+      "Durables", 1988.1, 0.0121, 0,
+      "Power sector", 2010.9, 0.0113, 0
     ),
     aes(x = x, y = y, label = end_use_label, colour = end_use_label, angle = angle),
     size = LABEL_SZ, show.legend = FALSE
@@ -1233,8 +1233,8 @@ p5 <- ggplot() +
   geom_segment(
     data = tibble::tribble(
       ~end_use_label, ~x, ~y, ~xend, ~yend,
-      "Packaging", 1977.4, 0.0157, 1981.9, 0.0005,
-      "Power sector", 2010.6, 0.0090, 2013.9, 0.0031
+      "Packaging", 1977.4, 0.0142, 1981.9, 0.00045,
+      "Power sector", 2010.6, 0.0082, 2013.9, 0.0028
     ),
     aes(x = x, y = y, xend = xend, yend = yend, colour = end_use_label),
     linewidth = 0.18, show.legend = FALSE
@@ -1292,11 +1292,11 @@ p6 <- ggplot() +
   geom_text(
     data = tibble::tribble(
       ~end_use_label, ~x, ~y, ~angle,
-      "Roads", 1993, 3.75, 0,
-      "Residential Bldg", 1998.2, 1.89, 25,
-      "Non-residential Bldg", 1987.9, 1.04, 19.3,
-      "Civil eng.", 2015.6, 1.46, 22.8,
-      "Power sector", 2007.3, 0.23, 0
+      "Roads", 1993, 3.40, 0,
+      "Residential Bldg", 1998.2, 1.72, 25,
+      "Non-residential Bldg", 1987.9, 0.94, 19.3,
+      "Civil eng.", 2015.6, 1.33, 22.8,
+      "Power sector", 2007.3, 0.21, 0
     ),
     aes(x = x, y = y, label = end_use_label, colour = end_use_label, angle = angle),
     size = LABEL_SZ, show.legend = FALSE

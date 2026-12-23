@@ -54,7 +54,7 @@ cat("  Runs:", dplyr::n_distinct(results$run_id), "| Regions:", dplyr::n_distinc
 
 gdp_2024_region <- gdp_region_hist |>
   dplyr::filter(year == 2024) |>
-  dplyr::rename(region = Region, gdp_2024 = GDP_PPP2017USD) |>
+  dplyr::rename(region = Region, gdp_2024 = GDP_PPP2021USD) |>
   dplyr::select(region, gdp_2024)
 
 pop_2024_region <- pop_region_hist |>

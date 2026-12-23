@@ -169,7 +169,7 @@ BIOMASS_HIST_CATEGORIES <- readxl::read_excel("Inputs/Dict_Materials.xlsx", shee
 
 gdp_2024_region <- gdp_region_hist |>
   dplyr::filter(year == 2024) |>
-  dplyr::rename(region = Region, gdp_2024 = GDP_PPP2017USD) |>
+  dplyr::rename(region = Region, gdp_2024 = GDP_PPP2021USD) |>
   dplyr::select(region, gdp_2024)
 
 pop_2024_region <- pop_region_hist |>
@@ -635,7 +635,7 @@ DOWNCYC_LAB <- "Downcycling rate (%)"
 gdp_percap_world_hist <- gdp_region_hist |>
   dplyr::filter(year %in% c(2019, 2024)) |>
   dplyr::group_by(year) |>
-  dplyr::summarise(gdp = sum(GDP_PPP2017USD), .groups = "drop") |>
+  dplyr::summarise(gdp = sum(GDP_PPP2021USD), .groups = "drop") |>
   dplyr::left_join(
     pop_region_hist |>
       dplyr::filter(year %in% c(2019, 2024)) |>
@@ -734,13 +734,13 @@ nonmet_int_2024 <- nonmet_stock_2024_Mt * 1e9 / gdp_world_2024
 
 
 # Name kept as gdp_percap_region_hist for minimal diff elsewhere, but x_var is
-# now each region's TOTAL GDP CAGR (GDP_PPP2017USD is already a region total, not
+# now each region's TOTAL GDP CAGR (GDP_PPP2021USD is already a region total, not
 # per-capita) -- matches the contour panels' total-GDP x-axis.
 gdp_percap_region_hist <- gdp_region_hist |>
   dplyr::filter(year %in% c(2019, 2024)) |>
   dplyr::rename(region = Region) |>
-  dplyr::select(region, year, GDP_PPP2017USD) |>
-  tidyr::pivot_wider(names_from = year, values_from = GDP_PPP2017USD, names_prefix = "y") |>
+  dplyr::select(region, year, GDP_PPP2021USD) |>
+  tidyr::pivot_wider(names_from = year, values_from = GDP_PPP2021USD, names_prefix = "y") |>
   dplyr::mutate(x_var = (y2024 / y2019)^(1 / 5) - 1) |>
   dplyr::select(region, x_var)
 
@@ -766,7 +766,7 @@ fossil_region_2024 <- dmc_region_hist |>
   dplyr::left_join(gdp_region_hist |> dplyr::filter(year == 2024) |> dplyr::rename(region = Region), by = "region") |>
   dplyr::mutate(mj = DMC_Mt * 1e9 * ENERGY_DENSITY_MJ_PER_KG[mat_key]) |>
   dplyr::group_by(region) |>
-  dplyr::summarise(mj_total = sum(mj, na.rm = TRUE), gdp = dplyr::first(GDP_PPP2017USD), .groups = "drop") |>
+  dplyr::summarise(mj_total = sum(mj, na.rm = TRUE), gdp = dplyr::first(GDP_PPP2021USD), .groups = "drop") |>
   dplyr::mutate(y_var = mj_total / gdp, panel = "b") |>
   dplyr::select(region, panel, y_var)
 
@@ -2342,10 +2342,11 @@ y_disp_rng_nonmet_int <- range(c(y_rng_nonmet_int, nonmet_int_2024))
 # precision from the actual major breaks each time it's called, instead of a
 # fixed signif(x, 1) that collapsed distinct nearby breaks onto the same
 # rounded label (e.g. 0.35/0.40 both -> "0.4", or 15/18/22 all -> "20").
-# Fixed: tick marks every 0.02, labels every 0.04 (0.16, 0.20, 0.24, 0.28)
+# Fixed: tick marks every 0.02, labels every 0.04 (0.12, 0.16, 0.20, 0.24, 0.28);
+# only the breaks inside the display range are drawn
 yt_metals_int <- list(
-  breaks = seq(0.16, 0.28, by = 0.02),
-  labels = ifelse(round(seq(0.16, 0.28, by = 0.02) / 0.04, 6) %% 1 == 0, sprintf("%.2f", seq(0.16, 0.28, by = 0.02)), "")
+  breaks = seq(0.12, 0.28, by = 0.02),
+  labels = ifelse(round(seq(0.12, 0.28, by = 0.02) / 0.04, 6) %% 1 == 0, sprintf("%.2f", seq(0.12, 0.28, by = 0.02)), "")
 )
 yt_nonmet_int <- axis_ticks(
   scales::extended_breaks(n = 5)(y_disp_rng_nonmet_int),

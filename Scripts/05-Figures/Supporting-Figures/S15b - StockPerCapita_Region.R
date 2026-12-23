@@ -47,14 +47,14 @@ stock_region <- bind_rows(
     mutate(end_use = "all_construction")
 )
 
-# Mt x 1e6 t/Mt / persons = t per person; GDP per capita in thousand $ (PPP 2017)
+# Mt x 1e6 t/Mt / persons = t per person; GDP per capita in thousand $ (PPP 2021)
 percap <- stock_region %>%
   left_join(population_region, by = c("Region", "year")) %>%
-  left_join(gdp_region %>% dplyr::select(Region, year, GDP_PPP2017USD), by = c("Region", "year")) %>%
+  left_join(gdp_region %>% dplyr::select(Region, year, GDP_PPP2021USD), by = c("Region", "year")) %>%
   filter(!is.na(population)) %>%
   mutate(
     t_cap = stock_Mt * 1e6 / population,
-    gdp_cap_k = GDP_PPP2017USD / population / 1e3,
+    gdp_cap_k = GDP_PPP2021USD / population / 1e3,
     end_use = factor(unname(ENDUSE_LABELS[end_use]), levels = unname(ENDUSE_LABELS)),
     material = factor(unname(MATERIAL_LABELS[material]), levels = unname(MATERIAL_LABELS)),
     Region = factor(Region, levels = names(PALETTE_REGIONS))
@@ -148,7 +148,7 @@ for (m in names(VS_TITLES)) {
     scale_colour_manual(values = PALETTE_REGIONS, guide = "none") +
     scale_x_log10(breaks = c(1, 2, 5, 10, 20, 50), labels = scales::label_dollar(accuracy = 1)) +
     scale_y_continuous(expand = expansion(mult = c(0, 0.05)), limits = c(0, NA)) +
-    labs(x = "GDP per capita (thousand 2017 $ PPP, log scale)", y = VS_TITLES[[m]]) +
+    labs(x = "GDP per capita (thousand 2021 $ PPP, log scale)", y = VS_TITLES[[m]]) +
     theme_pb_wide() +
     theme(axis.title.y = ggtext::element_markdown(lineheight = 1.1))
 }

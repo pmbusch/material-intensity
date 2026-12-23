@@ -1,129 +1,129 @@
 region,material_group,mat_key,int_2024,int_2024_pc
-East Asia,biomass,crops,0.06847986260153192,1456.7448317135788
-East Asia,biomass,grazed_biomass,0.01792009429393322,381.20702575596624
-East Asia,biomass,other_biomass,0.0010807903320900374,22.99122209983733
-East Asia,biomass,wood,0.012532658782658248,266.602256717419
-East Asia,fossil_fuels,coal,0.0977247821777604,NA
-East Asia,fossil_fuels,gas,0.011538442164514157,NA
-East Asia,fossil_fuels,oil,0.02660693626948784,NA
-East Asia,fossil_fuels,other_fossil,0.0012010127122171017,NA
-Europe & Russia,biomass,crops,0.03301393138787376,1441.6821673269014
-Europe & Russia,biomass,grazed_biomass,0.021173844093450755,924.6385437906491
-Europe & Russia,biomass,other_biomass,-8.600141278291202e-4,-37.55587352422537
-Europe & Russia,biomass,wood,0.012065322819344002,526.8794118255074
-Europe & Russia,fossil_fuels,coal,0.022591767814738227,NA
-Europe & Russia,fossil_fuels,gas,0.01862388593743125,NA
-Europe & Russia,fossil_fuels,oil,0.02540859185109043,NA
-Europe & Russia,fossil_fuels,other_fossil,-0.0026608654717090365,NA
-Latin America,biomass,crops,0.1268142719962556,2300.1806736741983
-Latin America,biomass,grazed_biomass,0.14141976323824174,2565.097769798255
-Latin America,biomass,other_biomass,5.357099738925965e-4,9.716806391307783
-Latin America,biomass,wood,0.02338123813389859,424.09321313421003
-Latin America,fossil_fuels,coal,0.00467984625118415,NA
-Latin America,fossil_fuels,gas,0.01492300428870777,NA
-Latin America,fossil_fuels,oil,0.021032846805699168,NA
-Latin America,fossil_fuels,other_fossil,0.008910179165295228,NA
-Middle East & North Africa,biomass,crops,0.061254059172499355,754.7470535004609
-Middle East & North Africa,biomass,grazed_biomass,0.031337245418671736,386.1245109970113
-Middle East & North Africa,biomass,other_biomass,0.0031509028195724465,38.82411469648834
-Middle East & North Africa,biomass,wood,0.006693525267523808,82.47483581402537
-Middle East & North Africa,fossil_fuels,coal,0.005297293123154178,NA
-Middle East & North Africa,fossil_fuels,gas,0.05526265568223703,NA
-Middle East & North Africa,fossil_fuels,oil,0.0731148668119249,NA
-Middle East & North Africa,fossil_fuels,other_fossil,-0.011795856683479588,NA
-North America,biomass,crops,0.025910846237882132,1721.530064400646
-North America,biomass,grazed_biomass,0.026324638825161475,1749.0226585400858
-North America,biomass,other_biomass,-4.415895279528867e-4,-29.339437296491827
-North America,biomass,wood,0.010463688433908411,695.212887225524
-North America,fossil_fuels,coal,0.017880445736833155,NA
-North America,fossil_fuels,gas,0.026623811426992636,NA
-North America,fossil_fuels,oil,0.037385224171082025,NA
-North America,fossil_fuels,other_fossil,0.033718062601345404,NA
-Oceania,biomass,crops,0.043942536852719344,1667.0913172998696
-Oceania,biomass,grazed_biomass,0.1608648239691843,6102.887327530415
-Oceania,biomass,other_biomass,-0.004744957210236433,-180.01411690583922
-Oceania,biomass,wood,0.008691242566664058,329.7282327598717
-Oceania,fossil_fuels,coal,0.0551591711644506,NA
-Oceania,fossil_fuels,gas,0.020053465492400283,NA
-Oceania,fossil_fuels,oil,0.012306027839556945,NA
-Oceania,fossil_fuels,other_fossil,0.019684563965879597,NA
-South Asia,biomass,crops,0.09633918492404656,871.6601031297708
-South Asia,biomass,grazed_biomass,0.0353301245874988,319.6607908381848
-South Asia,biomass,other_biomass,5.16896825114363e-4,4.676792109481259
-South Asia,biomass,wood,0.018462161248057506,167.04240740844662
-South Asia,fossil_fuels,coal,0.0736713299664451,NA
-South Asia,fossil_fuels,gas,0.00464864941550624,NA
-South Asia,fossil_fuels,oil,0.017584484585276287,NA
-South Asia,fossil_fuels,other_fossil,2.3963751657686306e-4,NA
-Sub-Saharan Africa,biomass,crops,0.1564092627814235,698.9330001705206
-Sub-Saharan Africa,biomass,grazed_biomass,0.1892292439446188,845.5929069561466
-Sub-Saharan Africa,biomass,other_biomass,0.0037003394034254692,16.53539742399788
-Sub-Saharan Africa,biomass,wood,0.07901754604549033,353.0991038610416
-Sub-Saharan Africa,fossil_fuels,coal,0.03091406934981979,NA
-Sub-Saharan Africa,fossil_fuels,gas,0.004157362822432532,NA
-Sub-Saharan Africa,fossil_fuels,oil,0.008697583896864978,NA
-Sub-Saharan Africa,fossil_fuels,other_fossil,0.014167371192349227,NA
-East Asia,metal_ores,buildings,0.06003423827370709,NA
-East Asia,metal_ores,civil,0.17175073093772825,NA
-East Asia,metal_ores,machinery,0.08197710329195708,NA
-East Asia,metal_ores,sl_products,0.009645293073552885,NA
-East Asia,nonmetallic_minerals,buildings,8.029767436958778,NA
-East Asia,nonmetallic_minerals,civil,3.451915975874386,NA
-East Asia,nonmetallic_minerals,machinery,9.640395537475057e-4,NA
-East Asia,nonmetallic_minerals,sl_products,4.089015176272835e-4,NA
-Europe & Russia,metal_ores,buildings,0.07335934258823122,NA
-Europe & Russia,metal_ores,civil,0.12848543136360147,NA
-Europe & Russia,metal_ores,machinery,0.06379094929026052,NA
-Europe & Russia,metal_ores,sl_products,0.005364860706712915,NA
-Europe & Russia,nonmetallic_minerals,buildings,2.5485376631701606,NA
-Europe & Russia,nonmetallic_minerals,civil,5.541796518928807,NA
-Europe & Russia,nonmetallic_minerals,machinery,7.062249275236905e-4,NA
-Europe & Russia,nonmetallic_minerals,sl_products,0.0012354254867558037,NA
-Latin America,metal_ores,buildings,0.04840039606992396,NA
-Latin America,metal_ores,civil,0.09409203109581173,NA
-Latin America,metal_ores,machinery,0.038383154722754775,NA
-Latin America,metal_ores,sl_products,0.005241892119301714,NA
-Latin America,nonmetallic_minerals,buildings,2.524153732389581,NA
-Latin America,nonmetallic_minerals,civil,3.465727646077368,NA
-Latin America,nonmetallic_minerals,machinery,5.677708552483338e-4,NA
-Latin America,nonmetallic_minerals,sl_products,8.813561082713191e-4,NA
-Middle East & North Africa,metal_ores,buildings,0.07743039458447307,NA
-Middle East & North Africa,metal_ores,civil,0.10386821625639908,NA
-Middle East & North Africa,metal_ores,machinery,0.06283306957452679,NA
-Middle East & North Africa,metal_ores,sl_products,0.007619928008437177,NA
-Middle East & North Africa,nonmetallic_minerals,buildings,4.72320959324976,NA
-Middle East & North Africa,nonmetallic_minerals,civil,5.243153292239554,NA
-Middle East & North Africa,nonmetallic_minerals,machinery,1.526048483703694e-4,NA
-Middle East & North Africa,nonmetallic_minerals,sl_products,6.478925601430394e-4,NA
-North America,metal_ores,buildings,0.10106053621300312,NA
-North America,metal_ores,civil,0.07757628829181609,NA
-North America,metal_ores,machinery,0.04269258687710244,NA
-North America,metal_ores,sl_products,0.004054948708136911,NA
-North America,nonmetallic_minerals,buildings,1.0268948010341958,NA
-North America,nonmetallic_minerals,civil,5.223082941681864,NA
-North America,nonmetallic_minerals,machinery,4.6096436812716554e-4,NA
-North America,nonmetallic_minerals,sl_products,4.136214087647484e-4,NA
-Oceania,metal_ores,buildings,0.19611729487082305,NA
-Oceania,metal_ores,civil,0.10413725680555713,NA
-Oceania,metal_ores,machinery,0.14648744712109862,NA
-Oceania,metal_ores,sl_products,0.02331442170008376,NA
-Oceania,nonmetallic_minerals,buildings,1.6860072215238673,NA
-Oceania,nonmetallic_minerals,civil,2.616369042965162,NA
-Oceania,nonmetallic_minerals,machinery,1.1588505237140488e-4,NA
-Oceania,nonmetallic_minerals,sl_products,0.0012348602438675973,NA
-South Asia,metal_ores,buildings,0.017908157462538106,NA
-South Asia,metal_ores,civil,0.046953436617652715,NA
-South Asia,metal_ores,machinery,0.05132314142125568,NA
-South Asia,metal_ores,sl_products,0.005884721211460954,NA
-South Asia,nonmetallic_minerals,buildings,3.904969407679628,NA
-South Asia,nonmetallic_minerals,civil,2.355683582773858,NA
-South Asia,nonmetallic_minerals,machinery,9.355913971651272e-5,NA
-South Asia,nonmetallic_minerals,sl_products,3.8108946734994703e-4,NA
-Sub-Saharan Africa,metal_ores,buildings,0.039857020346588584,NA
-Sub-Saharan Africa,metal_ores,civil,0.06268222074778958,NA
-Sub-Saharan Africa,metal_ores,machinery,0.035447044278091276,NA
-Sub-Saharan Africa,metal_ores,sl_products,0.004443773024665782,NA
-Sub-Saharan Africa,nonmetallic_minerals,buildings,3.1224466505944037,NA
-Sub-Saharan Africa,nonmetallic_minerals,civil,2.1213111228335766,NA
-Sub-Saharan Africa,nonmetallic_minerals,machinery,1.5823025492082878e-4,NA
-Sub-Saharan Africa,nonmetallic_minerals,sl_products,5.593847808681655e-4,NA
+East Asia,biomass,crops,0.06214933167692077,1456.7448317135788
+East Asia,biomass,grazed_biomass,0.01626349472159187,381.20702575596624
+East Asia,biomass,other_biomass,9.808780898571845e-4,22.99122209983733
+East Asia,biomass,wood,0.011374093607770721,266.602256717419
+East Asia,fossil_fuels,coal,0.0886907430869261,NA
+East Asia,fossil_fuels,gas,0.010471786038620293,NA
+East Asia,fossil_fuels,oil,0.024147293004091117,NA
+East Asia,fossil_fuels,other_fossil,0.001089986670009894,NA
+Europe & Russia,biomass,crops,0.02996200187671188,1441.6821673269014
+Europe & Russia,biomass,grazed_biomass,0.019216455895894897,924.6385437906491
+Europe & Russia,biomass,other_biomass,-7.805112517280963e-4,-37.55587352422537
+Europe & Russia,biomass,wood,0.010949959903566698,526.8794118255074
+Europe & Russia,fossil_fuels,coal,0.020503301521734362,NA
+Europe & Russia,fossil_fuels,gas,0.016902225271296943,NA
+Europe & Russia,fossil_fuels,oil,0.023059727960984544,NA
+Europe & Russia,fossil_fuels,other_fossil,-0.0024148852592062843,NA
+Latin America,biomass,crops,0.11509109323893743,2300.1806736741983
+Latin America,biomass,grazed_biomass,0.12834639903276435,2565.097769798255
+Latin America,biomass,other_biomass,4.861869692089707e-4,9.716806391307783
+Latin America,biomass,wood,0.021219790294500742,424.09321313421003
+Latin America,fossil_fuels,coal,0.004247224013199635,NA
+Latin America,fossil_fuels,gas,0.013543466764115013,NA
+Latin America,fossil_fuels,oil,0.0190884929171575,NA
+Latin America,fossil_fuels,other_fossil,0.008086489359170156,NA
+Middle East & North Africa,biomass,crops,0.05559150815212402,754.7470535004609
+Middle East & North Africa,biomass,grazed_biomass,0.028440314938986574,386.1245109970113
+Middle East & North Africa,biomass,other_biomass,0.0028596217482914775,38.82411469648834
+Middle East & North Africa,biomass,wood,0.006074751118584766,82.47483581402537
+Middle East & North Africa,fossil_fuels,coal,0.0048075918203348686,NA
+Middle East & North Africa,fossil_fuels,gas,0.05015397208559803,NA
+Middle East & North Africa,fossil_fuels,oil,0.06635585901287362,NA
+Middle East & North Africa,fossil_fuels,other_fossil,-0.010705404210588994,NA
+North America,biomass,crops,0.023515552100885892,1721.530064400646
+North America,biomass,grazed_biomass,0.02389109217610356,1749.0226585400858
+North America,biomass,other_biomass,-4.007673642321952e-4,-29.339437296491827
+North America,biomass,wood,0.00949638650455449,695.212887225524
+North America,fossil_fuels,coal,0.0162275114232599,NA
+North America,fossil_fuels,gas,0.024162608159832132,NA
+North America,fossil_fuels,oil,0.033929196241883744,NA
+North America,fossil_fuels,other_fossil,0.030601040605290508,NA
+Oceania,biomass,crops,0.039880326768118764,1667.0913172998696
+Oceania,biomass,grazed_biomass,0.1459938866727028,6102.887327530415
+Oceania,biomass,other_biomass,-0.004306315875189618,-180.01411690583922
+Oceania,biomass,wood,0.007887792066745372,329.7282327598717
+Oceania,fossil_fuels,coal,0.05006005405809322,NA
+Oceania,fossil_fuels,gas,0.018199649222587516,NA
+Oceania,fossil_fuels,oil,0.011168413264440987,NA
+Oceania,fossil_fuels,other_fossil,0.017864850312997654,NA
+South Asia,biomass,crops,0.08743323555083816,871.6601031297708
+South Asia,biomass,grazed_biomass,0.03206407763917266,319.6607908381848
+South Asia,biomass,other_biomass,4.691129772515228e-4,4.676792109481259
+South Asia,biomass,wood,0.01675545100834725,167.04240740844662
+South Asia,fossil_fuels,coal,0.06686088066219399,NA
+South Asia,fossil_fuels,gas,0.004218911128007405,NA
+South Asia,fossil_fuels,oil,0.01595891001150444,NA
+South Asia,fossil_fuels,other_fossil,2.1748454120928523e-4,NA
+Sub-Saharan Africa,biomass,crops,0.14195021398491958,698.9330001705206
+Sub-Saharan Africa,biomass,grazed_biomass,0.17173619511064814,845.5929069561466
+Sub-Saharan Africa,biomass,other_biomass,0.0033582663890380526,16.53539742399788
+Sub-Saharan Africa,biomass,wood,0.07171287282004093,353.0991038610416
+Sub-Saharan Africa,fossil_fuels,coal,0.0280562588258216,NA
+Sub-Saharan Africa,fossil_fuels,gas,0.0037730408785440358,NA
+Sub-Saharan Africa,fossil_fuels,oil,0.007893547181007548,NA
+Sub-Saharan Africa,fossil_fuels,other_fossil,0.012857687176546225,NA
+East Asia,metal_ores,buildings,0.054484451993635385,NA
+East Asia,metal_ores,civil,0.15587346027419838,NA
+East Asia,metal_ores,machinery,0.07439883768532943,NA
+East Asia,metal_ores,sl_products,0.008753646628022511,NA
+East Asia,nonmetallic_minerals,buildings,7.287466136313848,NA
+East Asia,nonmetallic_minerals,civil,3.1328081388510207,NA
+East Asia,nonmetallic_minerals,machinery,8.749201838232675e-4,NA
+East Asia,nonmetallic_minerals,sl_products,3.7110115407337e-4,NA
+Europe & Russia,metal_ores,buildings,0.06657773454724848,NA
+Europe & Russia,metal_ores,civil,0.11660776447425394,NA
+Europe & Russia,metal_ores,machinery,0.057893878796090724,NA
+Europe & Russia,metal_ores,sl_products,0.0048689132074064894,NA
+Europe & Russia,nonmetallic_minerals,buildings,2.312941447343728,NA
+Europe & Russia,nonmetallic_minerals,civil,5.029492420932611,NA
+Europe & Russia,nonmetallic_minerals,machinery,6.409388919859968e-4,NA
+Europe & Russia,nonmetallic_minerals,sl_products,0.0011212182008202528,NA
+Latin America,metal_ores,buildings,0.04392608504703316,NA
+Latin America,metal_ores,civil,0.08539381690578814,NA
+Latin America,metal_ores,machinery,0.03483487441485739,NA
+Latin America,metal_ores,sl_products,0.004757312289493868,NA
+Latin America,nonmetallic_minerals,buildings,2.290811657006862,NA
+Latin America,nonmetallic_minerals,civil,3.145343007348817,NA
+Latin America,nonmetallic_minerals,machinery,5.152840245115838e-4,NA
+Latin America,nonmetallic_minerals,sl_products,7.998803008288885e-4,NA
+Middle East & North Africa,metal_ores,buildings,0.07027244349052791,NA
+Middle East & North Africa,metal_ores,civil,0.09426625547383434,NA
+Middle East & North Africa,metal_ores,machinery,0.057024549012149275,NA
+Middle East & North Africa,metal_ores,sl_products,0.0069155137752864955,NA
+Middle East & North Africa,nonmetallic_minerals,buildings,4.286578688081754,NA
+Middle East & North Africa,nonmetallic_minerals,civil,4.758456874956487,NA
+Middle East & North Africa,nonmetallic_minerals,machinery,1.384974936655922e-4,NA
+Middle East & North Africa,nonmetallic_minerals,sl_products,5.879989836667449e-4,NA
+North America,metal_ores,buildings,0.09171812772312554,NA
+North America,metal_ores,civil,0.07040485024578085,NA
+North America,metal_ores,machinery,0.03874592677572689,NA
+North America,metal_ores,sl_products,0.003680094302485716,NA
+North America,nonmetallic_minerals,buildings,0.9319648603581179,NA
+North America,nonmetallic_minerals,civil,4.740241901586284,NA
+North America,nonmetallic_minerals,machinery,4.183511227625701e-4,NA
+North America,nonmetallic_minerals,sl_products,3.753847210759519e-4,NA
+Oceania,metal_ores,buildings,0.17798748921897795,NA
+Oceania,metal_ores,civil,0.09451042492290955,NA
+Oceania,metal_ores,machinery,0.1329456075373447,NA
+Oceania,metal_ores,sl_products,0.021159150618121864,NA
+Oceania,nonmetallic_minerals,buildings,1.5301464991231801,NA
+Oceania,nonmetallic_minerals,civil,2.3745022443551465,NA
+Oceania,nonmetallic_minerals,machinery,1.0517221096274017e-4,NA
+Oceania,nonmetallic_minerals,sl_products,0.0011207052110681914,NA
+South Asia,metal_ores,buildings,0.01625266137489164,NA
+South Asia,metal_ores,civil,0.04261288786021156,NA
+South Asia,metal_ores,machinery,0.046578641044466323,NA
+South Asia,metal_ores,sl_products,0.00534071589082184,NA
+South Asia,nonmetallic_minerals,buildings,3.543979641406011,NA
+South Asia,nonmetallic_minerals,civil,2.137915509024611,NA
+South Asia,nonmetallic_minerals,machinery,8.491018796989881e-5,NA
+South Asia,nonmetallic_minerals,sl_products,3.458601522425235e-4,NA
+Sub-Saharan Africa,metal_ores,buildings,0.03617249046756265,NA
+Sub-Saharan Africa,metal_ores,civil,0.05688764520700412,NA
+Sub-Saharan Africa,metal_ores,machinery,0.03217018884258551,NA
+Sub-Saharan Africa,metal_ores,sl_products,0.004032974265937398,NA
+Sub-Saharan Africa,nonmetallic_minerals,buildings,2.833796172466922,NA
+Sub-Saharan Africa,nonmetallic_minerals,civil,1.9252093032087343,NA
+Sub-Saharan Africa,nonmetallic_minerals,machinery,1.4360286689854316e-4,NA
+Sub-Saharan Africa,nonmetallic_minerals,sl_products,5.076731897592846e-4,NA

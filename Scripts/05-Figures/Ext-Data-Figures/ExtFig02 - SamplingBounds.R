@@ -17,7 +17,9 @@
 ##
 ## Input:  Parameters/Simulation/flow_ratio_bounds.csv, stock_ratio_bounds.csv (01-Sampling.R),
 ##         Parameters/Simulation/intensity_2024.csv (2024 intensities), RECYCLING_FILE, MC_Assumptions.xlsx,
-##         Parameters/IIASA-Trajectories/ssp_drivers.csv
+##         Parameters/IIASA-Trajectories/ssp_drivers.csv,
+##         Parameters/Worldbank-GDP/gdp_region.csv and Parameters/UN-Population/population_region_historical.csv
+##         (2024 GDP per capita in constant 2021 $; the SSP GDP per capita enters as an index)
 ## Output: Figures/Simulation/SamplingBounds/sampling_bounds.png (+ SVG mirror)
 ## =============================================================================
 
@@ -173,10 +175,21 @@ p_mineral <- p_metal +
   (stock_data |> dplyr::filter(material_group == "nonmetallic_minerals")) +
   labs(title = "Non-metallic mineral stock intensity in the target year")
 
-# SSP drivers: range across the sampled SSPs in FORECAST_END; point = 2024 value
+# SSP drivers: range across the sampled SSPs in FORECAST_END; point = 2024 value.
+# GDP per capita = World Bank 2024 level (constant 2021 $) x SSP index, as the model
+# builds it: the SSP dollar level is in 2017 $ and is used only as a growth index
+gdppc_2024_region <- readr::read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE) |>
+  dplyr::filter(year == 2024L) |>
+  dplyr::inner_join(
+    readr::read_csv("Parameters/UN-Population/population_region_historical.csv", show_col_types = FALSE) |> dplyr::filter(year == 2024L),
+    by = c("Region", "year")
+  ) |>
+  dplyr::transmute(region = Region, gdppc_2024 = GDP_PPP2021USD / population)
+
 driver_data <- ssp_drivers |>
   dplyr::filter(variable %in% c("Population", "GDP|PPP [per capita]"), year %in% c(2024L, FORECAST_END), scenario %in% SSP_SAMPLED) |>
-  dplyr::mutate(value = dplyr::if_else(variable == "Population", value, value / 1e3)) |>
+  dplyr::left_join(gdppc_2024_region, by = "region") |>
+  dplyr::mutate(value = dplyr::if_else(variable == "Population", value, gdppc_2024 * index / 1e3)) |>
   dplyr::group_by(variable, region) |>
   dplyr::summarise(
     lo = min(value[year == FORECAST_END]),

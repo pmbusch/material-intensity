@@ -475,8 +475,8 @@ region_all <- df %>%
   summarise(DMC_kg = sum(DMC_Mt * 1e9, na.rm = TRUE), .groups = "drop") %>%
   left_join(df_gdp, by = c("Analysis_group" = "Region", "year")) %>%
   left_join(df_pop, by = c("Analysis_group" = "Region", "year")) %>%
-  filter(!is.na(GDP_PPP2017USD), !is.na(population)) %>%
-  mutate(GDP = GDP_PPP2017USD, pop = population, mat_gdp = DMC_kg / GDP_PPP2017USD, gdp_pc = GDP_PPP2017USD / population) %>%
+  filter(!is.na(GDP_PPP2021USD), !is.na(population)) %>%
+  mutate(GDP = GDP_PPP2021USD, pop = population, mat_gdp = DMC_kg / GDP_PPP2021USD, gdp_pc = GDP_PPP2021USD / population) %>%
   filter(year >= 1970, year <= HIST_END, !is.na(mat_gdp), !is.na(gdp_pc)) %>%
   arrange(Analysis_group, year)
 
@@ -621,21 +621,21 @@ pFig1c <- ggplot(region_all, aes(x = mat_gdp, y = gdp_pc, colour = Analysis_grou
   geom_text(
     data = tibble::tribble(
       ~Analysis_group, ~label, ~x, ~y, ~angle, ~face,
-      "North America", "North America", 0.88, 64900, 0, "plain",
-      "Europe & Russia", "Europe & Russia", 0.603, 36750, -35.3, "plain",
-      "Oceania", "Oceania", 1.719, 27000, -15.2, "plain",
-      "Latin America", "Latin America", 1.387, 17500, -19.8, "plain",
-      "East Asia", "East Asia", 1.482, 10000, 0, "plain",
-      "Sub-Saharan Africa", "Sub-Saharan Africa", 1.977, 3880, -12.5, "plain",
-      "Middle East & North Africa", "Middle East &\nNorth Africa", 0.537, 4080, -38, "plain",
-      "South Asia", "South Asia", 1.789, 1280, 0, "plain",
-      "World avg", "2024", 0.519, 18800, 0, "bold",
-      "World avg", "World", 0.569, 14560, 0, "bold"
+      "North America", "North America", 0.799, 71510, 0, "plain",
+      "Europe & Russia", "Europe & Russia", 0.547, 40490, -35.3, "plain",
+      "Oceania", "Oceania", 1.560, 29750, -15.2, "plain",
+      "Latin America", "Latin America", 1.259, 19280, -19.8, "plain",
+      "East Asia", "East Asia", 1.345, 11020, 0, "plain",
+      "Sub-Saharan Africa", "Sub-Saharan Africa", 1.794, 4275, -12.5, "plain",
+      "Middle East & North Africa", "Middle East &\nNorth Africa", 0.487, 4496, -38, "plain",
+      "South Asia", "South Asia", 1.624, 1410, 0, "plain",
+      "World avg", "2024", 0.471, 20715, 0, "bold",
+      "World avg", "World", 0.516, 16043, 0, "bold"
     ),
     aes(x = x, y = y, label = label, colour = Analysis_group, angle = angle, fontface = face),
     size = TXT_CD, show.legend = FALSE, inherit.aes = FALSE
   ) +
-  annotate("segment", x = 1.141, y = 18700, xend = 0.937, yend = 14720, colour = PALETTE_REGIONS[["Latin America"]], linewidth = 0.18) +
+  annotate("segment", x = 1.036, y = 20605, xend = 0.850, yend = 16219, colour = PALETTE_REGIONS[["Latin America"]], linewidth = 0.18) +
   geom_text(
     data = filter(world_all, year == 1970),
     aes(label = year), vjust = 1.5, hjust = 1.1,
@@ -692,10 +692,10 @@ pFig1d <- ggplot() +
   geom_text(
     data = tibble::tribble(
       ~mat4, ~label, ~x, ~y, ~angle,
-      "Metal ores", "Metal ores", 0.128, 62350, 0,
-      "Non-metallic minerals", "Non-metallic\nminerals", 0.360, 38080, -29.6,
-      "Fossil fuels", "Fossil fuels", 0.205, 18370, -30.3,
-      "Biomass", "Biomass", 0.396, 17270, -10.7
+      "Metal ores", "Metal ores", 0.116, 68700, 0,
+      "Non-metallic minerals", "Non-metallic\nminerals", 0.327, 41960, -29.6,
+      "Fossil fuels", "Fossil fuels", 0.186, 20240, -30.3,
+      "Biomass", "Biomass", 0.359, 19030, -10.7
     ),
     aes(x = x, y = y, label = label, colour = mat4, angle = angle),
     size = TXT_CD, show.legend = FALSE
@@ -706,10 +706,10 @@ pFig1d <- ggplot() +
     vjust = 0.5, hjust = 1.25, fontface = "bold", size = TXT_CD, show.legend = FALSE
   ) +
   # HIST_END year just right of the Rest-of-world Non-metallic minerals arrow
-  annotate("text", x = 0.580, y = 12665, label = HIST_END, hjust = 1, fontface = "bold", size = TXT_CD, colour = PALETTE_MATERIAL_GROUPS[["Non-metallic minerals"]]) +
+  annotate("text", x = 0.526, y = 13955, label = HIST_END, hjust = 1, fontface = "bold", size = TXT_CD, colour = PALETTE_MATERIAL_GROUPS[["Non-metallic minerals"]]) +
   # Region groups labelled directly beside their (thick / thin) line bundles
-  annotate("text", x = 0.383, y = 63600, label = "North America,\nEurope & Oceania", hjust = 0, fontface = "bold", size = TXT_CD) +
-  annotate("text", x = 0.095, y = 2250, label = "Rest of world", hjust = 0, fontface = "bold", size = TXT_CD) +
+  annotate("text", x = 0.348, y = 70080, label = "North America,\nEurope & Oceania", hjust = 0, fontface = "bold", size = TXT_CD) +
+  annotate("text", x = 0.086, y = 2480, label = "Rest of world", hjust = 0, fontface = "bold", size = TXT_CD) +
   # fmt: skip
   annotate("text",x = Inf, y = Inf,label = "d",hjust = 1.5, vjust = 1.2,fontface = "bold",size = 14 * 5 / 14 * 0.8,colour = "black") +
   scale_colour_manual(values = PALETTE_MATERIAL_GROUPS, name = NULL, guide = "none") +

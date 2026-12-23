@@ -65,7 +65,7 @@ region_levels <- read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_ty
     read_csv("Parameters/UN-Population/population_region_historical.csv", show_col_types = FALSE) |> filter(year == 2024),
     by = c("Region", "year")
   ) |>
-  arrange(desc(GDP_PPP2017USD / population)) |>
+  arrange(desc(GDP_PPP2021USD / population)) |>
   pull(Region)
 
 region_mat <- df |>

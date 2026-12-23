@@ -289,7 +289,7 @@ SIZE_RANGE <- range(run_vars$gdp_pc_cagr, na.rm = TRUE)
 gdp_world_hist <- gdp_region_hist |>
   dplyr::filter(year %in% 2019:2024) |>
   dplyr::group_by(year) |>
-  dplyr::summarise(gdp = sum(GDP_PPP2017USD, na.rm = TRUE), .groups = "drop")
+  dplyr::summarise(gdp = sum(GDP_PPP2021USD, na.rm = TRUE), .groups = "drop")
 
 biomass_hist_intensity <- hist_dmc |>
   dplyr::filter(year %in% 2019:2024, material_category %in% c("Crops", "Grazed biomass and fodder crops")) |>

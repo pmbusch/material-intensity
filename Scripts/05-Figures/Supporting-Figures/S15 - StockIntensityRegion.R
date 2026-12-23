@@ -43,9 +43,9 @@ stock_region <- bind_rows(
 
 intensity <- stock_region %>%
   left_join(gdp_region, by = c("Region", "year")) %>%
-  filter(!is.na(GDP_PPP2017USD)) %>%
+  filter(!is.na(GDP_PPP2021USD)) %>%
   mutate(
-    mg = stock_Mt * 1e9 / GDP_PPP2017USD,
+    mg = stock_Mt * 1e9 / GDP_PPP2021USD,
     end_use = factor(unname(ENDUSE_LABELS[end_use]), levels = unname(ENDUSE_LABELS)),
     material = factor(unname(MATERIAL_LABELS[material]), levels = unname(MATERIAL_LABELS)),
     Region = factor(Region, levels = names(PALETTE_REGIONS))

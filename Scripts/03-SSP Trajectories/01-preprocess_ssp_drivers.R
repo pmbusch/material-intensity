@@ -15,7 +15,7 @@
 source("Scripts/00-Libraries.R", encoding = "UTF-8")
 
 DRIVER_VARIABLES <- c("Population", "GDP|PPP [per capita]", "GDP|PPP")
-UNIT_VARIABLES <- c("million", "billion USD_2017/yr", "USD_2017/yr") # GDP|PPP (OECD ENV-Growth) comes in 2010/2015/2017 $; 2017 matches World Bank GDP_PPP2017USD
+UNIT_VARIABLES <- c("million", "billion USD_2017/yr", "USD_2017/yr") # GDP|PPP (OECD ENV-Growth) comes in 2010/2015/2017 $; the 2017 series is kept and used downstream only as a growth index (World Bank GDP_PPP2021USD is in 2021 $)
 BASE_YEAR <- 2024L
 
 

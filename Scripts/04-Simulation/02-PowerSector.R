@@ -301,7 +301,7 @@ if (any(ev_residual$residual_share[ev_residual$parameter == "EV stock" & ev_resi
 
 gdp_share_2024 <- readr::read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE) |>
   dplyr::filter(year == BASE_YEAR, Region %in% r10w$region) |>
-  dplyr::transmute(region = Region, gdp_share = GDP_PPP2017USD / sum(GDP_PPP2017USD))
+  dplyr::transmute(region = Region, gdp_share = GDP_PPP2021USD / sum(GDP_PPP2021USD))
 # Region x parameter x class x year, million vehicles (matched countries + GDP share of the World residual)
 ev_region <- tidyr::crossing(gdp_share_2024, ev_residual |> dplyr::distinct(parameter, vehicle_class, year)) |>
   dplyr::left_join(ev_matched, by = c("region", "parameter", "vehicle_class", "year")) |>

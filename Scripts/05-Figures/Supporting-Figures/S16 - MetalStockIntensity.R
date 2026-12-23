@@ -94,8 +94,8 @@ power_mg <- power_hist_region %>%
 
 intensity <- bind_rows(stock_mg, power_mg) %>%
   left_join(gdp_world_hist, by = "year") %>%
-  filter(!is.na(GDP_PPP2017USD), year <= HIST_END) %>%
-  mutate(mg = stock_Mt * 1e9 / GDP_PPP2017USD)
+  filter(!is.na(GDP_PPP2021USD), year <= HIST_END) %>%
+  mutate(mg = stock_Mt * 1e9 / GDP_PPP2021USD)
 
 # EIA starts in 1980: extend S/G back to 1970 (display only) with the average
 # annual change over 1980-1990, linear from the 1980 value (floored at 0)

@@ -114,20 +114,20 @@ p_pop <- ggplot(df_rect) +
 
 gdp <- read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE) |>
   filter(year == YEAR) |>
-  select(Region, GDP_PPP2017USD)
+  select(Region, GDP_PPP2021USD)
 
 # Region totals → sort by material intensity (DMC / GDP), x = cumulative GDP
 region_meta_gdp <- dmc_grp |>
   group_by(Region) |>
   summarise(DMC_Mt_total = sum(DMC_Mt), .groups = "drop") |>
   left_join(gdp, by = "Region") |>
-  mutate(dmc_gdp = DMC_Mt_total * 1e9 / GDP_PPP2017USD) |> # tonnes per $1,000 GDP
+  mutate(dmc_gdp = DMC_Mt_total * 1e9 / GDP_PPP2021USD) |> # tonnes per $1,000 GDP
   arrange(desc(dmc_gdp)) |>
-  mutate(gdp_T = GDP_PPP2017USD / 1e12, x_max = cumsum(gdp_T), x_min = lag(x_max, default = 0))
+  mutate(gdp_T = GDP_PPP2021USD / 1e12, x_max = cumsum(gdp_T), x_min = lag(x_max, default = 0))
 
 df_rect_gdp <- dmc_grp |>
-  left_join(region_meta_gdp |> select(Region, GDP_PPP2017USD, x_min, x_max), by = "Region") |>
-  mutate(dmc_gdp = DMC_Mt * 1e9 / GDP_PPP2017USD, Material_group = factor(Material_group, levels = STACK_ORDER)) |>
+  left_join(region_meta_gdp |> select(Region, GDP_PPP2021USD, x_min, x_max), by = "Region") |>
+  mutate(dmc_gdp = DMC_Mt * 1e9 / GDP_PPP2021USD, Material_group = factor(Material_group, levels = STACK_ORDER)) |>
   arrange(Region, Material_group) |>
   group_by(Region) |>
   mutate(y_max = cumsum(dmc_gdp), y_min = lag(y_max, default = 0)) |>
@@ -162,7 +162,7 @@ p_gdp <- ggplot(df_rect_gdp) +
   geom_text(
     data = region_labels_gdp,
     aes(x = x_label, y = y_top, label = label, angle = angle),
-    size = pb_annot_size("wide", 7), vjust = 0, hjust = 0, nudge_y = 0.03, lineheight = 0.85
+    size = pb_annot_size("wide", 7), vjust = 0, hjust = 0, nudge_y = 0.027, lineheight = 0.85
   ) +
   geom_text(
     data = east_asia_labels_gdp,
