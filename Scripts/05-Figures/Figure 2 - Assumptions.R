@@ -3,12 +3,14 @@
 ## Eight-panel Kaya figure: historical (1970-2024) + MC projected (2025-FORECAST_END).
 ##   (a) Global population
 ##   (b) World GDP per capita
-##   (c) Biomass per capita (axis in tons per person) by sub-material; the per-GDP version
-##       (kg/$) is saved on its own to Figures/Exploratory/Fig2c_Biomass_perGDP.png
+##   (c) M/G Biomass sub-materials (kg/$); the per-person version (tons per person)
+##       is saved on its own to Figures/Exploratory/Fig2c_Biomass_perCapita.png
 ##   (d) M/G Fossil fuels sub-materials
-##   (e) S/G Metal ores by end-use
+##   (e) S/G Metal ores by end-use (gold ore is a flow, not a stock: only in panel g)
 ##   (f) S/G Non-metallic minerals by end-use
-##   (g) Total material consumption (Gt)
+##   (g) Total material consumption (Gt): history = UNEP DMC of the four material
+##       groups (all their items, incl. gold ore, other fossil fuels, other biomass);
+##       projection = the model's primary consumption, anchored to UNEP 2024
 ##   (h) Total in-use stock (Gt)
 ##
 ## Projection: MC median (dashed) + 90% CI band (P5–P95) from 10K runs.
@@ -35,11 +37,6 @@ BIOMASS_CATS_NAMED <- c("Crops", "Crop Residues", "Grazed biomass and fodder cro
 FOSSIL_CATS <- c("Coal", "Natural Gas", "Petroleum", "Other fossil fuels")
 FOSSIL_CATS_NAMED <- c("Coal", "Natural Gas", "Petroleum")
 STOCK_ENDUSE_HIST <- c("buildings", "civil_infrastructure", "machinery", "short_lived")
-METAL_CATS <- c("Ferrous ores", "Non-ferrous ores")
-NONMET_CATS <- c(
-  "Non-metallic minerals - construction dominant",
-  "Non-metallic minerals - industrial or agricultural dominant"
-)
 
 POP_COLOR <- "#1F618D"
 GDPCAP_COLOR <- "#117A65"
@@ -174,7 +171,6 @@ ssp_drivers <- read_csv("Parameters/IIASA-Trajectories/ssp_drivers.csv", show_co
 dmc_hist <- read_csv("Parameters/UNEP-Materials/materials_region_DMC.csv", show_col_types = FALSE)
 stock_hist_raw <- read_csv("Parameters/Intermediate/stock_trajectory_1970_2024.csv", show_col_types = FALSE)
 stock_subenduse_hist <- read_csv("Parameters/Intermediate/stock_trajectory_subenduse.csv", show_col_types = FALSE)
-hist_flows_model <- read_csv("Results/MC/hist_flows_model_basis.csv", show_col_types = FALSE)
 
 
 # ── SECTION B: Load MC results -----------------------------------------------
@@ -183,7 +179,7 @@ cat("B: Loading MC results\n")
 
 results <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
   dplyr::select(run_id, region, material_group, material_key, year, in_use_stock_Mt, primary_consumption_Mt) |>
-  filter(material_group != "metal_gold") |> # gold ore (a flow) is not shown in Figure 2
+  # gold ore stays as "metal_gold": a flow, counted in panel g only (no stock)
   mutate(
     material_group = ifelse(material_group %in% !!unname(METAL_KEYS), "metal_ores", material_group),
     # The four power-sector end uses (03-RunSimulations.R) shown as one "Power sector" end use
@@ -500,29 +496,19 @@ print(
 
 cat("F: Historical totals for g/h\n")
 
+# UNEP DMC of every item of the four material groups (the items the projection
+# covers; the model is anchored to the same UNEP 2024 values, 03-RunSimulations.R)
 dmc_total_hist <- dmc_hist |>
-  mutate(
-    mat_group = case_when(
-      material_category %in% BIOMASS_CATS ~ "Biomass",
-      material_category %in% FOSSIL_CATS ~ "Fossil fuels",
-      material_category %in% METAL_CATS ~ "Metal ores",
-      material_category %in% NONMET_CATS ~ "Non-metallic minerals",
-      TRUE ~ NA_character_
-    )
+  left_join(
+    readxl::read_excel("Inputs/Dict_Materials.xlsx", sheet = "Categories") |>
+      dplyr::select(material_category = Material_22, mat_group = Material_group),
+    by = "material_category"
   ) |>
-  filter(!is.na(mat_group), year <= HIST_END) |>
+  filter(mat_group %in% c("Biomass", "Fossil fuels", "Metal ores", "Non-metallic minerals"), year <= HIST_END) |>
   group_by(year, mat_group) |>
-  summarise(DMC_Gt = sum(DMC_Mt, na.rm = TRUE) / 1e3, .groups = "drop") |>
-  # Metals/minerals: historical primary on the model basis (DSM inflow - secondary,
-  # 03-RunSimulations.R STEP 8) instead of UNEP DMC, so history meets the projection
-  filter(mat_group %in% c("Biomass", "Fossil fuels")) |>
-  bind_rows(
-    hist_flows_model |>
-      filter(year <= HIST_END) |>
-      mutate(mat_group = if_else(material == "Non-metallic minerals", "Non-metallic minerals", "Metal ores")) |>
-      group_by(year, mat_group) |>
-      summarise(DMC_Gt = sum(primary_Mt, na.rm = TRUE) / 1e3, .groups = "drop")
-  )
+  summarise(DMC_Gt = sum(DMC_Mt, na.rm = TRUE) / 1e3, .groups = "drop")
+stopifnot(n_distinct(dmc_total_hist$mat_group) == 4)
+cat("  Panel g -- UNEP total", HIST_END, ":", round(sum(dmc_total_hist$DMC_Gt[dmc_total_hist$year == HIST_END]), 1), "Gt\n")
 
 mat_order <- dmc_total_hist |>
   group_by(mat_group) |>
@@ -693,7 +679,7 @@ bar_g <- results |>
     mat_group = case_when(
       material_group == "biomass" ~ "Biomass",
       material_group == "fossil_fuels" ~ "Fossil fuels",
-      material_group == "metal_ores" ~ "Metal ores",
+      material_group %in% c("metal_ores", "metal_gold") ~ "Metal ores",
       material_group == "nonmetallic_minerals" ~ "Non-metallic minerals"
     )
   ) |>
@@ -989,7 +975,7 @@ p2 <- ggplot() +
   FONT_BUMP
 
 
-## Panel (c) — Biomass per capita ------------------------------------------------
+## Panel (c) — Biomass: per-person copy (Figures/Exploratory), then the per-GDP panel of the figure ----
 
 p3 <- ggplot() +
   geom_ribbon(
@@ -1054,7 +1040,7 @@ p3 <- ggplot() +
   theme_pb_large() +
   FONT_BUMP
 
-# Per-GDP copy of panel c (kg/$), saved on its own to Figures/Exploratory/
+# Panel c of the figure: biomass intensity (kg/$)
 p3_gdp <- ggplot() +
   geom_ribbon(
     data = biomass_env_gdp,
@@ -1335,14 +1321,14 @@ p7 <- ggplot() +
           "Non-metallic minerals", 2002.5, 6.7, 0,
           "Biomass", 2004.9, 37.4, 25,
           "Fossil fuels", 2007.8, 59.2, 33,
-          "Metal ores", 2000.5, 67.3, 30.5
+          "Metal ores", 1997.5, 64.5, 30.5
         ),
         by = "label"
       ),
     aes(x = x, y = y, label = label, colour = mat_group, angle = angle),
     size = LABEL_SZ, hjust = 0.5, vjust = 0.5, fontface = "bold", show.legend = FALSE
   ) +
-  annotate("segment", x = 2001.8, y = 64.7, xend = 2006.5, yend = 64.8, colour = PALETTE_MATERIAL_GROUPS[["Metal ores"]], alpha = 0.5, linewidth = 0.18) +
+  annotate("segment", x = 2000.5, y = 63.5, xend = 2005, yend = 65, colour = PALETTE_MATERIAL_GROUPS[["Metal ores"]], alpha = 0.5, linewidth = 0.18) +
   geom_ribbon(data = dmc_env, aes(x = year, ymin = p25, ymax = p75), fill = "grey60", alpha = RIBBON_ALPHA_IQR) +
   geom_line(
     data = dmc_env |> filter(year >= HIST_END),
@@ -1442,7 +1428,7 @@ p8 <- ggplot() +
 
 cat("H: Assembling figure\n")
 
-fig <- wrap_plots(p1, p2, p3, p5, p4, p6, p7, p8, ncol = 2) &
+fig <- wrap_plots(p1, p2, p3_gdp, p5, p4, p6, p7, p8, ncol = 2) &
   theme(
     plot.background = element_rect(fill = "transparent", color = NA),
     panel.background = element_rect(fill = "transparent", color = NA),
@@ -1455,9 +1441,9 @@ group_svg_layers("Figures/SVG/Fig2 - Assumptions.svg")
 
 cat("  Saved: Figures/Fig2 - Assumptions.png\n")
 
-# Per-GDP copy of panel c (biomass in kg/$)
+# Per-person copy of panel c (biomass in tons per person)
 dir.create("Figures/Exploratory/", showWarnings = FALSE, recursive = TRUE)
-ggsave("Figures/Exploratory/Fig2c_Biomass_perGDP.png", p3_gdp, units = "cm", dpi = 600, width = 8.7, height = 8.7)
+ggsave("Figures/Exploratory/Fig2c_Biomass_perCapita.png", p3, units = "cm", dpi = 600, width = 8.7, height = 8.7)
 
 
 ## Save figure data, one file per panel ----------------------------------------
@@ -1476,8 +1462,8 @@ readr::write_csv(
 readr::write_csv(
   dplyr::bind_rows(
     biomass_hist |> dplyr::mutate(series = "historical"),
-    biomass_env |> dplyr::mutate(series = "projection"),
-    bio_range |> dplyr::mutate(series = "range_2060")
+    biomass_env_gdp |> dplyr::mutate(series = "projection"),
+    bio_range_gdp |> dplyr::mutate(series = "range_2060")
   ),
   "Figures/RawData/fig2c.csv"
 )
