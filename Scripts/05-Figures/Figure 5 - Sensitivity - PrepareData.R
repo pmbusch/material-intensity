@@ -121,10 +121,9 @@ growth_df <- decoupling |>
   dplyr::transmute(run_id, mat_cagr = mf_total_cagr, gdp_cagr = gdp_total_cagr) |>
   tidyr::drop_na(mat_cagr, gdp_cagr) |>
   dplyr::left_join(run_dom, by = "run_id") |> # dominant SSP (panel b point colour)
-  # 2060 median warming per run: fossil-index bracket of emissions scenarios
-  # within each of the run's two SSPs, blended by the SSP weights (03-RunSimulations.R)
+  # World fossil index per run (03-RunSimulations.R)
   dplyr::left_join(
-    readr::read_csv("Results/MC/mc_power_run_link.csv", show_col_types = FALSE) |> dplyr::select(run_id, fossil_index_world, t_2060),
+    readr::read_csv("Results/MC/mc_power_run_link.csv", show_col_types = FALSE) |> dplyr::select(run_id, fossil_index_world),
     by = "run_id"
   ) |>
   dplyr::mutate(

@@ -85,21 +85,45 @@ mc_input_matrix <- mc_input_matrix |>
       ),
     by = "run_id"
   )
-# Recycling / downcycling rate of each run: world rate achieved at FORECAST_END
-# (recovered / end-of-life waste over regions; 04-Diagnostics.R). The sampled
-# endpoint is region-specific (never below the region's 2024 rate), so the
-# draw no longer maps to one rate per run. Non-Fe pooled with the ore weights.
-recovery_world <- readr::read_csv("Results/MC/mc_recovery_rate_world.csv", show_col_types = FALSE) |>
-  tidyr::pivot_wider(names_from = material_group, values_from = rate_world)
+# Recycling / downcycling rates: the regional table the simulation starts from
+# (read_recycling_now()), each run's FORECAST_END rate by region x metal with the
+# simulation's own mapping (recycling_endpoint()), and one pooling rule for the
+# world star, the region points and the run values (pool_recycling_rates():
+# weighted mean, weights = 2024 end-of-life outflow by region x metal, by region
+# for non-metallic minerals; written by 03-RunSimulations.R). All three functions:
+# Scripts/00-Functions/recycling_functions.R
+recycling_now <- read_recycling_now(RECYCLING_FILE)
+recycling_pool_weights <- readr::read_csv("Parameters/Simulation/recycling_pool_weights.csv", show_col_types = FALSE)
+stopifnot(RECYC_CONVERGENCE_YR_MAX < FORECAST_END) # every run has reached its endpoint by FORECAST_END
+RECYCLING_COL <- c(setNames(paste0("recycling_rate_", METAL_PARAM_SUFFIX), names(METAL_PARAM_SUFFIX)), nonmetallic_minerals = "downcycling")
+recycling_run_end <- mc_input_matrix |>
+  dplyr::select(run_id, dplyr::all_of(unname(RECYCLING_COL))) |>
+  tidyr::pivot_longer(-run_id, names_to = "col", values_to = "u") |>
+  dplyr::left_join(MC_PARAMS |> dplyr::select(col, central, max), by = "col") |>
+  dplyr::mutate(material_group = names(RECYCLING_COL)[match(col, RECYCLING_COL)]) |>
+  dplyr::left_join(recycling_now, by = "material_group", relationship = "many-to-many") |>
+  dplyr::mutate(rate = recycling_endpoint(rate_now, u, central, max)) |>
+  dplyr::select(run_id, region, material_group, rate)
+# Per run: Fe, non-Fe (Cu, Al, other), the four metals, and downcycling
 mc_input_matrix <- mc_input_matrix |>
   dplyr::left_join(
-    recovery_world |>
-      dplyr::transmute(
-        run_id,
-        recycling_fe_real = metal_fe,
-        recycling_nonfe_real = NONFE_W[["cu"]] * metal_cu + NONFE_W[["al"]] * metal_al + NONFE_W[["othernonfe"]] * metal_othernonfe,
-        downcycling_real = nonmetallic_minerals
-      ),
+    pool_recycling_rates(recycling_run_end |> dplyr::filter(material_group == "metal_fe"), recycling_pool_weights, "run_id") |>
+      dplyr::rename(recycling_fe_real = rate),
+    by = "run_id"
+  ) |>
+  dplyr::left_join(
+    pool_recycling_rates(recycling_run_end |> dplyr::filter(material_group %in% c("metal_cu", "metal_al", "metal_othernonfe")), recycling_pool_weights, "run_id") |>
+      dplyr::rename(recycling_nonfe_real = rate),
+    by = "run_id"
+  ) |>
+  dplyr::left_join(
+    pool_recycling_rates(recycling_run_end |> dplyr::filter(material_group != "nonmetallic_minerals"), recycling_pool_weights, "run_id") |>
+      dplyr::rename(recycling_metals_real = rate),
+    by = "run_id"
+  ) |>
+  dplyr::left_join(
+    pool_recycling_rates(recycling_run_end |> dplyr::filter(material_group == "nonmetallic_minerals"), recycling_pool_weights, "run_id") |>
+      dplyr::rename(downcycling_real = rate),
     by = "run_id"
   )
 # Pooled 2024 grade (panel j star) and pooled bounds (dots-version star only)
@@ -701,36 +725,20 @@ fossil_2024_mj_usd <- dmc_region_hist |>
   dplyr::summarise(x = mean(mj / gdp)) |>
   dplyr::pull(x)
 
-# Star + region points, panels c/d: current (2024) recycling/downcycling rate,
-# computed directly as recovered outflow mass / total outflow mass -- NOT a
-# rate average. Inputs/Recycling_Assumptions.xlsx only has literature RATES
-# (no mass columns -- some are literal text ranges like "~70-85%"), so the
-# previous version GDP-weighted those rates across regions into a world
-# figure, which fixed the wrong problem (the weighting, not the rates
-# themselves). Parameters/Intermediate/historical_secondary_flows.csv
-# (extended by Scripts/02-HistoricalStock/07-HistoricalSecondaryFlows.R
-# Step 7 to also export waste_Mt/recovered_Mt) already carries the real
-# mass-based ratio: recovered_Mt = MISO waste x the implied recycling rate
-# (wedge/waste), i.e. genuine recovered-outflow mass, not a literature
-# estimate. CAVEAT: MISO's waste series is held flat 2017-2024 (bridge-year
-# convention) and the reconstruction is flagged by 02-HistoricalStock/07's own diagnostics as
-# noisy/small for non-metallic minerals -- some regions may come out near 0%
-# for panel d; that's the honest number given available data, not a bug.
-
-secondary_flows_2024 <- readr::read_csv(
-  "Parameters/Intermediate/historical_secondary_flows.csv",
-  show_col_types = FALSE
+# Star, panels c/d: today's (2024) recycling / downcycling rate = the regional
+# table the simulation starts from (recycling_now, see Load data), pooled over
+# regions and the four metals (downcycling: over regions) with the same weights
+# as the run values (pool_recycling_rates())
+recycling_world_2024 <- pool_recycling_rates(
+  recycling_now |> dplyr::filter(material_group != "nonmetallic_minerals") |> dplyr::rename(rate = rate_now),
+  recycling_pool_weights
 ) |>
-  dplyr::filter(year == 2024)
-
-recycling_world_2024 <- secondary_flows_2024 |>
-  dplyr::filter(material_group == "metal_ores") |>
-  dplyr::summarise(rate = sum(recovered_Mt, na.rm = TRUE) / sum(waste_Mt, na.rm = TRUE)) |>
   dplyr::pull(rate)
 
-downcycling_world_2024 <- secondary_flows_2024 |>
-  dplyr::filter(material_group == "nonmetallic_minerals") |>
-  dplyr::summarise(rate = sum(recovered_Mt, na.rm = TRUE) / sum(waste_Mt, na.rm = TRUE)) |>
+downcycling_world_2024 <- pool_recycling_rates(
+  recycling_now |> dplyr::filter(material_group == "nonmetallic_minerals") |> dplyr::rename(rate = rate_now),
+  recycling_pool_weights
+) |>
   dplyr::pull(rate)
 
 # Star, panels c/d (metal/mineral STOCK intensity): mean over 2019-2024 of the
@@ -820,15 +828,53 @@ fossil_region_2024 <- dmc_region_hist |>
   dplyr::mutate(panel = "b") |>
   dplyr::select(region, panel, y_var)
 
-secondary_flows_region_2024 <- secondary_flows_2024 |> dplyr::mutate(rate = recovered_Mt / waste_Mt)
+# Panels c/d: each region's table rates, pooled over the four metals (downcycling:
+# the region's table rate), same weights as the star
+metal_region_2024 <- pool_recycling_rates(
+  recycling_now |> dplyr::filter(material_group != "nonmetallic_minerals") |> dplyr::rename(rate = rate_now),
+  recycling_pool_weights,
+  "region"
+) |>
+  dplyr::transmute(region, y_var = rate, panel = "c")
 
-metal_region_2024 <- secondary_flows_region_2024 |>
-  dplyr::filter(material_group == "metal_ores") |>
-  dplyr::transmute(region = Region, y_var = rate, panel = "c")
+nonmet_region_2024 <- pool_recycling_rates(
+  recycling_now |> dplyr::filter(material_group == "nonmetallic_minerals") |> dplyr::rename(rate = rate_now),
+  recycling_pool_weights,
+  "region"
+) |>
+  dplyr::transmute(region, y_var = rate, panel = "d")
 
-nonmet_region_2024 <- secondary_flows_region_2024 |>
-  dplyr::filter(material_group == "nonmetallic_minerals") |>
-  dplyr::transmute(region = Region, y_var = rate, panel = "d")
+# Checks: downcycling points = table values; each metal point inside the range of
+# the region's four metal rates; world stars inside the range of the region points
+recycling_now_range <- recycling_now |>
+  dplyr::filter(material_group != "nonmetallic_minerals") |>
+  dplyr::group_by(region) |>
+  dplyr::summarise(lo = min(rate_now), hi = max(rate_now), .groups = "drop") |>
+  dplyr::inner_join(metal_region_2024, by = "region")
+cat("  Rows of the regional table that are not model regions (not used):", paste(setdiff(recycling_now$region, recycling_pool_weights$region), collapse = "; "), "\n")
+stopifnot(
+  all(recycling_pool_weights$region %in% recycling_now$region),
+  nrow(metal_region_2024) == dplyr::n_distinct(recycling_pool_weights$region),
+  nrow(nonmet_region_2024) == dplyr::n_distinct(recycling_pool_weights$region),
+  all(abs(
+    nonmet_region_2024$y_var -
+      recycling_now$rate_now[recycling_now$material_group == "nonmetallic_minerals"][match(
+        nonmet_region_2024$region,
+        recycling_now$region[recycling_now$material_group == "nonmetallic_minerals"]
+      )]
+  ) < 1e-12),
+  all(recycling_now_range$y_var >= recycling_now_range$lo - 1e-12, recycling_now_range$y_var <= recycling_now_range$hi + 1e-12),
+  recycling_world_2024 >= min(metal_region_2024$y_var), recycling_world_2024 <= max(metal_region_2024$y_var),
+  downcycling_world_2024 >= min(nonmet_region_2024$y_var), downcycling_world_2024 <= max(nonmet_region_2024$y_var)
+)
+cat(sprintf("  Today's rates (regional table, pooled): metals recycling %.1f%%, downcycling %.1f%%\n", 100 * recycling_world_2024, 100 * downcycling_world_2024))
+print(
+  recycling_now_range |>
+    dplyr::transmute(region, metals_lowest = lo, metals_pooled = y_var, metals_highest = hi) |>
+    dplyr::left_join(nonmet_region_2024 |> dplyr::transmute(region, downcycling = y_var), by = "region") |>
+    dplyr::mutate(dplyr::across(-region, \(x) round(100 * x, 1))) |>
+    as.data.frame()
+)
 
 # World assumption-midpoint anchor (panels e/f) -- ore grade and lifetime have
 # no real 2024 empirical calibration anywhere in the live pipeline (no region
@@ -901,19 +947,13 @@ metal_mass_by_type <- results_target |>
   tidyr::pivot_wider(names_from = material_group, values_from = mass_Mt, values_fill = 0)
 
 # Y (panels c/d, replacing Fig3_dots's secondary-share axis): each run's
-# recycling rate (metals) / downcycling rate (minerals) = world rate achieved
-# at FORECAST_END (recovered / end-of-life waste over regions; see Load data).
-# The endpoint the simulation applies is region-specific (never below the
-# region's 2024 rate), so the world achieved rate is the one rate per run.
+# recycling rate (metals) / downcycling rate (minerals) = the run's FORECAST_END
+# rate by region x metal (the simulation's mapping), pooled over regions and the
+# four metals (downcycling: over regions) with the 2024 end-of-life outflow
+# weights -- the same pooling as the star and the region points (see Load data).
 
 x_metals_recyc <- mc_input_matrix |>
-  dplyr::transmute(
-    run_id,
-    recycling_fe = recycling_fe_real,
-    recycling_nonfe = recycling_nonfe_real, # pooled Cu / Al / other (see Load data)
-    x = (recycling_fe + recycling_nonfe) / 2,
-    material = "Metal ores"
-  ) |>
+  dplyr::transmute(run_id, x = recycling_metals_real, material = "Metal ores") |>
   dplyr::select(run_id, x, material)
 
 x_minerals_downcyc <- mc_input_matrix |>
@@ -2744,7 +2784,7 @@ p_nonmet_lt <- ggplot(panel_nonmet_lt_contour_df, aes(x = x_var, y = y_var)) +
 ## X = 2060 in-use stock per $ GDP (kg/$), Y = the run's target recycling /
 ## downcycling rate (same decoding as x_metals_recyc / x_minerals_downcyc),
 ## fill + contour = that material's own total primary-consumption CAGR:
-##   o) mean Fe/non-Fe recycling vs metal stock intensity (z = metal ores CAGR)
+##   o) pooled metal recycling vs metal stock intensity (z = metal ores CAGR)
 ##   p) downcycling vs mineral stock intensity          (z = minerals CAGR)
 ## plus S17 row 4 (lifetime vs stock intensity) and S17b (Fe / non-Fe ore
 ## grade vs stock intensity, recycling, lifetime). Same GAM/grid/contour recipe
@@ -2754,8 +2794,8 @@ p_nonmet_lt <- ggplot(panel_nonmet_lt_contour_df, aes(x = x_var, y = y_var)) +
 recyc_fe_nonfe <- mc_input_matrix |>
   dplyr::transmute(
     run_id,
-    recycling_fe = recycling_fe_real, # world rate achieved at FORECAST_END (see Load data)
-    recycling_nonfe = recycling_nonfe_real # pooled Cu / Al / other (see Load data)
+    recycling_fe = recycling_fe_real, # FORECAST_END rate pooled over regions (see Load data)
+    recycling_nonfe = recycling_nonfe_real # pooled over regions and Cu / Al / other (see Load data)
   )
 
 stock_int_by_metal <- results |>

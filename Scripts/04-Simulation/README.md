@@ -1,6 +1,6 @@
 # 04-Simulation
 
-Monte Carlo simulation with Latin hypercube sampling: `N_RUNS` = 1,000 runs, each with one draw of every uncertain parameter. It projects global material consumption, 2025-2060, by region (8), material and end use. Each run combines:
+Monte Carlo simulation with Latin hypercube sampling: `N_RUNS` = 10,000 runs, each with one draw of every uncertain parameter. It projects global material consumption, 2025-2060, by region (8), material and end use. Each run combines:
 
 - **Flow materials** (biomass, fossil fuels), Kaya identity: M = M_2024 × population index × GDP-per-capita index × intensity index.
 - **Gold ore**: a flow with fixed 2024 world intensity per world GDP (M_r = M_2024,r × world GDP index; regional 2024 shares held), reported inside metal ores.
@@ -17,7 +17,7 @@ Run order: `01-Sampling.R` → `02-PowerSector.R` → `03-RunSimulations.R` → 
 No calculations. Holds every model constant and reads the sampling ranges from Excel.
 
 - Years: `BASE_YEAR = 2024`; `TARGET_YEAR = FORECAST_END` (2060; intensity and ore-grade convergence, fixed for every run); `SNAPSHOT_YEARS`.
-- Run control: `N_RUNS = 1000`, `GLOBAL_SEED`, `SSP_SHARE_TOL`.
+- Run control: `N_RUNS = 10000`, `GLOBAL_SEED`, `SSP_SHARE_TOL`.
 - Scalar parameters (`MC_PARAM_NAMES`), read from `Inputs/MC_Assumptions.xlsx` sheet `Parameters` as `<NAME>_MIN/_CENTRAL/_MAX`. The script stops and names any missing row.
   - recovery: recycling rate of Fe, Cu, Al and other non-Fe; downcycling rate; convergence year
   - room for secondary minerals: maximum secondary share (buildings/civil, roads); concrete shares (buildings, civil); aggregate share of concrete; granular share of roads

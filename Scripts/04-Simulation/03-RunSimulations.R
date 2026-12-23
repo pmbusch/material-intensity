@@ -45,6 +45,9 @@
 ##             world GDP/cap growth is closest to the run's target -- see STEP 4)
 ## Also: <output folder>/mc_ssp_assignment.csv (one row per run: target and
 ##   achieved world GDP/cap growth, world population growth, blend, label)
+## Also: Parameters/Simulation/recycling_pool_weights.csv (2024 end-of-life outflow
+##   by region x material group: weights to pool recycling / downcycling rates
+##   over regions and metals in the figures, pool_recycling_rates())
 ##
 ## Intensity endpoints (biomass: per-capita endpoints) are region-specific: endpoint = int_2024 * ratio, with
 ## ratio = min + u * (max - min) from each region's own bounds (01-Sampling.R),
@@ -68,7 +71,7 @@
 ## Power sector (inputs from 02-PowerSector.R; no new sampled parameters):
 ##   the run's coal/gas/oil draws -> fossil index -> bracketing scenarios of one
 ##   reference model (POWER_REFERENCE_MODEL, any SSP) -> capacity path (GW) per
-##   region x tech and 2060 warming;
+##   region x tech;
 ##   batteries = BATTERY_GWH_PER_GW x (PV + wind) GW + EV pack kWh x BEV stock
 ##   (million vehicles; oil index among EV_REFERENCE_MODEL scenarios). One DSM per technology
 ##   (fixed lifetimes), materials = units x fixed t/unit, reported as 4 extra
@@ -78,7 +81,7 @@
 ##   power-sector stock is carved out of the civil-engineering base stock
 ##   (EV battery part: vehicles).
 ##   Extra outputs (<output folder>): mc_power_capacity.csv, mc_power_materials.csv,
-##   mc_power_run_link.csv (run fossil index + 2060 warming), mc_power_run_brackets.csv
+##   mc_power_run_link.csv (run fossil index), mc_power_run_brackets.csv
 ## =============================================================================
 
 source("Scripts/00-Libraries.R", encoding = "UTF-8")
@@ -160,23 +163,33 @@ nonmet_bounds <- intensity_2024 |> filter(material_group == "nonmetallic_mineral
 
 # Recycling rates (collection/EOL fraction) per stock metal: Fe and other non-Fe
 # Fe from Recycling_rate_Fe; Cu, Al and other non-Fe from their EOL-RR columns
-recycling_raw <- readxl::read_excel(RECYCLING_FILE, sheet = "Recycling_EOL") |>
-  dplyr::filter(!stringr::str_detect(Region, "—"))
-if (!"OtherNonFE EOL-RR" %in% names(recycling_raw)) {
-  stop("Recycling_Assumptions.xlsx (sheet Recycling_EOL) is missing column OtherNonFE EOL-RR")
-}
+# (read_recycling_now(), Scripts/00-Functions/recycling_functions.R: the same
+# table the figures use)
+recycling_now <- read_recycling_now(RECYCLING_FILE)
 recycling_now_metal <- list(
-  metal_fe = recycling_raw |> dplyr::select(region = Region, rate_now = Recycling_rate_Fe),
-  metal_cu = recycling_raw |> dplyr::select(region = Region, rate_now = `Copper EOL-RR`),
-  metal_al = recycling_raw |> dplyr::select(region = Region, rate_now = `Aluminum EOL-RR`),
-  metal_othernonfe = recycling_raw |> dplyr::select(region = Region, rate_now = `OtherNonFE EOL-RR`)
+  metal_fe = recycling_now |> dplyr::filter(material_group == "metal_fe") |> dplyr::select(region, rate_now),
+  metal_cu = recycling_now |> dplyr::filter(material_group == "metal_cu") |> dplyr::select(region, rate_now),
+  metal_al = recycling_now |> dplyr::filter(material_group == "metal_al") |> dplyr::select(region, rate_now),
+  metal_othernonfe = recycling_now |> dplyr::filter(material_group == "metal_othernonfe") |> dplyr::select(region, rate_now)
 )
 
 # Downcycling (non-metallic minerals): one 2024 anchor per region, shared by the
 # four giving/receiving sectors (residential, non-residential, civil engineering, roads)
-downcycling_now <- readxl::read_excel(RECYCLING_FILE, sheet = "Downcycling") |>
-  dplyr::select(region = Region, rate_now = `Downcycling rate`) |>
-  dplyr::filter(!stringr::str_detect(region, "—"))
+downcycling_now <- recycling_now |> dplyr::filter(material_group == "nonmetallic_minerals") |> dplyr::select(region, rate_now)
+
+# Weights to pool rates over regions and metals (pool_recycling_rates(), figures):
+# 2024 end-of-life outflow of the base year by region x metal (metal mass); by
+# region for non-metallic minerals (the four sectors that downcycle)
+recycling_pool_weights <- readr::read_csv("Parameters/Intermediate/flow_trajectory_subenduse.csv", show_col_types = FALSE) |>
+  dplyr::filter(
+    year == 2024L,
+    material %in% names(METAL_KEYS) |
+      (material == "Non-metallic minerals" & sub_use %in% c("residential", "non_residential", "civil_engineering", "roads"))
+  ) |>
+  dplyr::mutate(material_group = dplyr::if_else(material %in% names(METAL_KEYS), unname(METAL_KEYS[material]), "nonmetallic_minerals")) |>
+  dplyr::group_by(region = Region, material_group) |>
+  dplyr::summarise(outflow_2024_Mt = sum(pmax(0, outflow_Mt), na.rm = TRUE), .groups = "drop")
+readr::write_csv(recycling_pool_weights, "Parameters/Simulation/recycling_pool_weights.csv")
 
 # Region-specific intensity ratio bounds (endpoint / 2024), built in 01-Sampling.R:
 #   flows  -> per region x SSP (ScenarioMIP R10 bounds, GDP-weighted to model regions)
@@ -830,41 +843,13 @@ run_ev_weights <- bind_rows(
 stopifnot(all(abs(tapply(run_ev_weights$w, paste(run_ev_weights$run_id, run_ev_weights$region), sum) - 1) < 1e-9))
 ev_w_by_run <- split(run_ev_weights, run_ev_weights$run_id)
 
-# World bracket -> 2060 median warming (power reference model's scenarios)
-run_power_world <- run_fossil_side |>
+# World fossil index per run: regional index weighted to the world, blended over
+# the run's two SSPs (warming is not computed here: Figure 4 - Climate - PrepareData.R)
+run_power_link <- run_fossil_side |>
   group_by(run_id, side, ssp, side_share) |>
   summarise(fossil_index = sum(world_weight * fossil_index), .groups = "drop") |>
-  cross_join(
-    power_scenarios |>
-      filter(!is.na(t_2060), scen_id %in% power_ref_scen) |>
-      dplyr::select(scen_id, scen_index = fossil_index_world, t_2060)
-  ) |>
-  group_by(run_id, side, ssp, side_share, fossil_index) |>
-  summarise(
-    scen_lo = if (any(scen_index <= fossil_index)) {
-      scen_id[scen_index <= fossil_index][which.max(scen_index[scen_index <= fossil_index])]
-    } else {
-      scen_id[which.min(scen_index)]
-    },
-    scen_hi = if (any(scen_index >= fossil_index)) {
-      scen_id[scen_index >= fossil_index][which.min(scen_index[scen_index >= fossil_index])]
-    } else {
-      scen_id[which.max(scen_index)]
-    },
-    idx_lo = scen_index[scen_id == scen_lo],
-    idx_hi = scen_index[scen_id == scen_hi],
-    t_lo = t_2060[scen_id == scen_lo],
-    t_hi = t_2060[scen_id == scen_hi],
-    .groups = "drop"
-  ) |>
-  mutate(
-    w_hi = if_else(idx_hi > idx_lo, (fossil_index - idx_lo) / (idx_hi - idx_lo), 0),
-    t_side = t_lo + w_hi * (t_hi - t_lo)
-  )
-
-run_power_link <- run_power_world |>
   group_by(run_id) |>
-  summarise(fossil_index_world = sum(side_share * fossil_index), t_2060 = sum(side_share * t_side), .groups = "drop")
+  summarise(fossil_index_world = sum(side_share * fossil_index), .groups = "drop")
 stopifnot(nrow(run_power_link) == N_RUNS)
 
 cat(
@@ -932,11 +917,7 @@ make_recycling_traj <- function(recycling_now, G_col) {
     tidyr::crossing(run_id = seq_len(N_RUNS)) |>
     left_join(u_df, by = "run_id") |>
     left_join(recyc_conv_yr, by = "run_id") |>
-    mutate(
-      mid_r = pmax(G_central, rate_now),
-      hi_r = pmax(G_max, rate_now),
-      recycling_endpoint = if_else(u < 0.5, rate_now + 2 * u * (mid_r - rate_now), mid_r + 2 * (u - 0.5) * (hi_r - mid_r))
-    )
+    mutate(recycling_endpoint = recycling_endpoint(rate_now, u, G_central, G_max)) # Scripts/00-Functions/recycling_functions.R
   ep |>
     tidyr::crossing(year = YEARS_DSM) |>
     mutate(
@@ -1834,18 +1815,6 @@ print(
     ) |>
     as.data.frame()
 )
-cat(
-  "  Run",
-  FORECAST_END,
-  "warming (bracket + SSP blend):",
-  round(min(run_power_link$t_2060), 2),
-  "-",
-  round(max(run_power_link$t_2060), 2),
-  "°C | cor(fossil index, warming):",
-  round(cor(run_power_link$fossil_index_world, run_power_link$t_2060), 3),
-  "\n"
-)
-
 # Check 4: no negative stocks (counted per chunk in STEP 6)
 cat("\n  [Check 4] Negative in-use stock rows:", n_neg_stock, "| negative capacity rows:", n_neg_cap, "\n")
 if (n_neg_stock + n_neg_cap > 0) {

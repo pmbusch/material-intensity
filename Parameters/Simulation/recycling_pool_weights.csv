@@ -1,0 +1,41 @@
+region,material_group,outflow_2024_Mt
+East Asia,metal_al,4.017407297317156
+East Asia,metal_cu,1.726184826434249
+East Asia,metal_fe,225.69932171012672
+East Asia,metal_othernonfe,4.1635706644405825
+East Asia,nonmetallic_minerals,3423.1641004867442
+Europe & Russia,metal_al,5.606529193901864
+Europe & Russia,metal_cu,2.739667551146832
+Europe & Russia,metal_fe,163.68880201888638
+Europe & Russia,metal_othernonfe,7.321567705607123
+Europe & Russia,nonmetallic_minerals,4260.639658499712
+Latin America,metal_al,5.3105800861312025
+Latin America,metal_cu,2.19993821137402
+Latin America,metal_fe,20.629098261085446
+Latin America,metal_othernonfe,5.1295207907161355
+Latin America,nonmetallic_minerals,714.1682428657507
+Middle East & North Africa,metal_al,0.634474751358625
+Middle East & North Africa,metal_cu,0.2654702133724023
+Middle East & North Africa,metal_fe,32.231661506176735
+Middle East & North Africa,metal_othernonfe,0.6388537896102994
+Middle East & North Africa,nonmetallic_minerals,829.817819557001
+North America,metal_al,11.236115970546777
+North America,metal_cu,5.40117755173942
+North America,metal_fe,70.2523431191963
+North America,metal_othernonfe,14.023918239915574
+North America,nonmetallic_minerals,2537.6162243472468
+Oceania,metal_al,1.411143036078457
+Oceania,metal_cu,0.597091094253457
+Oceania,metal_fe,8.884076746560025
+Oceania,metal_othernonfe,1.4338047640370801
+Oceania,nonmetallic_minerals,89.21045482676388
+South Asia,metal_al,0.3137421881498325
+South Asia,metal_cu,0.1309607967039204
+South Asia,metal_fe,35.667425047574625
+South Asia,metal_othernonfe,0.3180951075930182
+South Asia,nonmetallic_minerals,687.5770520759972
+Sub-Saharan Africa,metal_al,2.8123788658631663
+Sub-Saharan Africa,metal_cu,1.1440031884383823
+Sub-Saharan Africa,metal_fe,6.860960694955511
+Sub-Saharan Africa,metal_othernonfe,2.689957336528551
+Sub-Saharan Africa,nonmetallic_minerals,239.4397437567507
