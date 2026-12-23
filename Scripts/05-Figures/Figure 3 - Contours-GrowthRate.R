@@ -1381,7 +1381,7 @@ dominant_labels_d <- panel_d_contour_df |>
 
 # Axis display ranges: the raw MC range (x_rng_*/y_rng_*, already computed
 # above for the contour grids), extended on Y to always include the world
-# star (every panel) and, for panels a-d, on X to always include East Asia
+# star (main-figure panels only; not the Extended Data panels) and, for panels a-d, on X to always include East Asia
 # and South Asia (the fastest-growing regions) when SHOW_REGION_POINTS is
 # TRUE -- other region points are dropped instead of shown if they still fall
 # more than 10% outside that extended range. Panels e/f never show region
@@ -1404,14 +1404,24 @@ if (star_df$y_var[star_df$panel == "b"] >= y_rng_b[2]) {
   y_disp_rng_b[2] <- y_disp_rng_b[2] + 0.05 * diff(y_disp_rng_b)
 }
 STAR_B_LABEL_DIR <- if (star_df$y_var[star_df$panel == "b"] > y_disp_rng_b[2] - 0.25 * diff(y_disp_rng_b)) -1 else 1
+# Panel b: the displayed range above the fitted grid (star and its headroom) is
+# filled by extrapolating the same GAM surface up to the top of the panel
+# (clipped to the observed growth range, as the rest of the grid)
+if (y_disp_rng_b[2] > max(grid_b_df$y_var)) {
+  grid_b_df <- expand.grid(x_var = unique(grid_b_df$x_var), y_var = seq(min(grid_b_df$y_var), y_disp_rng_b[2], length.out = 100))
+  grid_b_df$z_var <- predict(gam_b, newdata = grid_b_df)
+  grid_b_df$z_var <- pmin(pmax(grid_b_df$z_var, z_obs_rng_b[1]), z_obs_rng_b[2])
+}
+# Panels of the Extended Data figures (c, d, e_fe, e_nonfe): the axis is the range
+# of the runs only; a star outside it does not extend the axis
 x_disp_rng_c <- GDP_X_LIM
-y_disp_rng_c <- range(c(y_rng_c, star_df$y_var[star_df$panel == "c"]))
+y_disp_rng_c <- y_rng_c
 x_disp_rng_d <- GDP_X_LIM
-y_disp_rng_d <- range(c(y_rng_d, star_df$y_var[star_df$panel == "d"]))
+y_disp_rng_d <- y_rng_d
 x_disp_rng_e_fe <- GDP_X_LIM
-y_disp_rng_e_fe <- range(c(y_rng_e_fe, star_df$y_var[star_df$panel == "e_fe"]))
+y_disp_rng_e_fe <- y_rng_e_fe
 x_disp_rng_e_nonfe <- GDP_X_LIM
-y_disp_rng_e_nonfe <- range(c(y_rng_e_nonfe, star_df$y_var[star_df$panel == "e_nonfe"]))
+y_disp_rng_e_nonfe <- y_rng_e_nonfe
 x_disp_rng_f_bldg <- GDP_X_LIM
 y_disp_rng_f_bldg <- range(c(y_rng_f_bldg, star_df$y_var[star_df$panel == "f_bldg"]))
 x_disp_rng_f_civil <- GDP_X_LIM
@@ -2684,10 +2694,11 @@ if (USE_COMMON_FILL_SCALE) {
   FILL_SCALE_NONMET_LT <- FILL_SCALE_COMMON
 }
 
-x_disp_rng_metals_lt <- range(c(x_rng_metals_lt, metal_lt_star))
-y_disp_rng_metals_lt <- range(c(y_rng_metals_lt, recycling_world_2024))
-x_disp_rng_nonmet_lt <- range(c(x_rng_nonmet_lt, nonmet_lt_star))
-y_disp_rng_nonmet_lt <- range(c(y_rng_nonmet_lt, downcycling_world_2024))
+# Extended Data panels: range of the runs only (a star outside does not extend the axis)
+x_disp_rng_metals_lt <- x_rng_metals_lt
+y_disp_rng_metals_lt <- y_rng_metals_lt
+x_disp_rng_nonmet_lt <- x_rng_nonmet_lt
+y_disp_rng_nonmet_lt <- y_rng_nonmet_lt
 
 p_metals_lt <- ggplot(panel_metals_lt_contour_df, aes(x = x_var, y = y_var)) +
   geom_raster(data = grid_metals_lt_df, aes(x = x_var, y = y_var, fill = z_var), inherit.aes = FALSE) +
@@ -2944,8 +2955,9 @@ for (sp in row4_specs) {
     )
   }
 
-  x_disp_r4 <- range(c(x_rng_r4, sp$star$x_var))
-  y_disp_r4 <- range(c(y_rng_r4, sp$star$y_var))
+  # Range of the runs only (a star outside does not extend the axis)
+  x_disp_r4 <- x_rng_r4
+  y_disp_r4 <- y_rng_r4
   star_r4 <- if (is.null(sp$star)) tibble::tibble(x_var = numeric(), y_var = numeric()) else sp$star
 
   p_row4[[sp$tag]] <- ggplot(df_r4, aes(x = x_var, y = y_var)) +
