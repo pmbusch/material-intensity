@@ -8,13 +8,16 @@
 ##
 ## Outputs:
 ##   Parameters/Simulation/intensity_2024.csv      (region, material_group, mat_key, int_2024; kg/$ PPP;
-##     int_2024_pc: kg per person, biomass rows only -- biomass is sampled per capita)
+##     int_2024_pc: kg per person, biomass rows only -- the biomass bounds are per person)
 ##   Parameters/Simulation/mc_input_matrix.csv
 ##     columns: run_id, ssp_u, <one column per sampled parameter, all in [0,1]>;
 ##     lifetimes: lifetime_mean_<sub_use> and lifetime_k_<sub_use>, one draw per sub_use (8 each)
-##   Parameters/Simulation/flow_ratio_bounds.csv   (region, material_group, mat_key, ssp, ratio_min, ratio_max)
+##   Parameters/Simulation/flow_ratio_bounds.csv   (region, material_group, mat_key, ssp, ratio_min, ratio_max,
+##     ratio_p05, ratio_p95; fossil fuels: intensity ratio by SSP; biomass: change in use per person,
+##     pooled over SSPs, ssp = NA)
 ##   Parameters/Simulation/stock_ratio_bounds.csv  (region, material_group, mat_key, ratio_min, ratio_max)
-##   Parameters/Simulation/r10_region_weights.csv  (region, r10, weight = share of region's 2024 GDP in r10, gdp)
+##   Parameters/Simulation/r10_region_weights.csv  (region, r10, weight = share of region's 2024 GDP in r10, gdp,
+##     weight_pop = share of the region's 2024 population in r10)
 ##   Parameters/Simulation/intensity_world_bounds.csv (param, bound_min, bound_max, int_2024, unit; world kg/$,
 ##     2024-GDP-weighted; biomass: world kg per person, 2024-population-weighted -- display only,
 ##     for figures that express a draw u in real units)
@@ -81,7 +84,7 @@ pop_2024 <- readr::read_csv("Parameters/UN-Population/population_region_historic
   dplyr::select(region = Region, population)
 
 # Mt x 1e9 kg/Mt / $ = kg/$; biomass also per capita (kg per person): the
-# sampled biomass ratios are per capita (FLOW_VAR_MAP, Step 1)
+# biomass bounds are the change in use per person (FLOW_VAR_MAP, Step 1)
 intensity_2024 <- dplyr::bind_rows(mass_2024_flow, mass_2024_stock) |>
   dplyr::inner_join(gdp_2024, by = "region") |>
   dplyr::inner_join(pop_2024, by = "region") |>
@@ -111,11 +114,15 @@ write_csv(intensity_2024, "Parameters/Simulation/intensity_2024.csv")
 
 cat("Step 1: flow-intensity ratio bounds from ScenarioMIP summary\n")
 
-# ScenarioMIP variable -> model flow material key (other_biomass,
-# other_fossil stay fixed at 2024; Crop Residues follows crops in 03-RunSimulations.R).
-# Fossil fuels: primary energy per GDP (Resource|Extraction fails the guard in
-# 03-SSP Trajectories/03-compute_metrics.R and is not used).
-# Biomass: per capita (crops, livestock, roundwood per person), not per GDP.
+# ScenarioMIP variable -> model flow material key (in 03-RunSimulations.R Crop
+# Residues follow crops, Other fossil fuels follow oil, Other biomass stays
+# constant per person).
+# Fossil fuels: primary energy per GDP, bounds by SSP (Resource|Extraction fails
+# the guard in 03-SSP Trajectories/03-compute_metrics.R and is not used).
+# Biomass: change in use per person (crops, livestock, roundwood), bounds pooled
+# over SSPs (ssp = NA) -- per person it barely responds to income, so it is
+# sampled independently of GDP; 03-RunSimulations.R divides the sampled change
+# by the run's GDP-per-capita index to get the intensity ratio.
 FLOW_VAR_MAP <- c(
   "pe_coal_gdp" = "coal",
   "pe_oil_gdp" = "oil",
@@ -133,14 +140,19 @@ FLOW_GROUP <- c(
   "grazed_biomass" = "biomass"
 )
 
-# Fixed (post-fix) Min/Max of the 2060/2025 ratio per R10 region x SSP
-ratio_r10 <- readr::read_csv("Parameters/IIASA-Trajectories/summary_ratio_2060_2025.csv", show_col_types = FALSE) |>
-  dplyr::filter(Variable %in% names(FLOW_VAR_MAP), Region != "World") |>
-  dplyr::transmute(mat_key = unname(FLOW_VAR_MAP[Variable]), r10 = Region, ssp = SSP, ratio_min = Min, ratio_max = Max)
-
-# Keep only sampled SSPs (SSP_SAMPLED, 00-CommonParameters.R; SSP4 excluded).
-# If SSP4 is re-added, its rows already carry SSP2 bounds (08-summary_ratio.R Fix 2).
-ratio_r10 <- ratio_r10 |> dplyr::filter(ssp %in% SSP_SAMPLED)
+# Fixed (post-fix) Min/Max of the 2060/2025 ratio per R10 region (08-summary_ratio.R).
+# Fossil fuels: per SSP, only sampled SSPs (SSP_SAMPLED, 00-CommonParameters.R;
+# SSP4 excluded -- if re-added, its rows already carry SSP2 bounds).
+# Biomass: pooled over SSPs. 5th/95th percentiles kept for the report below.
+ratio_r10 <- dplyr::bind_rows(
+  readr::read_csv("Parameters/IIASA-Trajectories/summary_ratio_2060_2025.csv", show_col_types = FALSE) |>
+    dplyr::filter(SSP %in% SSP_SAMPLED) |>
+    dplyr::rename(ssp = SSP, P05 = CI90_Lo, P95 = CI90_Hi),
+  readr::read_csv("Parameters/IIASA-Trajectories/summary_ratio_pc_pooled_2060_2025.csv", show_col_types = FALSE)
+) |>
+  dplyr::mutate(mat_key = unname(FLOW_VAR_MAP[Variable]), material_group = unname(FLOW_GROUP[mat_key])) |>
+  dplyr::filter(!is.na(mat_key), Region != "World", (material_group == "biomass") == is.na(ssp)) |>
+  dplyr::select(material_group, mat_key, r10 = Region, ssp, ratio_min = Min, ratio_max = Max, ratio_p05 = P05, ratio_p95 = P95)
 
 # Country 2024 GDP (World Bank PPP, constant 2021 intl $ -- same source as gdp_region.csv;
 # weights are shares, so the price base does not matter);
@@ -165,7 +177,13 @@ country_r10 <- readxl::read_excel("Inputs/Dict_Countries.xlsx", sheet = "R10_Agg
     readxl::read_excel("Inputs/Dict_Countries.xlsx", sheet = "UNEP_Agg") |> dplyr::select(UNEP_Name = UNEP_name, ISO3),
     by = "UNEP_Name"
   ) |>
-  dplyr::left_join(gdp_country_2024 |> dplyr::select(ISO3, gdp, gdp_year = year), by = "ISO3")
+  dplyr::left_join(gdp_country_2024 |> dplyr::select(ISO3, gdp, gdp_year = year), by = "ISO3") |>
+  dplyr::left_join(
+    readr::read_csv("Parameters/UN-Population/population_country_historical.csv", show_col_types = FALSE) |>
+      dplyr::filter(year == BASE_YEAR) |>
+      dplyr::select(ISO3, population),
+    by = "ISO3"
+  )
 
 country_dropped <- country_r10 |>
   dplyr::filter(is.na(Region) | Region == "NA" | is.na(IIASA_R10) | IIASA_R10 == "NA" | is.na(gdp))
@@ -178,41 +196,52 @@ cat(
 )
 cat("  Countries using GDP of a year < 2024:", sum(country_r10$gdp_year < 2024L, na.rm = TRUE), "\n")
 
-# Weight = share of each model region's 2024 GDP falling in each R10 region
+cat("  Countries in the weights without 2024 population:", sum(is.na(country_r10$population) & !country_r10$UNEP_Name %in% country_dropped$UNEP_Name), "\n")
+
+# Weight = share of each model region's 2024 GDP falling in each R10 region;
+# weight_pop = the same with population (biomass bounds are per person)
 r10_weights <- country_r10 |>
   dplyr::anti_join(country_dropped |> dplyr::select(UNEP_Name), by = "UNEP_Name") |>
   dplyr::group_by(region = Region, r10 = IIASA_R10) |>
-  dplyr::summarise(gdp = sum(gdp), .groups = "drop") |>
+  dplyr::summarise(gdp = sum(gdp), population = sum(population, na.rm = TRUE), .groups = "drop") |>
   dplyr::group_by(region) |>
-  dplyr::mutate(weight = gdp / sum(gdp)) |>
+  dplyr::mutate(weight = gdp / sum(gdp), weight_pop = population / sum(population)) |>
   dplyr::ungroup() |>
-  dplyr::select(region, r10, weight, gdp) # gdp kept: 02-PowerSector.R splits R10 absolute capacity by GDP share
+  dplyr::select(region, r10, weight, gdp, weight_pop) # gdp kept: 02-PowerSector.R splits R10 absolute capacity by GDP share
 
 cat("\n  R10 -> model region weight matrix (rows sum to 1):\n")
 print(
   r10_weights |>
-    dplyr::select(-gdp) |>
+    dplyr::select(-gdp, -weight_pop) |>
     dplyr::mutate(weight = round(weight, 3), r10 = stringr::str_remove(r10, " \\(R10\\)")) |>
     tidyr::pivot_wider(names_from = r10, values_from = weight, values_fill = 0) |>
     as.data.frame()
 )
 
-# GDP-weighted average of R10 min and max separately, per material x SSP;
-# weights renormalised over the R10 cells present for that variable
+# Weighted average of the R10 bounds, per material (x SSP for fossil fuels):
+# weights = GDP shares for fossil fuels, population shares for biomass,
+# renormalised over the R10 cells present for that variable
 flow_ratio_bounds <- r10_weights |>
   dplyr::left_join(ratio_r10, by = "r10", relationship = "many-to-many") |>
   dplyr::filter(!is.na(ratio_min), !is.na(ratio_max)) |>
-  dplyr::group_by(region, mat_key, ssp) |>
+  dplyr::mutate(weight = dplyr::if_else(material_group == "biomass", weight_pop, weight)) |>
+  dplyr::group_by(region, material_group, mat_key, ssp) |>
   dplyr::summarise(
-    ratio_min = sum(weight * ratio_min) / sum(weight),
-    ratio_max = sum(weight * ratio_max) / sum(weight),
+    dplyr::across(c(ratio_min, ratio_max, ratio_p05, ratio_p95), \(x) sum(weight * x) / sum(weight)),
     weight_covered = sum(weight),
     .groups = "drop"
-  ) |>
-  dplyr::mutate(material_group = unname(FLOW_GROUP[mat_key])) |>
-  dplyr::select(region, material_group, mat_key, ssp, ratio_min, ratio_max, weight_covered)
+  )
 
 cat("\n  Flow bound cells:", nrow(flow_ratio_bounds), "| min weight covered:", round(min(flow_ratio_bounds$weight_covered), 3), "\n")
+
+cat("\n  Biomass bounds (2060/2025 change in use per person) with max/min > 4, and their 5th-95th percentile alternative (not used):\n")
+print(
+  flow_ratio_bounds |>
+    dplyr::filter(material_group == "biomass", ratio_max / ratio_min > 4) |>
+    dplyr::select(region, mat_key, ratio_min, ratio_max, ratio_p05, ratio_p95) |>
+    dplyr::mutate(dplyr::across(-c(region, mat_key), \(x) round(x, 2))) |>
+    as.data.frame()
+)
 
 
 # Step 2: Stock-intensity ratio bounds (MC_Assumptions.xlsx Stock_Bounds) ---------

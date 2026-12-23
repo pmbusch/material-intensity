@@ -33,7 +33,7 @@ lifetime_params <- read_excel("Inputs/MC_Assumptions.xlsx", sheet = "Lifetimes")
 
 # -- MC run control ------------------------------------------------------------
 # N_RUNS <- 10000L
-N_RUNS <- 300L # DEBUG
+N_RUNS <- 200L # DEBUG
 GLOBAL_SEED <- 12062026L
 # Max relative departure of any SSP's share of runs (by ssp_label) from an
 # equal split before 03-RunSimulations.R warns (0.5 = +/-50%)
@@ -87,11 +87,11 @@ for (i in seq_len(nrow(MC_PARAMS))) {
 # weight on model growth = (year - 2024) / (N + 1) -> 0.25, 0.5, 0.75, then 1.
 STOCK_GROWTH_BLEND_YRS <- 3L
 
-# Stock-intensity ramp (03-RunSimulations.R STEP 5): starts at the slope that continues the
-# 2024 historical stock growth (historical stock log-growth minus the run's
-# 2025 GDP log-growth, per region x material x sub_use) instead of a flat start;
-# still reaches the sampled endpoint at target_year with zero slope (cubic
-# Hermite in log space; reduces to the smoothstep when that slope is 0).
+# -- Per-capita ceiling on construction stock ------------------------------------
+# Share of the ceiling (STOCK_PC_CAP_CONSTRUCTION, sampled) up to which stock per
+# person is untouched; above it the stock approaches the ceiling and flattens
+# (saturate_to_ceiling(), Scripts/00-Functions/path_functions.R)
+STOCK_PC_CAP_BEND_START <- 0.8
 
 # -- MC: lifetime sampling ranges (±20% around deterministic anchor) ----------
 # One row per sub_use (8): mean lifetime and Weibull shape are each drawn

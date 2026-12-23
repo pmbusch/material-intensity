@@ -26,9 +26,14 @@
 ## = SSP, each a tight cluster (World = thick black bar, then R10 regions as
 ## thin coloured bars). Regions labelled directly in the roundwood SSP3 cluster.
 ##
+## The per-capita biomass metrics are also summarised pooled over all SSPs, by
+## region (N, Min, Max, P05, P95; fix 1 applied): the bounds 01-Sampling.R uses
+## for biomass. Runs with a negative end value are dropped everywhere.
+##
 ## Input:  Parameters/IIASA-Trajectories/metrics_levels_raw.csv, metric_units.csv (from 03)
 ## Outputs:
 ##   Parameters/IIASA-Trajectories/summary_ratio_{END_YEAR}_{RATIO_BASE_YEAR}.csv
+##   Parameters/IIASA-Trajectories/summary_ratio_pc_pooled_{END_YEAR}_{RATIO_BASE_YEAR}.csv
 ##   Figures/Inputs/IIASA/Trajectories/GDP/SummaryRatio/summary_ratio_{END_YEAR}_{RATIO_BASE_YEAR}.png (+ SVG mirror)
 ## =============================================================================
 
@@ -68,12 +73,16 @@ summary_base <- metrics_levels_raw %>%
   filter(metric %in% GDP_METRICS, year == RATIO_BASE_YEAR) %>%
   dplyr::select(metric, region, model, family, ssp, value_base = value)
 
-summary_raw <- metrics_levels_raw %>%
+# Ratio of every individual run; a negative end value (one scenario reports
+# negative gas primary energy for Europe) is not a ratio and is dropped
+ratio_runs <- metrics_levels_raw %>%
   filter(metric %in% GDP_METRICS, year == END_YEAR) %>%
   dplyr::select(metric, region, model, family, ssp, value_end = value) %>%
   inner_join(summary_base, by = c("metric", "region", "model", "family", "ssp")) %>%
-  filter(value_base > 0) %>%
-  mutate(rel = value_end / value_base) %>%
+  filter(value_base > 0, value_end >= 0) %>%
+  mutate(rel = value_end / value_base)
+
+summary_raw <- ratio_runs %>%
   group_by(metric, region, ssp) %>%
   summarise(
     N = n(),
@@ -160,6 +169,46 @@ summary_ratio <- summary_fix %>%
 summary_file <- file.path(OUT_DIR, paste0("summary_ratio_", END_YEAR, "_", RATIO_BASE_YEAR, ".csv"))
 write_csv(summary_ratio, summary_file)
 cat("  Saved", summary_file, "(", nrow(summary_ratio), "rows )\n")
+
+
+# Step 4b: Per-capita biomass metrics pooled over all SSPs ------------------------
+# Biomass use per person barely responds to income across scenarios, so its
+# bounds are pooled over SSPs and sampled independently of GDP (01-Sampling.R).
+# Same rule as Step 3: a regional cell with Max > THRESHOLD takes the World cell.
+
+cat("\nSTEP 4b: Per-capita biomass ratios pooled over SSPs\n")
+
+summary_pc_pooled <- ratio_runs %>%
+  filter(metric %in% PC_METRICS) %>%
+  group_by(metric, region) %>%
+  summarise(
+    N = n(),
+    Min = min(rel), Max = max(rel),
+    P05 = quantile(rel, 0.05, names = FALSE), P95 = quantile(rel, 0.95, names = FALSE),
+    .groups = "drop"
+  ) %>%
+  mutate(Min_raw = Min, Max_raw = Max)
+
+summary_pc_pooled <- summary_pc_pooled %>%
+  left_join(
+    summary_pc_pooled %>% filter(region == "World") %>% dplyr::select(metric, W_Min = Min, W_Max = Max, W_P05 = P05, W_P95 = P95),
+    by = "metric"
+  ) %>%
+  mutate(
+    sub_world = region != "World" & Max > THRESHOLD,
+    Fix = if_else(sub_world, "world_substituted", NA_character_),
+    Min = if_else(sub_world, W_Min, Min),
+    Max = if_else(sub_world, W_Max, Max),
+    P05 = if_else(sub_world, W_P05, P05),
+    P95 = if_else(sub_world, W_P95, P95)
+  ) %>%
+  transmute(Variable = metric, Region = region, N, Min, Max, P05, P95, Min_raw, Max_raw, Fix) %>%
+  arrange(Variable, Region)
+
+print(summary_pc_pooled %>% mutate(across(c(Min, Max, P05, P95, Min_raw, Max_raw), \(x) round(x, 2))) %>% as.data.frame())
+pooled_file <- file.path(OUT_DIR, paste0("summary_ratio_pc_pooled_", END_YEAR, "_", RATIO_BASE_YEAR, ".csv"))
+write_csv(summary_pc_pooled, pooled_file)
+cat("  Saved", pooled_file, "(", nrow(summary_pc_pooled), "rows )\n")
 
 
 # Step 5: Range figure -- selected /GDP variables, semantic groups = columns ---

@@ -9,10 +9,11 @@
 ## Every other runner (03b-RunGroupSimulations.R) builds its own draws and calls
 ## this script with these two arguments, so there is one copy of the model.
 ##
-## Flow model:         fossil fuels (Kaya: population x GDP per capita x intensity
-##                     per GDP); biomass (population x consumption per capita,
-##                     no GDP term; "Other biomass" fixed per capita); gold ore
-##                     (metal_gold, fixed 2024 intensity per GDP)
+## Flow model:         biomass and fossil fuels, one equation: 2024 mass x
+##                     population index x GDP-per-capita index x intensity index
+##                     (FLOW_MATERIALS: crop residues follow crops, other fossil
+##                     fuels follow petroleum); gold ore (metal_gold, fixed 2024
+##                     intensity per GDP)
 ## Stock model (DSM):  metals (metal_fe, metal_cu, metal_al, metal_othernonfe)
 ##                     + nonmetallic_minerals
 ##                     8 sub_uses; intensity sampled at super_category level (4),
@@ -32,6 +33,7 @@
 ##   value: total_inflow_Mt, in_use_stock_Mt,
 ##          primary_consumption_Mt, secondary_supply_Mt,
 ##          new_additions_Mt, replacement_Mt, waste_Mt          (ore-equiv for metals)
+##          primary_consumption_Mt_raw  (primary_consumption_Mt before the UNEP 2024 factor)
 ##          primary_consumption_Mt_pure, secondary_supply_Mt_pure,
 ##          new_additions_Mt_pure, replacement_Mt_pure, waste_Mt_pure (metal mass)
 ##          secondary_spilled_Mt        (recovered surplus: pool beyond what demand can absorb)
@@ -49,24 +51,30 @@
 ##   by region x material group: weights to pool recycling / downcycling rates
 ##   over regions and metals in the figures, pool_recycling_rates())
 ##
-## Intensity endpoints (biomass: per-capita endpoints) are region-specific: endpoint = int_2024 * ratio, with
+## Paths: every sampled quantity (intensities, ore grades, recycling and
+## downcycling rates) moves from its 2024 value to its endpoint at a constant
+## annual rate (path_constant_rate(), Scripts/00-Functions/path_functions.R):
+## by TARGET_YEAR, recycling rates by the sampled recyc_convergence_yr.
+## Intensity endpoints are region-specific ratios to 2024:
 ## ratio = min + u * (max - min) from each region's own bounds (01-Sampling.R),
-## u shared by all regions; reached at target_year (smoothstep, log-linear).
-## Sampled flow intensities (crops, grazed biomass, wood, coal, gas, oil) leave
-## 2024 with the slope that continues the region's 2014-2024 growth of the flow,
-## lm(log(DMC_Mt) ~ year), net of the run's 2025 driver growth (Hermite start,
-## as stocks); the endpoint is unchanged. "Other biomass" (per capita) and
-## "Other fossil fuels" (per GDP) keep their 2024 value, also where the region's
-## 2024 DMC is negative (net exporter).
-## Target-stock growth blends from the historical 2024 rate into the Kaya rate
-## over STOCK_GROWTH_BLEND_YRS (00-Parameters.R) to avoid a seam jump in flows.
+## u shared by all regions. Biomass bounds are the change in use per person,
+## divided here by the run's GDP-per-capita index of the region in FORECAST_END;
+## "Other biomass" stays constant per person in FORECAST_END.
+## Target-stock growth blends from the historical 2024 rate into the model rate
+## over STOCK_GROWTH_BLEND_YRS (00-Parameters.R): without it the first-year
+## inflow jumps.
 ## Per-capita ceiling on construction stock (STOCK_PC_CAP_CONSTRUCTION, sampled,
-## t per person): per run x region, if the 2060 target stock of non-metallic
-## minerals in the four construction sub_uses per person exceeds
-## max(ceiling, the region's 2024 value), the 2060 stock-intensity ratio of
-## buildings and civil (minerals and metals) is scaled down by the same factor f.
+## t per person): per run x region, the stock of non-metallic minerals in the
+## four construction sub_uses per person is untouched up to
+## STOCK_PC_CAP_BEND_START x max(ceiling, the region's 2024 value); above it it
+## approaches the ceiling and flattens (saturate_to_ceiling()). The same yearly
+## factor scales the buildings and civil stock of the metals.
 ## Output: <output folder>/cap_binding.csv (run_id, region, cap_draw, pc_2024,
-##   pc_2060_uncapped, pc_2060_capped, f)
+##   pc_2060_uncapped, pc_2060_capped, f = factor in FORECAST_END)
+## UNEP 2024 anchor: primary_consumption_Mt of each stock material is multiplied
+## by one constant world factor, UNEP 2024 DMC / 2024 primary on the model basis
+## (STEP 4b) -> Parameters/Simulation/base_year_anchor.csv
+## Also: <output folder>/hist_flows_model_basis.csv (history on the model basis)
 ##
 ## Power sector (inputs from 02-PowerSector.R; no new sampled parameters):
 ##   the run's coal/gas/oil draws -> fossil index -> bracketing scenarios of one
@@ -102,13 +110,20 @@ cat("=== MC Runner | seed:", GLOBAL_SEED, "===\n")
 cat("  Draws:", MC_INPUT_MATRIX, "| Output folder:", MC_OUT_DIR, "\n\n")
 
 # -- Label maps ---------------------------------------------------------------
-BIOMASS_LABEL <- c(
-  "crops" = "Crops",
-  "grazed_biomass" = "Grazed biomass and fodder crops",
-  "other_biomass" = "Other biomass",
-  "wood" = "Wood"
+# Flow materials: reported material (UNEP category, or "Other ..." bucket of the
+# minor categories) -> material group and the intensity it follows (mat_key)
+FLOW_MATERIALS <- tibble::tribble(
+  ~material_group , ~material_key                     , ~mat_key         ,
+  "biomass"       , "Crops"                           , "crops"          ,
+  "biomass"       , "Crop Residues"                   , "crops"          , # follows the crops intensity
+  "biomass"       , "Grazed biomass and fodder crops" , "grazed_biomass" ,
+  "biomass"       , "Wood"                            , "wood"           ,
+  "biomass"       , "Other biomass"                   , "other_biomass"  ,
+  "fossil_fuels"  , "Coal"                            , "coal"           ,
+  "fossil_fuels"  , "Natural Gas"                     , "gas"            ,
+  "fossil_fuels"  , "Petroleum"                       , "oil"            ,
+  "fossil_fuels"  , "Other fossil fuels"              , "oil" # mostly oil shale and tar sands: follows the petroleum intensity
 )
-FOSSIL_LABEL <- c("coal" = "Coal", "gas" = "Natural Gas", "oil" = "Petroleum", "other_fossil" = "Other fossil fuels")
 
 # sub_use raw key -> display label
 SUB_USE_LABELS <- c(
@@ -123,13 +138,13 @@ SUB_USE_LABELS <- c(
   setNames(POWER_LIFE_CLASSES$label, POWER_LIFE_CLASSES$sub_use) # "Power: ..." end uses
 )
 
-# mat_key (Excel super_category) -> sub_uses belonging to it
-SUB_USE_BY_MATKEY <- list(
-  "buildings" = c("residential", "non_residential"),
-  "civil" = c("roads", "civil_engineering"),
-  "sl_products" = c("durables", "packaging"),
-  "machinery" = c("machinery_group", "vehicles_group")
+# sub_use -> mat_key (Excel super_category) whose stock intensity it follows
+SUB_USE_MATKEY <- tibble::tibble(
+  sub_use = c("residential", "non_residential", "roads", "civil_engineering", "durables", "packaging", "machinery_group", "vehicles_group"),
+  mat_key = rep(c("buildings", "civil", "sl_products", "machinery"), each = 2)
 )
+# Draw column of a sampled intensity: intensity_<mat_key><suffix>_global
+INTENSITY_COL_SUFFIX <- c(biomass = "", fossil_fuels = "", metal_ores = "_metalOres", nonmetallic_minerals = "_nonMetallic")
 
 
 # =============================================================================
@@ -153,13 +168,6 @@ if (!"stock_pc_cap_construction" %in% names(mc_input_matrix)) {
 # STEP 2: Read 2024 intensities, recycling anchors and ratio bounds
 # =============================================================================
 cat("\nSTEP 2: Read bounds\n")
-
-# Region x material 2024 intensity (kg/$ PPP; biomass: kg per person; 01-Sampling.R Step 0)
-intensity_2024 <- readr::read_csv("Parameters/Simulation/intensity_2024.csv", show_col_types = FALSE)
-biomass_bounds <- intensity_2024 |> filter(material_group == "biomass") |> dplyr::select(region, mat_key, int_2024 = int_2024_pc)
-fossil_bounds <- intensity_2024 |> filter(material_group == "fossil_fuels") |> dplyr::select(region, mat_key, int_2024)
-metal_bounds <- intensity_2024 |> filter(material_group == "metal_ores") |> dplyr::select(region, mat_key, int_2024)
-nonmet_bounds <- intensity_2024 |> filter(material_group == "nonmetallic_minerals") |> dplyr::select(region, mat_key, int_2024)
 
 # Recycling rates (collection/EOL fraction) per stock metal: Fe and other non-Fe
 # Fe from Recycling_rate_Fe; Cu, Al and other non-Fe from their EOL-RR columns
@@ -238,59 +246,25 @@ unep_dmc <- unep_dmc |>
   left_join(dict_mat) |>
   mutate(
     material_category = case_when(
-      Material_group == "Biomass" &
-        !(material_category %in% c(unname(BIOMASS_LABEL), "Crop Residues")) ~ "Other biomass",
-      Material_group == "Fossil fuels" & !(material_category %in% unname(FOSSIL_LABEL)) ~ "Other fossil fuels",
+      Material_group == "Biomass" & !material_category %in% FLOW_MATERIALS$material_key ~ "Other biomass",
+      Material_group == "Fossil fuels" & !material_category %in% FLOW_MATERIALS$material_key ~ "Other fossil fuels",
       T ~ material_category
     )
   ) %>%
   group_by(Region, year, Material_group, material_category) %>%
   summarise(DMC_Mt = sum(DMC_Mt, na.rm = TRUE), .groups = "drop")
 
-# 2024 mass anchors for the Kaya flow materials
+# 2024 mass anchor of every flow material, per region (ie_key: its intensity in STEP 4)
 anchor_year <- max(unep_dmc$year[unep_dmc$year <= 2024L])
-m_2024_biomass <- unep_dmc |>
-  filter(year == anchor_year, material_category %in% c(unname(BIOMASS_LABEL), "Crop Residues")) |>
-  dplyr::select(region = Region, unep_label = material_category, M_2024_Mt = DMC_Mt)
-m_2024_fossil <- unep_dmc |>
-  filter(year == anchor_year, material_category %in% unname(FOSSIL_LABEL)) |>
-  mutate(mat_key = names(FOSSIL_LABEL)[match(material_category, FOSSIL_LABEL)]) |>
-  dplyr::select(region = Region, mat_key, M_2024_Mt = DMC_Mt)
-
-# Historical growth of each sampled flow, per region: slope of
-# lm(log(DMC_Mt) ~ year) over 2014-2024. In STEP 5 the flow-intensity path
-# leaves 2024 with the slope that continues this growth (Hermite start, as
-# stocks): g_flow = historical log-growth of the flow - the run's 2025
-# log-growth of its driver (population for biomass, GDP for fossil).
-# Not for "Other biomass" / "Other fossil fuels" (fixed index); crop residues
-# follow the crops index.
-flow_growth_hist <- unep_dmc |>
-  filter(year %in% 2014:2024, material_category %in% c(unname(BIOMASS_LABEL), unname(FOSSIL_LABEL))) |>
-  mutate(
-    mat_key = if_else(
-      Material_group == "Biomass",
-      names(BIOMASS_LABEL)[match(material_category, BIOMASS_LABEL)],
-      names(FOSSIL_LABEL)[match(material_category, FOSSIL_LABEL)]
-    )
-  ) |>
-  filter(!mat_key %in% c("other_biomass", "other_fossil")) |>
-  group_by(region = Region, mat_key) |>
-  summarise(
-    n_pos = sum(DMC_Mt > 0, na.rm = TRUE),
-    g_hist = if (n_pos[1] == 11L) unname(coef(lm(log(DMC_Mt) ~ year))[2]) else NA_real_,
-    .groups = "drop"
-  )
-cat("  Flow growth 2014-2024 (log per year), region x material:\n")
-print(flow_growth_hist |> mutate(g_hist = round(g_hist, 4)) |> dplyr::select(-n_pos) |> tidyr::pivot_wider(names_from = mat_key, values_from = g_hist) |> as.data.frame())
-if (anyNA(flow_growth_hist$g_hist)) {
-  cat("  Note: no historical growth (a year of 2014-2024 without positive consumption), start slope set to 0 for:",
-    paste(paste(flow_growth_hist$region, flow_growth_hist$mat_key)[is.na(flow_growth_hist$g_hist)], collapse = ", "), "\n")
-}
-flow_growth_vec <- setNames(flow_growth_hist$g_hist, paste(flow_growth_hist$region, flow_growth_hist$mat_key))
+flow_anchor <- unep_dmc |>
+  filter(year == anchor_year) |>
+  inner_join(FLOW_MATERIALS, by = c("material_category" = "material_key"), keep = TRUE) |>
+  transmute(region = Region, material_group, mat_key, material_key, M_2024_Mt = DMC_Mt, ie_key = paste(region, material_group, mat_key))
 
 # Gold ore: a flow with fixed 2024 world intensity per world GDP, regional 2024
 # shares held (no stock, recycling or grade); 2024 gold ore DMC from the non-Fe split (01-PrepareData/07)
-m_2024_gold <- readr::read_csv("Parameters/MaterialFlows/nonfe_split_region.csv", show_col_types = FALSE) |>
+nonfe_split <- readr::read_csv("Parameters/MaterialFlows/nonfe_split_region.csv", show_col_types = FALSE)
+m_2024_gold <- nonfe_split |>
   filter(nonfe_sub == "Gold", year == anchor_year) |>
   dplyr::select(region = Region, M_2024_Mt = DMC_Mt)
 
@@ -312,13 +286,8 @@ stock_2024_raw <- stock_2024_raw |>
   mutate(stock_Mt = stock_Mt - dplyr::coalesce(carve_Mt, 0)) |>
   dplyr::select(-carve_Mt)
 
-stock_2024_sub <- stock_2024_raw |>
-  dplyr::select(material, region, sub_use, stock_Mt) |>
-  split(~material) |>
-  lapply(function(md) split(md, ~region) |> lapply(function(rd) setNames(rd$stock_Mt, rd$sub_use)))
-
-# Historical 2024 stock log-growth, log(S_2024 / S_2023), from the historical DSM
-# -> nested lookup [material][region][sub_use]; anchors the seam blend (STEP 5)
+# Historical 2024 stock log-growth, log(S_2024 / S_2023), from the historical DSM;
+# anchors the seam blend (STEP 5)
 stock_growth_hist <- readr::read_csv(
   "Parameters/Intermediate/stock_trajectory_subenduse.csv",
   show_col_types = FALSE
@@ -328,9 +297,6 @@ stock_growth_hist <- readr::read_csv(
   tidyr::pivot_wider(names_from = year, values_from = stock_Mt, names_prefix = "S_") |>
   mutate(g_hist = log(S_2024 / S_2023)) |>
   filter(is.finite(g_hist))
-stock_growth_hist_sub <- stock_growth_hist |>
-  split(~material) |>
-  lapply(function(md) split(md, ~region) |> lapply(function(rd) setNames(rd$g_hist, rd$sub_use)))
 
 # Weight on model (Kaya) stock growth per YEARS_DSM: linear over STOCK_GROWTH_BLEND_YRS
 w_growth_model <- pmin(1, (YEARS_DSM - 2024L) / (STOCK_GROWTH_BLEND_YRS + 1L))
@@ -375,25 +341,29 @@ power_age_lookup <- age_profile_raw |>
     split(rd, ~sub_use) |> lapply(function(sd) list(cohort_years = as.integer(sd$cohort_year), shares = sd$share))
   })
 
-# Lookup: list[region][sub_use] = list(cohort_years, cohort_stocks)
-build_age_lookup <- function(material_label) {
-  df <- age_profile_raw |> filter(material == material_label)
-  out <- list()
-  for (rg in unique(df$region)) {
-    out[[rg]] <- list()
-    for (su in unique(df$sub_use[df$region == rg])) {
-      sub <- df |> filter(region == rg, sub_use == su) |> arrange(cohort_year)
-      out[[rg]][[su]] <- list(
-        cohort_years = as.integer(sub$cohort_year),
-        cohort_stocks = as.numeric(sub$surviving_stock_Mt)
-      )
-    }
-  }
-  out
-}
-# Metals: one lookup per material_group (metal_fe, metal_cu, metal_al, metal_othernonfe)
-age_lookup_metal <- lapply(setNames(names(METAL_KEYS), METAL_KEYS), build_age_lookup)
-age_lookup_nonmet <- build_age_lookup("Non-metallic minerals")
+# Stock rows of the DSM: one per material x region x sub_use with a 2024 stock,
+# cohorts (list columns) and a sampled lifetime. ie_key: the stock intensity it
+# follows (STEP 4); g_hist: historical 2024 stock log-growth (NA = none)
+stock_rows <- stock_2024_raw |>
+  dplyr::distinct(material, region, sub_use, s2024 = stock_Mt) |>
+  filter(material %in% c(names(METAL_KEYS), "Non-metallic minerals"), s2024 > 0, sub_use %in% LIFETIME_SAMPLE_PARAMS$sub_use) |>
+  inner_join(SUB_USE_MATKEY, by = "sub_use") |>
+  inner_join(
+    age_profile_raw |>
+      arrange(cohort_year) |>
+      group_by(material, region, sub_use) |>
+      summarise(cohort_years = list(as.integer(cohort_year)), cohort_stocks = list(surviving_stock_Mt), .groups = "drop"),
+    by = c("material", "region", "sub_use")
+  ) |>
+  left_join(stock_growth_hist |> dplyr::select(material, region, sub_use, g_hist), by = c("material", "region", "sub_use")) |>
+  mutate(
+    is_metal = material %in% names(METAL_KEYS),
+    material_group = if_else(is_metal, unname(METAL_KEYS[material]), "nonmetallic_minerals"),
+    intensity_group = if_else(is_metal, "metal_ores", "nonmetallic_minerals"), # all metals share the stock-intensity draws
+    ie_key = paste(region, intensity_group, mat_key)
+  ) |>
+  arrange(material, region, sub_use)
+stopifnot(!anyDuplicated(stock_rows[c("material", "region", "sub_use")]))
 
 # Dense [region x year] matrices per SSP -> avoids repeated joins in the hot loop.
 regions_vec <- sort(unique(gdp_full$region))
@@ -615,121 +585,65 @@ if (any(abs(ssp_share_check$rel_dev) > SSP_SHARE_TOL)) {
   )
 }
 
-# Collect the single global [0,1] draw per material into long format
-collect_u <- function(mc, prefix, suffix, mat_keys) {
-  cols <- paste0(prefix, mat_keys, suffix)
-  mc |>
-    dplyr::select(run_id, all_of(cols)) |>
-    tidyr::pivot_longer(-run_id, names_to = "col", values_to = "u_global") |>
-    mutate(mat_key = stringr::str_remove(stringr::str_remove(col, paste0("^", prefix)), paste0(suffix, "$"))) |>
-    dplyr::select(run_id, mat_key, u_global)
-}
+# -- Intensity ratios (endpoint / 2024) per run x region x material ---------------
+# ratio = min + u * (max - min): u = the run's draw for the material (one column
+# of the input matrix, shared by all regions), [min, max] = the region's own
+# bounds (01-Sampling.R).
+#   bounds by SSP (fossil fuels): the ratio under each of the run's two SSPs
+#     (ratio_side), blended with the run's SSP weights
+#   bounds without SSP (stocks, biomass): the ratio itself
+# Materials without a draw column keep their 2024 value (ratio 1).
+# Biomass bounds are the change in use per person: the intensity ratio is that
+# change divided by the run's GDP-per-capita index of the region in FORECAST_END
+# (so "Other biomass", without a draw, stays constant per person).
+ssp_side <- bind_rows(
+  ssp_bracket |> transmute(run_id, side = "ssp_lo", ssp = ssp_lo, side_share = ssp_share_lo),
+  ssp_bracket |> transmute(run_id, side = "ssp_hi", ssp = ssp_hi, side_share = 1 - ssp_share_lo)
+)
+ratio_side <- bind_rows(flow_ratio_bounds, stock_ratio_bounds) |>
+  mutate(col = paste0("intensity_", mat_key, INTENSITY_COL_SUFFIX[material_group], "_global")) |>
+  inner_join(
+    mc_input_matrix |>
+      dplyr::select(run_id, starts_with("intensity_")) |>
+      tidyr::pivot_longer(-run_id, names_to = "col", values_to = "u_global"),
+    by = "col",
+    relationship = "many-to-many"
+  ) |>
+  mutate(ratio = ratio_min + u_global * (ratio_max - ratio_min)) |>
+  left_join(ssp_side, by = c("run_id", "ssp")) |>
+  filter(is.na(ssp) | !is.na(side)) # bounds by SSP: only the run's two SSPs
 
-# Endpoint intensity:  endpoint = int_2024 * ratio, ratio = min + u * (max - min)
-#   u         = one draw per material, shared by all regions for the run
-#   [min,max] = the region's OWN ratio bounds (endpoint / 2024)
-#   flows (ratio_bounds has an `ssp` column): ratio computed with the same u
-#   under both bracketing SSPs' bounds, blended linearly by ssp_share_lo
-build_endpoints <- function(bounds, ratio_bounds, mc, prefix, suffix, fixed_keys = character(0)) {
-  mat_keys <- setdiff(sort(unique(bounds$mat_key)), fixed_keys)
-  if (length(mat_keys) == 0) {
-    return(NULL)
-  }
-
-  u_global <- collect_u(mc, prefix, suffix, mat_keys)
-
-  if ("ssp" %in% names(ratio_bounds)) {
-    ratio_df <- u_global |>
-      left_join(ssp_bracket, by = "run_id") |>
-      left_join(
-        ratio_bounds |> dplyr::select(region, mat_key, ssp_lo = ssp, min_lo = ratio_min, max_lo = ratio_max),
-        by = c("mat_key", "ssp_lo"),
-        relationship = "many-to-many"
-      ) |>
-      left_join(
-        ratio_bounds |> dplyr::select(region, mat_key, ssp_hi = ssp, min_hi = ratio_min, max_hi = ratio_max),
-        by = c("region", "mat_key", "ssp_hi")
-      ) |>
-      mutate(
-        ratio = ssp_share_lo *
-          (min_lo + u_global * (max_lo - min_lo)) +
-          (1 - ssp_share_lo) * (min_hi + u_global * (max_hi - min_hi))
-      )
-  } else {
-    ratio_df <- u_global |>
-      left_join(
-        ratio_bounds |> dplyr::select(region, mat_key, ratio_min, ratio_max),
-        by = "mat_key",
-        relationship = "many-to-many"
-      ) |>
-      mutate(ratio = ratio_min + u_global * (ratio_max - ratio_min))
-  }
-
-  sampled <- bounds |>
-    filter(mat_key %in% mat_keys) |>
-    left_join(ratio_df |> dplyr::select(run_id, region, mat_key, ratio), by = c("region", "mat_key")) |>
-    mutate(endpoint = int_2024 * ratio) |>
-    dplyr::select(run_id, region, mat_key, int_2024, endpoint)
-  if (anyNA(sampled$endpoint)) {
-    stop(
-      "Missing ratio bounds for: ",
-      paste(unique(paste(sampled$region, sampled$mat_key)[is.na(sampled$endpoint)]), collapse = ", ")
-    )
-  }
-
-  # Fixed materials: endpoint frozen at 2024 value for every run
-  if (length(fixed_keys) > 0) {
-    fixed <- bounds |>
-      filter(mat_key %in% fixed_keys) |>
-      tidyr::crossing(run_id = seq_len(nrow(mc))) |>
-      mutate(endpoint = int_2024) |>
-      dplyr::select(run_id, region, mat_key, int_2024, endpoint)
-    sampled <- bind_rows(sampled, fixed)
-  }
-  sampled
-}
-
-ep_biomass <- build_endpoints(
-  biomass_bounds,
-  flow_ratio_bounds |> filter(material_group == "biomass"),
-  mc_input_matrix,
-  "intensity_",
-  "_global",
-  fixed_keys = "other_biomass"
+intensity_ratio <- bind_rows(
+  flow_anchor |> dplyr::distinct(region, material_group, mat_key),
+  stock_rows |> dplyr::distinct(region, material_group = intensity_group, mat_key)
 ) |>
-  mutate(material_group = "biomass")
-
-ep_fossil <- build_endpoints(
-  fossil_bounds,
-  flow_ratio_bounds |> filter(material_group == "fossil_fuels"),
-  mc_input_matrix,
-  "intensity_",
-  "_global",
-  fixed_keys = "other_fossil"
-) |>
-  mutate(material_group = "fossil_fuels")
-
-ep_metal <- build_endpoints(
-  metal_bounds,
-  stock_ratio_bounds |> filter(material_group == "metal_ores"),
-  mc_input_matrix,
-  "intensity_",
-  "_metalOres_global"
-) |>
-  mutate(material_group = "metal_ores")
-
-ep_nonmet <- build_endpoints(
-  nonmet_bounds,
-  stock_ratio_bounds |> filter(material_group == "nonmetallic_minerals"),
-  mc_input_matrix,
-  "intensity_",
-  "_nonMetallic_global",
-  fixed_keys = c("sl_products", "machinery")
-) |>
-  mutate(material_group = "nonmetallic_minerals")
-
-intensity_ep <- bind_rows(ep_biomass, ep_fossil, ep_metal, ep_nonmet)
-intensity_by_run <- split(intensity_ep, intensity_ep$run_id)
+  tidyr::crossing(run_id = mc_input_matrix$run_id) |>
+  left_join(
+    ratio_side |>
+      group_by(run_id, region, material_group, mat_key) |>
+      summarise(ratio = sum(dplyr::coalesce(side_share, 1) * ratio), .groups = "drop"),
+    by = c("run_id", "region", "material_group", "mat_key")
+  )
+cat(
+  "  Intensities kept at their 2024 value (no draw):",
+  paste(unique(paste(intensity_ratio$material_group, intensity_ratio$mat_key)[is.na(intensity_ratio$ratio)]), collapse = ", "),
+  "\n"
+)
+intensity_ratio <- intensity_ratio |>
+  left_join(
+    tibble::tibble(
+      run_id = rep(mc_input_matrix$run_id, length(regions_vec)),
+      region = rep(regions_vec, each = N_RUNS),
+      gdppc_end_index = as.vector(sweep(ssp_gdppc_end, 2, gdppc0_vec[regions_vec], "/"))
+    ),
+    by = c("run_id", "region")
+  ) |>
+  mutate(
+    ratio = dplyr::coalesce(ratio, 1) / if_else(material_group == "biomass", gdppc_end_index, 1),
+    ie_key = paste(region, material_group, mat_key)
+  )
+stopifnot(all(intensity_ratio$ratio > 0))
+intensity_by_run <- split(intensity_ratio, intensity_ratio$run_id)
 
 # -- Power sector: fossil draws -> bracketing emissions scenarios -------------
 # No new draws. Under EACH of the run's two SSPs, its 2060 coal/gas/oil ratios
@@ -744,23 +658,14 @@ power_shares <- readr::read_csv("Parameters/Simulation/power_fossil_shares.csv",
 power_scen_index <- readr::read_csv("Parameters/Simulation/power_scenario_index.csv", show_col_types = FALSE)
 power_scenarios <- readr::read_csv("Parameters/Simulation/power_scenarios.csv", show_col_types = FALSE)
 
-run_fossil_side <- collect_u(mc_input_matrix, "intensity_", "_global", c("coal", "gas", "oil")) |>
-  left_join(ssp_bracket, by = "run_id") |>
-  tidyr::pivot_longer(c(ssp_lo, ssp_hi), names_to = "side", values_to = "ssp") |>
-  mutate(side_share = if_else(side == "ssp_lo", ssp_share_lo, 1 - ssp_share_lo)) |>
-  inner_join(
-    flow_ratio_bounds |>
-      filter(material_group == "fossil_fuels") |>
-      dplyr::select(region, mat_key, ssp, ratio_min, ratio_max),
-    by = c("mat_key", "ssp"),
-    relationship = "many-to-many"
-  ) |>
+run_fossil_side <- ratio_side |>
+  filter(material_group == "fossil_fuels") |>
   inner_join(power_shares |> dplyr::select(region, mat_key = fuel, share, world_weight), by = c("region", "mat_key")) |>
   group_by(run_id, side, ssp, side_share, region, world_weight) |>
   summarise(
-    fossil_index = sum(share * (ratio_min + u_global * (ratio_max - ratio_min))),
+    fossil_index = sum(share * ratio),
     # the run's oil ratio alone -> brackets the EV stocks
-    oil_index = sum((mat_key == "oil") * (ratio_min + u_global * (ratio_max - ratio_min))),
+    oil_index = sum((mat_key == "oil") * ratio),
     n_fuel = n(),
     .groups = "drop"
   )
@@ -886,7 +791,7 @@ param_draws <- mc_input_matrix |>
   tidyr::pivot_wider(names_from = col, values_from = value) |>
   arrange(run_id)
 
-# -- Recycling endpoints + trajectories (convergence with smoothstep ramp) -----
+# -- Recycling endpoints + trajectories (constant annual rate to the convergence year) --
 recyc_conv_yr <- param_draws |> transmute(run_id, recyc_convergence_yr = as.integer(round(recyc_convergence_yr)))
 
 # Endpoint rate: region-specific, never below the region's 2024 rate. With the
@@ -896,8 +801,8 @@ recyc_conv_yr <- param_draws |> transmute(run_id, recyc_convergence_yr = as.inte
 #   endpoint_r = lo_r + 2u (mid_r - lo_r)            if u < 0.5
 #              = mid_r + 2(u - 0.5) (hi_r - mid_r)   otherwise
 # (the workbook min is not used for these five parameters).
-# Each region ramps from its own 2024 rate to that endpoint by
-# recyc_convergence_yr, holds after.
+# Each region moves from its own 2024 rate to that endpoint at a constant annual
+# rate until recyc_convergence_yr, holds after (path_constant_rate()).
 #
 # 2024 anchor is the Excel end-of-life recycling rate itself (rate_now, from
 # the "Recycling_EOL" sheet -- fraction of end-of-life waste recovered). This
@@ -920,15 +825,7 @@ make_recycling_traj <- function(recycling_now, G_col) {
     mutate(recycling_endpoint = recycling_endpoint(rate_now, u, G_central, G_max)) # Scripts/00-Functions/recycling_functions.R
   ep |>
     tidyr::crossing(year = YEARS_DSM) |>
-    mutate(
-      # Smoothstep ease (zero slope at both 2024 and recyc_convergence_yr)
-      # instead of a linear-ramp-then-flat step -- a slope kink at the
-      # convergence year would otherwise show up as a jump in primary
-      # consumption, since production ~ d(target_stock)/dt.
-      w_lin = pmin(1, pmax(0, (year - 2024L) / pmax(1L, recyc_convergence_yr - 2024L))),
-      w_smooth = w_lin^2 * (3 - 2 * w_lin),
-      recycling_rate = anchor_2024 + (recycling_endpoint - anchor_2024) * w_smooth
-    ) |>
+    mutate(recycling_rate = path_constant_rate(anchor_2024, recycling_endpoint, year, recyc_convergence_yr)) |>
     dplyr::select(run_id, region, year, recycling_rate)
 }
 
@@ -969,8 +866,8 @@ lifetime_by_run <- split(lifetime_dr, lifetime_dr$run_id)
 
 # -- Ore grade (metal -> ore conversion for primary AND avoided-ore secondary) -
 # grade_ore_<metal> here is the per-run sampled TARGET (endpoint); each run
-# ramps from the 2024 baseline (GRADE_ORE_*_NOW) to this target, over the same
-# convergence year drawn for intensity (target_year_vec, built below).
+# moves from the 2024 baseline (GRADE_ORE_*_NOW) to this target by TARGET_YEAR,
+# as the intensities.
 GRADE_ORE_NOW <- c(
   metal_fe = GRADE_ORE_FE_2024, # Scripts/00-CommonParameters.R
   metal_cu = GRADE_ORE_CU_2024,
@@ -1000,9 +897,125 @@ scalar_by_run <- split(scalar_params, scalar_params$run_id)
 stock_cap_vec <- param_draws$stock_pc_cap_construction
 CAP_MATKEYS <- c("buildings", "civil")
 
-target_year_vec <- rep(as.integer(TARGET_YEAR), nrow(param_draws)) # deterministic (00-Parameters.R)
-
 cat("  Trajectories rebuilt.\n")
+
+
+# =============================================================================
+# STEP 4b: Historical flows on the model basis (1970-2024) and UNEP 2024 anchor
+# =============================================================================
+# UNEP DMC (territorial) is not what the DSM projects: the DSM inflow is
+# MISO-scope (incl. scrap and embodied trade, calibrated). For a seamless
+# history -> projection, historical primary = DSM inflow - secondary, with the
+# same end-of-life allocation as the projection (allocate_eol, per region x
+# material x year): recovery rate = each region's 2024 anchor (Recycling_EOL
+# per metal, Downcycling for the 4 mineral sectors), held constant; mineral room
+# from the central parameter values. Metals converted to ore-equivalent with
+# the historical grade (same basis as primary_consumption_Mt).
+cat("\nSTEP 4b: Historical flows on the model basis and UNEP 2024 anchor\n")
+
+hist_rates <- dplyr::bind_rows(
+  dplyr::bind_rows(recycling_now_metal, .id = "material_group") |>
+    dplyr::mutate(material = names(METAL_KEYS)[match(material_group, METAL_KEYS)]),
+  downcycling_now |> dplyr::mutate(material = "Non-metallic minerals")
+) |>
+  dplyr::select(region, material, rate_now)
+
+hist_flows <- readr::read_csv("Parameters/Intermediate/flow_trajectory_subenduse.csv", show_col_types = FALSE) |>
+  dplyr::rename(region = Region) |>
+  dplyr::left_join(hist_rates, by = c("region", "material")) |>
+  dplyr::arrange(region, material, sub_use, year) |>
+  dplyr::group_by(region, material, sub_use) |>
+  dplyr::mutate(outflow_Mt = dplyr::coalesce(outflow_Mt, dplyr::lead(outflow_Mt))) |> # first year has no outflow
+  dplyr::ungroup() |>
+  dplyr::mutate(
+    outflow_Mt = tidyr::replace_na(outflow_Mt, 0),
+    demand = pmax(0, inflow_Mt),
+    waste = pmax(0, outflow_Mt),
+    is_metal = material %in% names(METAL_KEYS),
+    is_eol_sector = sub_use %in% c("residential", "non_residential", "civil_engineering", "roads"),
+    rate = ifelse(is_metal | is_eol_sector, tidyr::replace_na(rate_now, 0), 0),
+    room = demand *
+      dplyr::case_when(
+        is_metal ~ 1,
+        sub_use %in% c("residential", "non_residential") ~ MAX_SECONDARY_BUILD_CIVIL_CENTRAL *
+          SHARE_CONCRETE_BUILDINGS_CENTRAL *
+          SHARE_AGG_CONCRETE_CENTRAL,
+        sub_use == "civil_engineering" ~ MAX_SECONDARY_BUILD_CIVIL_CENTRAL *
+          SHARE_CONCRETE_CIVIL_CENTRAL *
+          SHARE_AGG_CONCRETE_CENTRAL,
+        sub_use == "roads" ~ MAX_SECONDARY_ROADS_CENTRAL * SHARE_GRANULAR_ROAD_CENTRAL,
+        TRUE ~ 0
+      )
+  )
+
+eol_hist <- allocate_eol(
+  paste(hist_flows$region, hist_flows$material, hist_flows$year),
+  hist_flows$demand,
+  hist_flows$waste,
+  hist_flows$rate,
+  hist_flows$room
+)
+
+hist_flows_model_basis <- hist_flows |>
+  dplyr::mutate(
+    secondary_Mt = eol_hist$secondary,
+    primary_Mt = eol_hist$primary,
+    surplus_Mt = eol_hist$surplus,
+    not_recovered_Mt = eol_hist$not_recovered,
+    dplyr::across(c(inflow_Mt, outflow_Mt, secondary_Mt, primary_Mt, surplus_Mt, not_recovered_Mt), \(x) x / grade) # ore-equivalent for metals
+  ) |>
+  dplyr::select(
+    region,
+    material,
+    super_category,
+    sub_use,
+    year,
+    inflow_Mt,
+    outflow_Mt,
+    secondary_Mt,
+    primary_Mt,
+    surplus_Mt,
+    not_recovered_Mt
+  )
+
+readr::write_csv(hist_flows_model_basis, file.path(MC_OUT_DIR, "hist_flows_model_basis.csv"))
+cat("  Saved:", file.path(MC_OUT_DIR, "hist_flows_model_basis.csv"), "(", nrow(hist_flows_model_basis), "rows )\n")
+
+# UNEP 2024 anchor: one constant factor per stock material, world level
+#   k = UNEP 2024 DMC / 2024 primary on the model basis
+# applied to primary_consumption_Mt of every region and year in STEP 5 (the
+# unscaled value is kept in primary_consumption_Mt_raw). Flows start from UNEP
+# 2024 themselves and have no factor. UNEP item of each material: its DMC
+# category, material group, or non-ferrous sub-group (nonfe_split_region.csv)
+ANCHOR_UNEP_ITEM <- c(
+  metal_fe = "Ferrous ores",
+  metal_cu = "Copper",
+  metal_al = "Bauxite",
+  metal_othernonfe = "Other non-ferrous",
+  nonmetallic_minerals = "Non-metallic minerals"
+)
+base_year_anchor <- bind_rows(
+  unep_dmc |> filter(year == anchor_year) |> transmute(unep_item = material_category, DMC_Mt),
+  unep_dmc |> filter(year == anchor_year) |> transmute(unep_item = Material_group, DMC_Mt),
+  nonfe_split |> filter(year == anchor_year) |> transmute(unep_item = nonfe_sub, DMC_Mt)
+) |>
+  group_by(unep_item) |>
+  summarise(unep_2024_Mt = sum(DMC_Mt, na.rm = TRUE), .groups = "drop") |>
+  inner_join(tibble::enframe(ANCHOR_UNEP_ITEM, "material_group", "unep_item"), by = "unep_item") |>
+  inner_join(
+    hist_flows_model_basis |>
+      filter(year == anchor_year) |>
+      mutate(material_group = dplyr::coalesce(unname(METAL_KEYS[material]), "nonmetallic_minerals")) |>
+      group_by(material_group) |>
+      summarise(model_2024_Mt = sum(primary_Mt, na.rm = TRUE), .groups = "drop"),
+    by = "material_group"
+  ) |>
+  mutate(k = unep_2024_Mt / model_2024_Mt)
+stopifnot(nrow(base_year_anchor) == length(ANCHOR_UNEP_ITEM))
+cat("  UNEP 2024 anchor (world, Mt; k outside 0.8-1.25 marked):\n")
+print(as.data.frame(base_year_anchor |> mutate(outside = k < 0.8 | k > 1.25)))
+readr::write_csv(base_year_anchor, "Parameters/Simulation/base_year_anchor.csv")
+anchor_k <- setNames(base_year_anchor$k, base_year_anchor$material_group)
 
 
 # =============================================================================
@@ -1017,28 +1030,17 @@ run_one <- function(i) {
 
   # Continuous SSP blend: convex combination of the two bracketing SSPs'
   # region x year matrices -- same bracket and share for population and GDP
-  # per capita (and for the flow-intensity bounds, see build_endpoints).
+  # per capita (and for the fossil-fuel intensity bounds, STEP 4).
   pop_i <- ssp_share_lo_vec[i] * pop_mat[[ssp_lo_vec[i]]] + (1 - ssp_share_lo_vec[i]) * pop_mat[[ssp_hi_vec[i]]]
   gdppc_i <- ssp_share_lo_vec[i] * gdppc_mat[[ssp_lo_vec[i]]] + (1 - ssp_share_lo_vec[i]) * gdppc_mat[[ssp_hi_vec[i]]]
+  driver <- pop_i * gdppc_i # GDP index, region x year, 2024 = 1
 
   yr_vec <- YEARS_DSM
-  # alpha: 0->1 time weight, smoothstep-eased (zero slope at both 2024 and
-  # target_year) rather than a linear ramp -- a slope kink at target_year
-  # would otherwise show up as a jump in production, since production ~
-  # d(target_stock)/dt. Intensities ramp log-linearly (geometrically) from
-  # 2024 value to endpoint as int_2024 * (endpoint / int_2024)^alpha
-  alpha_lin <- pmin(1, pmax(0, (yr_vec - 2024L) / (target_year_vec[i] - 2024L)))
-  alpha <- alpha_lin^2 * (3 - 2 * alpha_lin)
-  # Hermite slope basis (0 at both ends, unit initial slope in alpha_lin): stock
-  # log-intensity += h10 * g_int * span gives an initial slope of g_int per year
-  h10 <- alpha_lin^3 - 2 * alpha_lin^2 + alpha_lin
-  span_yrs <- target_year_vec[i] - 2024L
 
-  # Ore grade: same smoothstep-eased ramp from the 2024 baseline to the
-  # sampled target, using the same convergence year (alpha) as intensity.
+  # Ore grade: 2024 baseline to the sampled target at a constant annual rate
   grade_traj_metal <- lapply(names(GRADE_ORE_NOW), function(mg) {
     target <- gr_i[[paste0("grade_ore_", METAL_PARAM_SUFFIX[[mg]])]]
-    setNames(GRADE_ORE_NOW[[mg]] + (target - GRADE_ORE_NOW[[mg]]) * alpha, as.character(yr_vec))
+    setNames(path_constant_rate(GRADE_ORE_NOW[[mg]], target, yr_vec, TARGET_YEAR), as.character(yr_vec))
   }) |>
     setNames(names(GRADE_ORE_NOW))
 
@@ -1168,71 +1170,14 @@ run_one <- function(i) {
     )
   }
 
-  # -- Biomass (per capita): M(t) = M_2024 * pop_idx * percap_idx ----------------
-  # percap_idx = per-capita consumption index (2024 = 1); no GDP-per-capita term.
-  # Other biomass: fixed per capita (percap_idx = 1)
-  bio <- ie_i |>
-    filter(material_group == "biomass") |>
-    mutate(unep_label = BIOMASS_LABEL[mat_key]) |>
-    left_join(m_2024_biomass, by = c("region", "unep_label"))
-
-  for (j in seq_len(nrow(bio))) {
-    rg <- bio$region[j]
-    # log-linear ramp: geometric interpolation from 2024 intensity to endpoint.
-    # Start slope continues the region's 2014-2024 growth of the flow (Hermite term):
-    # g_flow = historical log-growth - this run's 2025 population log-growth (0 for other biomass)
-    int_2024_j <- max(bio$int_2024[j], 1e-12)
-    endpoint_j <- max(bio$endpoint[j], 1e-12)
-    g_h <- unname(flow_growth_vec[paste(rg, bio$mat_key[j])])
-    g_flow <- if (!is.na(g_h)) g_h - log(pop_i[rg, 1]) else 0
-    mg_ratio <- int_2024_j * (endpoint_j / int_2024_j)^alpha * exp(h10 * g_flow * span_yrs)
-    # Other biomass: index 1 also where the region's 2024 DMC is negative (net exporter), so it stays negative
-    mg_index <- if (bio$mat_key[j] == "other_biomass") rep(1.0, N_YR) else mg_ratio / max(abs(bio$int_2024[j]), 1e-12)
-    M_Mt <- bio$M_2024_Mt[j] * pop_i[rg, ] * mg_index
-    if (any(is.na(M_Mt))) {
-      next
-    }
-    out_list[[length(out_list) + 1L]] <- emit_flow(rg, "biomass", bio$unep_label[j], M_Mt)
-  }
-
-  # Crop residues: share crops' per-capita index, own 2024 anchor
-  crops_rows <- bio[bio$mat_key == "crops", ]
-  cr_m2024 <- m_2024_biomass |> filter(unep_label == "Crop Residues")
-  for (j in seq_len(nrow(crops_rows))) {
-    rg <- crops_rows$region[j]
-    cr <- cr_m2024$M_2024_Mt[cr_m2024$region == rg]
-    if (length(cr) == 0) {
-      next
-    }
-    int_2024_j <- max(crops_rows$int_2024[j], 1e-12)
-    endpoint_j <- max(crops_rows$endpoint[j], 1e-12)
-    g_h <- unname(flow_growth_vec[paste(rg, "crops")])
-    g_flow <- if (!is.na(g_h)) g_h - log(pop_i[rg, 1]) else 0
-    mg_ratio <- int_2024_j * (endpoint_j / int_2024_j)^alpha * exp(h10 * g_flow * span_yrs)
-    mg_index <- mg_ratio / max(abs(crops_rows$int_2024[j]), 1e-12)
-    M_Mt <- cr * pop_i[rg, ] * mg_index
-    out_list[[length(out_list) + 1L]] <- emit_flow(rg, "biomass", "Crop Residues", M_Mt)
-  }
-
-  # -- Fossil (Kaya) -----------------------------------------------------------
-  fos <- ie_i |> filter(material_group == "fossil_fuels") |> left_join(m_2024_fossil, by = c("region", "mat_key"))
-  for (j in seq_len(nrow(fos))) {
-    rg <- fos$region[j]
-    if (is.na(fos$M_2024_Mt[j])) {
-      next
-    }
-    int_base <- fos$int_2024[j]
-    int_base_j <- max(int_base, 1e-12)
-    endpoint_j <- max(fos$endpoint[j], 1e-12)
-    # Start slope continues the region's 2014-2024 growth of the flow (Hermite term):
-    # g_flow = historical log-growth - this run's 2025 GDP log-growth (0 for other fossil fuels)
-    g_h <- unname(flow_growth_vec[paste(rg, fos$mat_key[j])])
-    g_flow <- if (!is.na(g_h)) g_h - log(pop_i[rg, 1] * gdppc_i[rg, 1]) else 0
-    mg_ratio <- int_base_j * (endpoint_j / int_base_j)^alpha * exp(h10 * g_flow * span_yrs)
-    # Other fossil fuels: index 1 also where the region's 2024 DMC is negative (net exporter), so it stays negative
-    mg_index <- if (abs(int_base) < 1e-12 || fos$mat_key[j] == "other_fossil") rep(1.0, N_YR) else mg_ratio / int_base
-    M_Mt <- fos$M_2024_Mt[j] * pop_i[rg, ] * gdppc_i[rg, ] * mg_index
-    out_list[[length(out_list) + 1L]] <- emit_flow(rg, "fossil_fuels", FOSSIL_LABEL[fos$mat_key[j]], M_Mt)
+  # -- Flows (biomass, fossil fuels): one equation ------------------------------
+  # M(t) = M_2024 x population index x GDP-per-capita index x intensity index;
+  # the intensity index moves from 1 (2024) to the run's ratio at a constant annual rate
+  flow_ratio <- ie_i$ratio[match(flow_anchor$ie_key, ie_i$ie_key)]
+  for (j in seq_len(nrow(flow_anchor))) {
+    rg <- flow_anchor$region[j]
+    M_Mt <- flow_anchor$M_2024_Mt[j] * driver[rg, ] * path_constant_rate(1, flow_ratio[j], yr_vec, TARGET_YEAR)
+    out_list[[length(out_list) + 1L]] <- emit_flow(rg, flow_anchor$material_group[j], flow_anchor$material_key[j], M_Mt)
   }
 
   # -- Gold ore (flow, fixed 2024 WORLD intensity per world GDP) -----------------
@@ -1247,153 +1192,80 @@ run_one <- function(i) {
     out_list[[length(out_list) + 1L]] <- emit_flow(rg, "metal_gold", "Gold", M_Mt)
   }
 
-  # -- Per-capita ceiling on construction stock -----------------------------------
-  # Per region: uncapped 2060 target stock of non-metallic minerals in the four
-  # construction sub_uses (same path as the DSM loop below), per person, against
-  # cap_eff = max(sampled ceiling, the region's own 2024 value). If above,
-  # f = cap_eff / uncapped (< 1) multiplies the sampled 2060 stock-intensity
-  # ratio of buildings and civil, for minerals and for all metals. The paths are
-  # then built as usual: the ceiling acts on the 2060 endpoint only (no clipping
-  # year by year) and the 2025-2027 growth blend is unchanged.
-  ie_cap <- ie_i[ie_i$material_group == "nonmetallic_minerals" & ie_i$mat_key %in% CAP_MATKEYS, ]
-  cap_f <- setNames(rep(1, length(regions_vec)), regions_vec)
-  pc_2024_cap <- setNames(rep(NA_real_, length(regions_vec)), regions_vec)
-  pc_2060_uncapped <- setNames(rep(NA_real_, length(regions_vec)), regions_vec)
-  s2060_capped <- setNames(rep(0, length(regions_vec)), regions_vec) # filled in the minerals DSM loop
-  for (rg in regions_vec) {
-    s2024_sum <- 0
-    s2060_sum <- 0
-    for (j in which(ie_cap$region == rg)) {
-      int_2024_j <- max(ie_cap$int_2024[j], 1e-12)
-      endpoint_j <- max(ie_cap$endpoint[j], 1e-12)
-      stock_intensity_index <- (int_2024_j * (endpoint_j / int_2024_j)^alpha) / max(abs(ie_cap$int_2024[j]), 1e-12)
-      for (su in SUB_USE_BY_MATKEY[[ie_cap$mat_key[j]]]) {
-        if (is.null(age_lookup_nonmet[[rg]][[su]])) {
-          next
-        }
-        s2024 <- stock_2024_sub[["Non-metallic minerals"]][[rg]][[su]]
-        if (is.null(s2024) || s2024 <= 0) {
-          next
-        }
-        g_s <- stock_growth_hist_sub[["Non-metallic minerals"]][[rg]][su]
-        g_int <- if (length(g_s) == 1 && !is.na(g_s)) g_s - log(pop_i[rg, 1] * gdppc_i[rg, 1]) else 0
-        target_stock <- s2024 * pop_i[rg, ] * gdppc_i[rg, ] * stock_intensity_index * exp(h10 * g_int * span_yrs)
-        g_hist <- stock_growth_hist_sub[["Non-metallic minerals"]][[rg]][su]
-        if (length(g_hist) == 1 && !is.na(g_hist)) {
-          g_model <- diff(log(c(s2024, target_stock)))
-          target_stock <- s2024 * exp(cumsum(w_growth_model * g_model + (1 - w_growth_model) * g_hist))
-        }
-        s2024_sum <- s2024_sum + s2024
-        s2060_sum <- s2060_sum + target_stock[N_YR]
-      }
-    }
-    # Mt x 1e6 t/Mt / persons = t per person
-    pc_2024_cap[[rg]] <- s2024_sum * 1e6 / pop0_vec[[rg]]
-    pc_2060_uncapped[[rg]] <- s2060_sum * 1e6 / (pop0_vec[[rg]] * pop_i[rg, N_YR])
-    cap_eff <- max(stock_cap_vec[i], pc_2024_cap[[rg]]) # never below the region's 2024 level
-    if (!is.na(cap_eff) && pc_2060_uncapped[[rg]] > cap_eff) {
-      cap_f[[rg]] <- cap_eff / pc_2060_uncapped[[rg]]
-    }
-  }
+  # -- Target stocks: one row per material x region x sub_use (stock_rows) --------
+  # target = 2024 stock x population index x GDP-per-capita index x intensity index
+  stock_ratio <- ie_i$ratio[match(stock_rows$ie_key, ie_i$ie_key)]
+  target <- stock_rows$s2024 * driver[stock_rows$region, ] * outer(stock_ratio, yr_vec, \(r, y) path_constant_rate(1, r, y, TARGET_YEAR))
 
-  # -- DSM for one stock metal (Fe, Cu, Al or other non-Fe) ---------------------
+  # Per-capita ceiling on construction stock (saturation). Per region and year:
+  # non-metallic minerals in buildings + civil, per person (t), without ceiling
+  # (pc_free). Ceiling = max(the run's draw, the region's 2024 value). Up to
+  # STOCK_PC_CAP_BEND_START x ceiling the stock per person is untouched; above it
+  # it approaches the ceiling and flattens (saturate_to_ceiling()). The yearly
+  # factor pc / pc_free multiplies the target stock of buildings and civil, for
+  # minerals and for all metals.
+  in_cap <- stock_rows$mat_key %in% CAP_MATKEYS
+  in_cap_min <- in_cap & !stock_rows$is_metal
+  cap_region <- stock_rows$region[in_cap_min]
+  # Mt x 1e6 t/Mt / persons = t per person
+  pc_2024 <- rowsum(stock_rows$s2024[in_cap_min], cap_region)[regions_vec, 1] * 1e6 / pop0_vec[regions_vec]
+  pc_free <- rowsum(target[in_cap_min, ], cap_region)[regions_vec, ] * 1e6 / (pop0_vec[regions_vec] * pop_i[regions_vec, ])
+  ceiling_pc <- pmax(stock_cap_vec[i], pc_2024)
+  cap_f <- saturate_to_ceiling(pc_free, ceiling_pc, pmax(STOCK_PC_CAP_BEND_START * ceiling_pc, pc_2024)) / pc_free
+  cap_f[is.na(ceiling_pc), ] <- 1 # input matrix without a ceiling column
+  target[in_cap, ] <- target[in_cap, ] * cap_f[stock_rows$region[in_cap], ]
+
+  # Seam blend (STOCK_GROWTH_BLEND_YRS): log stock growth = w x model + (1 - w) x
+  # historical 2024 rate, for the rows that have a historical rate
+  g_model <- t(apply(log(cbind(stock_rows$s2024, target)), 1, diff))
+  g_blend <- sweep(g_model, 2, w_growth_model, "*") + outer(stock_rows$g_hist, 1 - w_growth_model)
+  has_hist <- !is.na(stock_rows$g_hist)
+  target[has_hist, ] <- (stock_rows$s2024 * exp(t(apply(g_blend, 1, cumsum))))[has_hist, ]
+
+  # -- DSM per stock row ------------------------------------------------------------
+  sr_rows <- vector("list", nrow(stock_rows))
+  for (j in seq_len(nrow(stock_rows))) {
+    lp_row <- lp_i[lp_i$sub_use == stock_rows$sub_use[j], ]
+    res <- run_forward_dsm_fast(
+      cohort_years = stock_rows$cohort_years[[j]],
+      cohort_stocks_2024 = stock_rows$cohort_stocks[[j]],
+      target_stock = target[j, ],
+      mean_life = lp_row$mean_life[1],
+      k = lp_row$weibull_k[1],
+      mean_life_hist = lp_row$mean_life_hist[1],
+      k_hist = lp_row$k_hist[1],
+      start_year = 2024L,
+      end_year = FORECAST_END
+    )
+    sr_rows[[j]] <- data.frame(
+      material_group = stock_rows$material_group[j],
+      region = stock_rows$region[j],
+      sub_use = stock_rows$sub_use[j],
+      year = res$year,
+      total_stock_Mt = res$total_stock,
+      new_additions_Mt = res$new_additions,
+      replacement_Mt = res$replacement,
+      production_Mt = res$production,
+      waste_Mt = res$waste,
+      target_stock_Mt = target[j, ]
+    )
+  }
+  # Power-sector end uses (built above) join the same end-of-life pools; EV battery
+  # rows add to the vehicles rows (one row per material x region x end use x year)
+  sr_all <- do.call(rbind, sr_rows)
+  sr_all <- rbind(sr_all, pw_i[, names(sr_all)]) |>
+    group_by(material_group, region, sub_use, year) |>
+    summarise(across(ends_with("_Mt"), sum), .groups = "drop") |>
+    as.data.frame()
+
+  # -- Metals (Fe, Cu, Al, other non-Fe): end of life -----------------------------
   # Recycling only, no quality loss. Secondary cannot exceed demand; unabsorbed
   # scrap is recorded as spill (not silently dropped). Primary >= 0 by construction.
   # Reported base *_Mt columns are ore-equivalent (metal / grade);
   # matching *_Mt_pure columns keep metal mass.
-  run_dsm_metal <- function(mat_label, age_lookup, rec_i, grade_traj) {
-    ie_g <- ie_i |> filter(material_group == "metal_ores") |> mutate(mat_key_super = mat_key)
-
-    sr_rows <- list()
-    for (j in seq_len(nrow(ie_g))) {
-      rg <- ie_g$region[j]
-      mk <- ie_g$mat_key_super[j]
-      su_list <- SUB_USE_BY_MATKEY[[mk]]
-      if (is.null(su_list)) {
-        next
-      }
-
-      int_2024_j <- max(ie_g$int_2024[j], 1e-12)
-      endpoint_j <- max(ie_g$endpoint[j], 1e-12)
-      # Per-capita ceiling: metals in buildings and civil take the minerals' factor
-      if (mk %in% CAP_MATKEYS) {
-        endpoint_j <- endpoint_j * cap_f[[rg]]
-      }
-      stock_intensity_index <- (int_2024_j * (endpoint_j / int_2024_j)^alpha) / max(abs(ie_g$int_2024[j]), 1e-12)
-
-      for (su in su_list) {
-        age <- age_lookup[[rg]][[su]]
-        if (is.null(age)) {
-          next
-        }
-        s2024 <- stock_2024_sub[[mat_label]][[rg]][[su]]
-        if (is.null(s2024) || s2024 <= 0) {
-          next
-        }
-        # Intensity ramp starts at the slope that continues 2024 stock growth:
-        # g_int = historical stock log-growth - this run's 2025 GDP log-growth (Hermite slope term)
-        g_s <- stock_growth_hist_sub[[mat_label]][[rg]][su]
-        g_int <- if (length(g_s) == 1 && !is.na(g_s)) g_s - log(pop_i[rg, 1] * gdppc_i[rg, 1]) else 0
-        target_stock <- s2024 * pop_i[rg, ] * gdppc_i[rg, ] * stock_intensity_index * exp(h10 * g_int * span_yrs)
-        # Seam blend: log stock growth = w * model + (1 - w) * historical 2024 rate
-        g_hist <- stock_growth_hist_sub[[mat_label]][[rg]][su]
-        if (length(g_hist) == 1 && !is.na(g_hist)) {
-          g_model <- diff(log(c(s2024, target_stock)))
-          target_stock <- s2024 * exp(cumsum(w_growth_model * g_model + (1 - w_growth_model) * g_hist))
-        }
-        lp_row <- lp_i[lp_i$sub_use == su, ]
-        if (nrow(lp_row) == 0) {
-          next
-        }
-        res <- run_forward_dsm_fast(
-          cohort_years = age$cohort_years,
-          cohort_stocks_2024 = age$cohort_stocks,
-          target_stock = target_stock,
-          mean_life = lp_row$mean_life[1],
-          k = lp_row$weibull_k[1],
-          mean_life_hist = lp_row$mean_life_hist[1],
-          k_hist = lp_row$k_hist[1],
-          start_year = 2024L,
-          end_year = FORECAST_END
-        )
-        sr_rows[[length(sr_rows) + 1L]] <- data.frame(
-          region = rg,
-          sub_use = su,
-          year = res$year,
-          total_stock_Mt = res$total_stock,
-          new_additions_Mt = res$new_additions,
-          replacement_Mt = res$replacement,
-          production_Mt = res$production,
-          waste_Mt = res$waste,
-          target_stock_Mt = target_stock
-        )
-      }
-    }
-    # Power-sector end uses (built above) join the same end-of-life pool
-    pw_g <- pw_i[pw_i$material_group == METAL_KEYS[[mat_label]], ]
-    if (nrow(pw_g) > 0) {
-      sr_rows[[length(sr_rows) + 1L]] <- pw_g[, c(
-        "region",
-        "sub_use",
-        "year",
-        "total_stock_Mt",
-        "new_additions_Mt",
-        "replacement_Mt",
-        "production_Mt",
-        "waste_Mt",
-        "target_stock_Mt"
-      )]
-    }
-    if (length(sr_rows) == 0) {
-      return(NULL)
-    }
-    # EV battery rows add to the vehicles DSM rows (one row per region x end use x year)
-    sr <- do.call(rbind, sr_rows) |>
-      group_by(region, sub_use, year) |>
-      summarise(across(ends_with("_Mt"), sum), .groups = "drop") |>
-      as.data.frame()
-
-    sr <- merge(sr, rec_i, by = c("region", "year"), all.x = TRUE)
+  for (mg in unname(METAL_KEYS)) {
+    sr <- merge(sr_all[sr_all$material_group == mg, ], recycling_by_run_metal[[mg]][[i]], by = c("region", "year"), all.x = TRUE)
+    grade_traj <- grade_traj_metal[[mg]]
     recycling_rate <- sr$recycling_rate
     recycling_rate[is.na(recycling_rate)] <- 0
 
@@ -1409,10 +1281,10 @@ run_one <- function(i) {
 
     grade_safe <- pmax(grade_traj[as.character(sr$year)], 1e-6)
 
-    data.frame(
+    out_list[[length(out_list) + 1L]] <- data.frame(
       run_id = i,
       region = sr$region,
-      material_group = METAL_KEYS[[mat_label]],
+      material_group = mg,
       material_key = SUB_USE_LABELS[sr$sub_use],
       year = sr$year,
       total_inflow_Mt = sr$replacement_Mt + sr$new_additions_Mt,
@@ -1434,165 +1306,64 @@ run_one <- function(i) {
     )
   }
 
-  # All metals share each end use's stock-intensity draw; each has its own
-  # 2024 stock and cohorts, recycling path and grade path
-  for (mat_label in names(METAL_KEYS)) {
-    mg <- METAL_KEYS[[mat_label]]
-    metal_out <- run_dsm_metal(mat_label, age_lookup_metal[[mg]], recycling_by_run_metal[[mg]][[i]], grade_traj_metal[[mg]])
-    if (!is.null(metal_out)) {
-      out_list[[length(out_list) + 1L]] <- metal_out
-    }
-  }
+  # -- Non-metallic minerals: downcycling cascade ----------------------------------
+  nm_sr <- merge(sr_all[sr_all$material_group == "nonmetallic_minerals", ], dow_i, by = c("region", "year"), all.x = TRUE)
 
-  # -- Non-metallic minerals: DSM + downcycling cascade (8 sub_uses) -----------
-  ie_g_nm <- ie_i |> filter(material_group == "nonmetallic_minerals") |> mutate(mat_key_super = mat_key)
-
-  nm_rows <- list()
-  for (j in seq_len(nrow(ie_g_nm))) {
-    rg <- ie_g_nm$region[j]
-    mk <- ie_g_nm$mat_key_super[j]
-    su_list <- SUB_USE_BY_MATKEY[[mk]]
-    if (is.null(su_list)) {
-      next
-    }
-    int_2024_j <- max(ie_g_nm$int_2024[j], 1e-12)
-    endpoint_j <- max(ie_g_nm$endpoint[j], 1e-12)
-    # Per-capita ceiling on construction stock (f = 1 when it does not bind)
-    if (mk %in% CAP_MATKEYS) {
-      endpoint_j <- endpoint_j * cap_f[[rg]]
-    }
-    stock_intensity_index <- (int_2024_j * (endpoint_j / int_2024_j)^alpha) / max(abs(ie_g_nm$int_2024[j]), 1e-12)
-
-    for (su in su_list) {
-      age <- age_lookup_nonmet[[rg]][[su]]
-      if (is.null(age)) {
-        next
-      }
-      s2024 <- stock_2024_sub[["Non-metallic minerals"]][[rg]][[su]]
-      if (is.null(s2024) || s2024 <= 0) {
-        next
-      }
-      # Intensity ramp starts at the slope that continues 2024 stock growth:
-      # g_int = historical stock log-growth - this run's 2025 GDP log-growth (Hermite slope term)
-      g_s <- stock_growth_hist_sub[["Non-metallic minerals"]][[rg]][su]
-      g_int <- if (length(g_s) == 1 && !is.na(g_s)) g_s - log(pop_i[rg, 1] * gdppc_i[rg, 1]) else 0
-      target_stock <- s2024 * pop_i[rg, ] * gdppc_i[rg, ] * stock_intensity_index * exp(h10 * g_int * span_yrs)
-      # Seam blend: log stock growth = w * model + (1 - w) * historical 2024 rate
-      g_hist <- stock_growth_hist_sub[["Non-metallic minerals"]][[rg]][su]
-      if (length(g_hist) == 1 && !is.na(g_hist)) {
-        g_model <- diff(log(c(s2024, target_stock)))
-        target_stock <- s2024 * exp(cumsum(w_growth_model * g_model + (1 - w_growth_model) * g_hist))
-      }
-      lp_row <- lp_i[lp_i$sub_use == su, ]
-      if (nrow(lp_row) == 0) {
-        next
-      }
-      if (mk %in% CAP_MATKEYS) {
-        s2060_capped[[rg]] <- s2060_capped[[rg]] + target_stock[N_YR]
-      }
-      res <- run_forward_dsm_fast(
-        cohort_years = age$cohort_years,
-        cohort_stocks_2024 = age$cohort_stocks,
-        target_stock = target_stock,
-        mean_life = lp_row$mean_life[1],
-        k = lp_row$weibull_k[1],
-        mean_life_hist = lp_row$mean_life_hist[1],
-        k_hist = lp_row$k_hist[1],
-        start_year = 2024L,
-        end_year = FORECAST_END
-      )
-      nm_rows[[length(nm_rows) + 1L]] <- data.frame(
-        region = rg,
-        sub_use = su,
-        super_key = mk,
-        year = res$year,
-        total_stock_Mt = res$total_stock,
-        new_additions_Mt = res$new_additions,
-        replacement_Mt = res$replacement,
-        production_Mt = pmax(0, res$production),
-        waste_Mt = res$waste,
-        target_stock_Mt = target_stock
-      )
-    }
-  }
-
-  # Power-sector minerals join the same downcycling cascade
-  pw_nm <- pw_i[pw_i$material_group == "nonmetallic_minerals", ]
-  if (nrow(pw_nm) > 0) {
-    nm_rows[[length(nm_rows) + 1L]] <- pw_nm[, c(
-      "region",
-      "sub_use",
-      "super_key",
-      "year",
-      "total_stock_Mt",
-      "new_additions_Mt",
-      "replacement_Mt",
-      "production_Mt",
-      "waste_Mt",
-      "target_stock_Mt"
-    )]
-  }
-
-  if (length(nm_rows) > 0) {
-    # EV battery rows add to the vehicles DSM rows (one row per region x end use x year)
-    nm_sr <- do.call(rbind, nm_rows) |>
-      group_by(region, sub_use, super_key, year) |>
-      summarise(across(ends_with("_Mt"), sum), .groups = "drop") |>
-      as.data.frame()
-    nm_sr <- merge(nm_sr, dow_i, by = c("region", "year"), all.x = TRUE)
-
-    # End-of-life (allocate_eol): only residential, non-residential, civil
-    # engineering and roads give and receive. Pool = sum of downcycling rate x
-    # waste over these sectors per region x year; each sector's room caps the
-    # secondary it can absorb; secondary = min(pool, total room), split by room
-    # share; surplus = pool - secondary (no trade).
-    is_bldg <- nm_sr$sub_use %in% c("residential", "non_residential")
-    # Power-sector minerals (plants, foundations) give and receive like civil engineering
-    is_civil <- nm_sr$sub_use %in% c("civil_engineering", POWER_LIFE_CLASSES$sub_use)
-    is_roads <- nm_sr$sub_use == "roads"
-    demand_nm <- pmax(0, nm_sr$production_Mt)
-    waste_nm <- pmax(0, nm_sr$waste_Mt)
-    rate_nm <- ifelse(is_bldg | is_civil | is_roads, tidyr::replace_na(nm_sr$downcycling_rate, 0), 0)
-    room_share <- ifelse(
-      is_bldg,
-      sc_i$max_secondary_build_civil * sc_i$share_concrete_buildings * sc_i$share_agg_concrete,
-      ifelse(
-        is_civil,
-        sc_i$max_secondary_build_civil * sc_i$share_concrete_civil * sc_i$share_agg_concrete,
-        ifelse(is_roads, sc_i$max_secondary_roads * sc_i$share_granular_road, 0)
-      )
+  # End-of-life (allocate_eol): only residential, non-residential, civil
+  # engineering and roads give and receive. Pool = sum of downcycling rate x
+  # waste over these sectors per region x year; each sector's room caps the
+  # secondary it can absorb; secondary = min(pool, total room), split by room
+  # share; surplus = pool - secondary (no trade).
+  is_bldg <- nm_sr$sub_use %in% c("residential", "non_residential")
+  # Power-sector minerals (plants, foundations) give and receive like civil engineering
+  is_civil <- nm_sr$sub_use %in% c("civil_engineering", POWER_LIFE_CLASSES$sub_use)
+  is_roads <- nm_sr$sub_use == "roads"
+  demand_nm <- pmax(0, nm_sr$production_Mt)
+  waste_nm <- pmax(0, nm_sr$waste_Mt)
+  rate_nm <- ifelse(is_bldg | is_civil | is_roads, tidyr::replace_na(nm_sr$downcycling_rate, 0), 0)
+  room_share <- ifelse(
+    is_bldg,
+    sc_i$max_secondary_build_civil * sc_i$share_concrete_buildings * sc_i$share_agg_concrete,
+    ifelse(
+      is_civil,
+      sc_i$max_secondary_build_civil * sc_i$share_concrete_civil * sc_i$share_agg_concrete,
+      ifelse(is_roads, sc_i$max_secondary_roads * sc_i$share_granular_road, 0)
     )
-    eol <- allocate_eol(paste(nm_sr$region, nm_sr$year), demand_nm, waste_nm, rate_nm, room_share * demand_nm)
-    recovered <- eol$secondary
-    spilled <- eol$surplus
-    nm_sr$production_Mt <- eol$primary
+  )
+  eol <- allocate_eol(paste(nm_sr$region, nm_sr$year), demand_nm, waste_nm, rate_nm, room_share * demand_nm)
+  recovered <- eol$secondary
+  spilled <- eol$surplus
+  nm_sr$production_Mt <- eol$primary
 
-    out_list[[length(out_list) + 1L]] <- data.frame(
-      run_id = i,
-      region = nm_sr$region,
-      material_group = "nonmetallic_minerals",
-      material_key = SUB_USE_LABELS[nm_sr$sub_use],
-      year = nm_sr$year,
-      total_inflow_Mt = nm_sr$replacement_Mt + nm_sr$new_additions_Mt,
-      in_use_stock_Mt = nm_sr$total_stock_Mt,
-      primary_consumption_Mt = nm_sr$production_Mt,
-      secondary_supply_Mt = recovered,
-      primary_consumption_Mt_pure = nm_sr$production_Mt, # carrier == mass (no ore conv.)
-      secondary_supply_Mt_pure = recovered,
-      secondary_spilled_Mt = spilled,
-      not_recovered_Mt = eol$not_recovered,
-      not_recovered_Mt_pureMetal = eol$not_recovered, # carrier == mass (no ore conv.)
-      new_additions_Mt = nm_sr$new_additions_Mt,
-      replacement_Mt = nm_sr$replacement_Mt,
-      waste_Mt = nm_sr$waste_Mt,
-      new_additions_Mt_pure = nm_sr$new_additions_Mt, # carrier == mass (no ore conv.)
-      replacement_Mt_pure = nm_sr$replacement_Mt,
-      waste_Mt_pure = nm_sr$waste_Mt,
-      target_stock_Mt = nm_sr$target_stock_Mt
-    )
-  }
+  out_list[[length(out_list) + 1L]] <- data.frame(
+    run_id = i,
+    region = nm_sr$region,
+    material_group = "nonmetallic_minerals",
+    material_key = SUB_USE_LABELS[nm_sr$sub_use],
+    year = nm_sr$year,
+    total_inflow_Mt = nm_sr$replacement_Mt + nm_sr$new_additions_Mt,
+    in_use_stock_Mt = nm_sr$total_stock_Mt,
+    primary_consumption_Mt = nm_sr$production_Mt,
+    secondary_supply_Mt = recovered,
+    primary_consumption_Mt_pure = nm_sr$production_Mt, # carrier == mass (no ore conv.)
+    secondary_supply_Mt_pure = recovered,
+    secondary_spilled_Mt = spilled,
+    not_recovered_Mt = eol$not_recovered,
+    not_recovered_Mt_pureMetal = eol$not_recovered, # carrier == mass (no ore conv.)
+    new_additions_Mt = nm_sr$new_additions_Mt,
+    replacement_Mt = nm_sr$replacement_Mt,
+    waste_Mt = nm_sr$waste_Mt,
+    new_additions_Mt_pure = nm_sr$new_additions_Mt, # carrier == mass (no ore conv.)
+    replacement_Mt_pure = nm_sr$replacement_Mt,
+    waste_Mt_pure = nm_sr$waste_Mt,
+    target_stock_Mt = nm_sr$target_stock_Mt
+  )
 
   out <- bind_rows(out_list)
+
+  # UNEP 2024 anchor (STEP 4b): constant factor per stock material; 1 for the flows
+  out$primary_consumption_Mt_raw <- out$primary_consumption_Mt
+  out$primary_consumption_Mt <- out$primary_consumption_Mt * dplyr::coalesce(unname(anchor_k[out$material_group]), 1)
 
   # SSP blend used by this run -- exact reconstruction of pop_i/gdppc_i
   # requires only the first three values; ssp_label = closest SSP (STEP 4)
@@ -1611,10 +1382,10 @@ run_one <- function(i) {
     run_id = i,
     region = regions_vec,
     cap_draw = stock_cap_vec[i],
-    pc_2024 = unname(pc_2024_cap[regions_vec]),
-    pc_2060_uncapped = unname(pc_2060_uncapped[regions_vec]),
-    pc_2060_capped = unname(s2060_capped[regions_vec] * 1e6 / (pop0_vec[regions_vec] * pop_i[regions_vec, N_YR])),
-    f = unname(cap_f[regions_vec])
+    pc_2024 = unname(pc_2024),
+    pc_2060_uncapped = unname(pc_free[, N_YR]),
+    pc_2060_capped = unname(rowsum(target[in_cap_min, N_YR], cap_region)[regions_vec, 1] * 1e6 / (pop0_vec[regions_vec] * pop_i[regions_vec, N_YR])),
+    f = unname(cap_f[, N_YR]) # factor in the last year (< 1: the ceiling slows the stock)
   )
   list(main = out, cap = cap_i, ceiling = ceiling_i)
 }
@@ -1820,89 +1591,6 @@ cat("\n  [Check 4] Negative in-use stock rows:", n_neg_stock, "| negative capaci
 if (n_neg_stock + n_neg_cap > 0) {
   warning("Negative stocks found -- see Check 4")
 }
-
-
-# =============================================================================
-# STEP 8: Historical flows on the model basis (1970-2024)
-# =============================================================================
-# UNEP DMC (territorial) is not what the DSM projects: the DSM inflow is
-# MISO-scope (incl. scrap and embodied trade, calibrated). For a seamless
-# history -> projection, historical primary = DSM inflow - secondary, with the
-# same end-of-life allocation as the projection (allocate_eol, per region x
-# material x year): recovery rate = each region's 2024 anchor (Recycling_EOL
-# per metal, Downcycling for the 4 mineral sectors), held constant; mineral room
-# from the central parameter values. Metals converted to ore-equivalent with
-# the historical grade (same basis as primary_consumption_Mt).
-cat("\nSTEP 8: Historical flows on the model basis\n")
-
-hist_rates <- dplyr::bind_rows(
-  dplyr::bind_rows(recycling_now_metal, .id = "material_group") |>
-    dplyr::mutate(material = names(METAL_KEYS)[match(material_group, METAL_KEYS)]),
-  downcycling_now |> dplyr::mutate(material = "Non-metallic minerals")
-) |>
-  dplyr::select(region, material, rate_now)
-
-hist_flows <- readr::read_csv("Parameters/Intermediate/flow_trajectory_subenduse.csv", show_col_types = FALSE) |>
-  dplyr::rename(region = Region) |>
-  dplyr::left_join(hist_rates, by = c("region", "material")) |>
-  dplyr::arrange(region, material, sub_use, year) |>
-  dplyr::group_by(region, material, sub_use) |>
-  dplyr::mutate(outflow_Mt = dplyr::coalesce(outflow_Mt, dplyr::lead(outflow_Mt))) |> # first year has no outflow
-  dplyr::ungroup() |>
-  dplyr::mutate(
-    outflow_Mt = tidyr::replace_na(outflow_Mt, 0),
-    demand = pmax(0, inflow_Mt),
-    waste = pmax(0, outflow_Mt),
-    is_metal = material %in% names(METAL_KEYS),
-    is_eol_sector = sub_use %in% c("residential", "non_residential", "civil_engineering", "roads"),
-    rate = ifelse(is_metal | is_eol_sector, tidyr::replace_na(rate_now, 0), 0),
-    room = demand *
-      dplyr::case_when(
-        is_metal ~ 1,
-        sub_use %in% c("residential", "non_residential") ~ MAX_SECONDARY_BUILD_CIVIL_CENTRAL *
-          SHARE_CONCRETE_BUILDINGS_CENTRAL *
-          SHARE_AGG_CONCRETE_CENTRAL,
-        sub_use == "civil_engineering" ~ MAX_SECONDARY_BUILD_CIVIL_CENTRAL *
-          SHARE_CONCRETE_CIVIL_CENTRAL *
-          SHARE_AGG_CONCRETE_CENTRAL,
-        sub_use == "roads" ~ MAX_SECONDARY_ROADS_CENTRAL * SHARE_GRANULAR_ROAD_CENTRAL,
-        TRUE ~ 0
-      )
-  )
-
-eol_hist <- allocate_eol(
-  paste(hist_flows$region, hist_flows$material, hist_flows$year),
-  hist_flows$demand,
-  hist_flows$waste,
-  hist_flows$rate,
-  hist_flows$room
-)
-
-hist_flows_model_basis <- hist_flows |>
-  dplyr::mutate(
-    secondary_Mt = eol_hist$secondary,
-    primary_Mt = eol_hist$primary,
-    surplus_Mt = eol_hist$surplus,
-    not_recovered_Mt = eol_hist$not_recovered,
-    dplyr::across(c(inflow_Mt, outflow_Mt, secondary_Mt, primary_Mt, surplus_Mt, not_recovered_Mt), \(x) x / grade) # ore-equivalent for metals
-  ) |>
-  dplyr::select(
-    region,
-    material,
-    super_category,
-    sub_use,
-    year,
-    inflow_Mt,
-    outflow_Mt,
-    secondary_Mt,
-    primary_Mt,
-    surplus_Mt,
-    not_recovered_Mt
-  )
-
-readr::write_csv(hist_flows_model_basis, file.path(MC_OUT_DIR, "hist_flows_model_basis.csv"))
-cat("  Saved:", file.path(MC_OUT_DIR, "hist_flows_model_basis.csv"), "(", nrow(hist_flows_model_basis), "rows )\n")
-
 cat("\n=== MC run complete ===\n")
 
 # EoF
