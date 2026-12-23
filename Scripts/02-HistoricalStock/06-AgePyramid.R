@@ -61,6 +61,13 @@ age_ticks_df <- pyramid_data %>% distinct(cohort_bin)
 
 total_stock <- pyramid_data |> group_by(end_use) |> reframe(stock_Gt = sum(stock_Gt)) |> ungroup()
 
+# Legend labels: region name + its total stock (buildings + civil infrastructure)
+region_stock <- pyramid_data |> group_by(Region) |> summarise(stock_Gt = sum(stock_Gt), .groups = "drop")
+region_legend_labels <- setNames(
+  paste0(region_stock$Region, " (", round(region_stock$stock_Gt), " Gt)"),
+  as.character(region_stock$Region)
+)
+
 # Marginal age-profile lines: share of each region's stock by cohort, drawn outward from ±120 Gt
 dens_base <- 120 # Gt, axis position of the line baseline
 dens_width <- 40 # Gt, width given to the largest share
@@ -112,15 +119,16 @@ p_pyramid <- pyramid_data %>%
   annotate("text", x =  (x_lim / 2), y = Inf, label = paste0("Civil infrastructure\n",round(filter(total_stock,end_use=="Civil infrastructure")$stock_Gt)," Gt"), hjust = 0.5, vjust = -0.5, fontface = "bold", size = 3, colour = "grey20") +
   # fmt: skip
   annotate("text", x = 0,            y = Inf, label = "Age",                 hjust = 0.5, vjust = -0.5, fontface = "bold", size = 3, colour = "grey20") +
-  # Label for the left marginal age-profile lines, vertical, just outside them
-  annotate("text", x = -x_lim, y = (nrow(age_ticks_df) + 1) / 2, label = "Age profiles", angle = 90, hjust = 0.5, vjust = -0.3, size = pb_annot_size("largeFont"), colour = "grey20") +
+  # Label for the left marginal age-profile lines, vertical, right next to them
+  # (upper ages, where the lines run close to their baseline)
+  annotate("text", x = -(gap + dens_base) - 12, y = 11.5, label = "Age profiles", angle = 90, hjust = 0.5, vjust = -0.3, size = pb_annot_size("largeFont"), colour = "grey20") +
   scale_x_continuous(
     limits = c(-x_lim, x_lim),
     breaks = c(-(gap + c(100, 50, 0)), gap + c(0, 50, 100)),
     labels = c(100, 50, 0, 0, 50, 100)
   ) +
   scale_y_discrete() +
-  scale_fill_manual(values = PALETTE_REGIONS, name = NULL) +
+  scale_fill_manual(values = PALETTE_REGIONS, name = NULL, labels = region_legend_labels) +
   scale_color_manual(values = PALETTE_REGIONS, name = NULL) +
   coord_cartesian(expand = FALSE, clip = "off") +
   labs(x = "2024 Non-metallic minerals Stock (Gt)", y = NULL) +
@@ -130,7 +138,7 @@ p_pyramid <- pyramid_data %>%
   annotate("segment", x = -gap, xend = -x_lim, y = -Inf, yend = -Inf, color = "black", linewidth = 0.4) +
   theme_pb_large() +
   theme(
-    legend.position = c(0.33, 0.8), # clear of the marginal age-profile lines
+    legend.position = c(0.29, 0.8), # clear of the marginal age-profile lines
     legend.key.size = unit(0.4, "cm"),
     legend.text = element_text(size = 7),
     panel.border = element_blank(),

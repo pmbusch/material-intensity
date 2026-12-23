@@ -222,8 +222,8 @@ p_a <- ggplot(totals_a, aes(x = bar_med, y = region_fct)) +
   geom_text(aes(x = label_x, label = region), hjust = 0, nudge_y = 0.25, colour = "#222222", size = pb_annot_size("largeFont")) +
   scale_fill_manual(values = PALETTE_REGIONS) +
   scale_x_continuous(labels = scales::label_comma(accuracy = 1), expand = expansion(mult = c(0, 0.12))) +
-  # Direct label of the open circle: right of the bottom (smallest) region's point, bar and CI
-  annotate("text", x = max(totals_a$bar_med[which.min(totals_a$bar_med)], totals_a$p95[which.min(totals_a$bar_med)], totals_a$point[which.min(totals_a$bar_med)]) + 0.04 * max(totals_a$p95), y = 1 - 0.18, label = paste0(FIG_YEAR_BASE, " level"), hjust = 0, colour = "#222222", size = pb_annot_size("largeFont")) +
+  # Direct label of the open circle: on East Asia's name line, ending just above its point
+  annotate("text", x = totals_a$point[totals_a$region == "East Asia"] + 0.03 * max(totals_a$p95), y = match("East Asia", levels(totals_a$region_fct)) + 0.25, label = paste0(FIG_YEAR_BASE, " value"), hjust = 1, fontface = "bold", colour = "#222222", size = pb_annot_size("largeFont")) +
   labs(tag = "a", title = "Population (P)", x = X_LAB[["P"]], y = NULL) +
   theme_pb_large() +
   theme(

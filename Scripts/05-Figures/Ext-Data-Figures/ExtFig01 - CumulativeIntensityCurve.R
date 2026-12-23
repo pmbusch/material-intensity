@@ -60,7 +60,8 @@ region_labels <- region_meta |>
     angle = 50,
     label = paste0(
       dplyr::recode(Region, "Sub-Saharan Africa" = "SS Africa", "Middle East & North Africa" = "MENA"),
-      " (", sprintf("%.1f Gt", DMC_Mt_total / 1e3), ")"
+      # last (rightmost) region on two lines, so its label stays inside the figure
+      dplyr::if_else(x_max == max(x_max), "\n(", " ("), sprintf("%.1f Gt", DMC_Mt_total / 1e3), ")"
     )
   )
 
@@ -83,7 +84,7 @@ p_pop <- ggplot(df_rect) +
   geom_text(
     data = region_labels,
     aes(x = x_label, y = y_top, label = label,angle=angle),
-    size = pb_annot_size("wide", 7), vjust = 0, hjust = 0, nudge_y = 0.3
+    size = pb_annot_size("wide", 7), vjust = 0, hjust = 0, nudge_y = 0.3, lineheight = 0.85
   ) +
   geom_text(
     data = east_asia_labels,
@@ -139,7 +140,8 @@ region_labels_gdp <- region_meta_gdp |>
     angle = 50,
     label = paste0(
       dplyr::recode(Region, "Sub-Saharan Africa" = "SS Africa", "Middle East & North Africa" = "MENA"),
-      " (", sprintf("%.1f Gt", DMC_Mt_total / 1e3), ")"
+      # last (rightmost) region on two lines, so its label stays inside the figure
+      dplyr::if_else(x_max == max(x_max), "\n(", " ("), sprintf("%.1f Gt", DMC_Mt_total / 1e3), ")"
     )
   )
 
@@ -160,7 +162,7 @@ p_gdp <- ggplot(df_rect_gdp) +
   geom_text(
     data = region_labels_gdp,
     aes(x = x_label, y = y_top, label = label, angle = angle),
-    size = pb_annot_size("wide", 7), vjust = 0, hjust = 0, nudge_y = 0.03
+    size = pb_annot_size("wide", 7), vjust = 0, hjust = 0, nudge_y = 0.03, lineheight = 0.85
   ) +
   geom_text(
     data = east_asia_labels_gdp,

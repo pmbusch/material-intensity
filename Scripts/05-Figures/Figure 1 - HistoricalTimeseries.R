@@ -222,7 +222,7 @@ nonfe_split <- read_csv("Parameters/MaterialFlows/nonfe_split_region.csv", show_
   summarise(DMC_Gt = sum(DMC_Mt, na.rm = TRUE) / 1e3, .groups = "drop") %>%
   mutate(material_group = factor("Metal ores", levels = levels(global_mat$material_group)))
 
-NONFE_LEVELS <- c("Copper", "Gold", "Other non-ferrous", "Bauxite")
+NONFE_LEVELS <- c("Other non-ferrous", "Copper", "Gold", "Bauxite") # top -> bottom, below Ferrous ores
 split_levels <- append(
   setdiff(levels(global_mat$material_category_plot), "Non-ferrous ores"),
   NONFE_LEVELS,
@@ -242,20 +242,24 @@ PALETTE_MATERIALS_SPLIT <- c(
   "Other non-ferrous" = unname(PALETTE_METAL_ORES["Other metals"])
 )
 
-# Metal bands are thin, so they are labelled on a ladder above the stack, with
-# leader lines to each band's midpoint at LADDER_END_YEAR
-LADDER_END_YEAR <- 2003
-ladder_labels <- tibble::tibble(
-  label = c("Ferrous ores", NONFE_LEVELS),
-  y = c(92, 85, 78, 71, 64)
+# Metal bands are thin, so each is labelled just above the stack (label right
+# end at x, y), with a short leader line to its band's midpoint at year x_end
+ladder_labels <- tibble::tribble(
+  ~label, ~x, ~y, ~x_end,
+  "Ferrous ores", 2001, 76, 2006,
+  "Other non-ferrous", 1996.5, 69, 2002,
+  "Copper", 1993, 62, 1999,
+  "Gold", 1989.5, 56, 1995,
+  "Bauxite", 1985.5, 50, 1991
 )
 ladder_bands <- global_mat_split %>%
-  filter(year == LADDER_END_YEAR) %>%
-  arrange(desc(material_category_plot)) %>%
+  arrange(year, desc(material_category_plot)) %>%
+  group_by(year) %>%
   mutate(yend = cumsum(DMC_Gt) - DMC_Gt / 2) %>%
-  transmute(label = as.character(material_category_plot), yend)
+  ungroup() %>%
+  transmute(label = as.character(material_category_plot), x_end = year, yend)
 ladder_labels <- ladder_labels %>%
-  left_join(ladder_bands, by = "label") %>%
+  left_join(ladder_bands, by = c("label", "x_end")) %>%
   mutate(col = unname(PALETTE_MATERIALS_SPLIT[label]))
 
 labels_1a_split <- filter(labels_1a, !label %in% c("Ferrous ores", "Non-ferrous ores"))
@@ -268,7 +272,7 @@ p_material_split <- ggplot(global_mat_split, aes(x = year, y = DMC_Gt, fill = ma
     linewidth = 0.18, inherit.aes = FALSE
   ) +
   geom_segment(
-    data = ladder_labels, aes(x = 1989.5, y = y, xend = LADDER_END_YEAR, yend = yend), colour = ladder_labels$col,
+    data = ladder_labels, aes(x = x + 0.5, y = y, xend = x_end, yend = yend), colour = ladder_labels$col,
     linewidth = 0.18, inherit.aes = FALSE
   ) +
   geom_text(
@@ -276,7 +280,7 @@ p_material_split <- ggplot(global_mat_split, aes(x = year, y = DMC_Gt, fill = ma
     hjust = 0.5, size = TXT_AB, inherit.aes = FALSE
   ) +
   geom_text(
-    data = ladder_labels, aes(x = 1989, y = y, label = label), colour = ladder_labels$col,
+    data = ladder_labels, aes(x = x, y = y, label = label), colour = ladder_labels$col,
     hjust = 1, size = TXT_AB, inherit.aes = FALSE
   ) +
   geom_line(

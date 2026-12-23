@@ -229,6 +229,16 @@ for (i in seq_along(REGION_ORDER)) {
         colour = lab_rows$col, fontface = lab_rows$face, size = pb_annot_size("largeFont", 8), hjust = 1
       )
   }
+  # Direct label of the historical diamonds, once: just above East Asia's
+  # total-growth diamond (upper half of the row, right of the bar's value label)
+  if (r == "East Asia") {
+    p <- p +
+      geom_text(
+        data = hist_reg_plot |> dplyr::filter(region == r, term == "Total"),
+        aes(x = x + 1.1, y = y + HALF / 2, label = "1970-2024"),
+        colour = HIST_FILL, fontface = "bold", size = pb_annot_size("largeFont", 8), hjust = 0.5
+      )
+  }
   p_reg[[r]] <- p
 }
 

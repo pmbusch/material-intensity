@@ -338,7 +338,7 @@ p_comp <- ggplot(comp_df, aes(x = share, y = ssp, fill = material)) +
   geom_col(width = INSET_BAR_W, colour = "black", linewidth = 0.1) +
   geom_text(
     aes(x = x_mid, label = paste0(round(share * 100), "%"), colour = text_col),
-    size = pb_annot_size("small", 7)
+    size = 6 / ggplot2::.pt # 6 pt, below the 7 pt floor on request: the % labels overlapped in the narrow segments
   ) +
   geom_text(
     data = mat_lab_comp, aes(x = x_lab, y = y, label = label, colour = PALETTE_MATERIAL_GROUPS[as.character(material)], vjust = vj, hjust = hj),
@@ -577,8 +577,190 @@ fig4 <- patchwork::wrap_plots(
   design = "AB\nCD\nEF\nGH",
   widths = grid::unit(c(BOX_CM, 0.8), "cm"), heights = grid::unit(c(0.9, BOX_CM, 0.9, BOX_CM), "cm")
 )
-ggsave("Figures/Fig4 - Climate.png", fig4, units = "cm", dpi = 600, width = 8.7, height = 17.3, bg = "white")
-ggsave("Figures/SVG/Fig4 - Climate.svg", fig4, units = "cm", width = 8.7, height = 17.3, bg = "transparent")
+# Stacked one-column version, no longer saved: the side-by-side version below is the official Figure 4
+# ggsave("Figures/Fig4 - Climate.png", fig4, units = "cm", dpi = 600, width = 8.7, height = 17.3, bg = "white")
+# ggsave("Figures/SVG/Fig4 - Climate.svg", fig4, units = "cm", width = 8.7, height = 17.3, bg = "transparent")
+# group_svg_layers("Figures/SVG/Fig4 - Climate.svg")
+
+
+# Figure 4, version 2: panels side by side, material use on the Y axis ---------------
+# Same data, contours, medians and margins as the figure above with the axes
+# swapped: a) X = GDP growth, Y = material growth; b) X = 2060 median warming,
+# Y = cumulative material use. Top margin = density of the X variable, right
+# margin = density of material use.
+
+## Panel a (v2): material growth vs. GDP growth -------------------------------------
+
+# Regression line and slope label in the swapped axes
+fit_line_v2 <- tibble::tibble(gdp_cagr = y_range_b) |> dplyr::mutate(mat_cagr = coef(fit_b)[[1]] + coef(fit_b)[[2]] * gdp_cagr)
+angle_slope_v2 <- atan(coef(fit_b)[[2]] * diff(y_range_b) / diff(x_range_b)) * 180 / pi
+
+# SSP label above each cloud: centred on the SSP's median GDP growth,
+# just above its 97th percentile of material growth
+ssp_lab_v2a <- scatter_df |>
+  dplyr::group_by(ssp) |>
+  dplyr::summarise(x = median(gdp_cagr), y = quantile(mat_cagr, 0.97) + 0.03 * diff(x_range_b), .groups = "drop")
+
+# Contour key (empty lower-right corner: high GDP growth, low material growth)
+KEY_X0_V2 <- y_range_b[1] + 0.80 * diff(y_range_b)
+KEY_Y0_V2 <- x_range_b[1] + 0.19 * diff(x_range_b)
+key_rings_v2 <- tibble::tibble(
+  ring = rep(names(KEY_R_A), each = length(KEY_ANG)),
+  x = KEY_X0_V2 + rep(KEY_R_A, each = length(KEY_ANG)) * MM_Y_A * cos(KEY_ANG),
+  y = KEY_Y0_V2 + rep(KEY_R_A, each = length(KEY_ANG)) * MM_X_A * sin(KEY_ANG)
+)
+key_labels_v2 <- tibble::tibble(
+  label = c("66%", "33%"),
+  x = KEY_X0_V2 + c(0, -0.3) * MM_Y_A,
+  y = KEY_Y0_V2 + c(3.9, 1.3) * MM_X_A
+)
+
+p4v2_a_main <- ggplot(scatter_df, aes(x = gdp_cagr, y = mat_cagr)) +
+  geom_hline(yintercept = 0, linetype = "dashed", colour = "grey40", linewidth = 0.3) +
+  ggdensity::geom_hdr(
+    aes(fill = ssp), colour = NA,
+    probs = HDR_PROBS, method = ggdensity::method_kde(),
+    xlim = y_range_b, ylim = x_range_b
+  ) +
+  geom_point(data = median_b, aes(x = y, y = x, fill = ssp), shape = 21, colour = "white", stroke = 0.4, size = 2) +
+  geom_text(data = ssp_lab_v2a, aes(x = x, y = y, label = ssp, colour = ssp), hjust = 0.5, vjust = 0, fontface = "bold", size = pb_annot_size("small", 7)) +
+  geom_path(data = key_rings_v2, aes(x = x, y = y, group = ring), inherit.aes = FALSE, colour = "grey10", linewidth = 0.25) +
+  annotate(
+    "segment", x = KEY_X0_V2 - 3.6 * MM_Y_A, y = KEY_Y0_V2 - 5.8 * MM_X_A, xend = KEY_X0_V2 - 0.4 * MM_Y_A, yend = KEY_Y0_V2 - 0.4 * MM_X_A,
+    colour = "grey10", linewidth = 0.2
+  ) +
+  annotate("point", x = KEY_X0_V2, y = KEY_Y0_V2, shape = 21, size = 1.2, fill = "white", colour = "grey10", stroke = 0.4) +
+  geom_text(data = key_labels_v2, aes(x = x, y = y, label = label), inherit.aes = FALSE, colour = "grey10", size = pb_annot_size("small", 7)) +
+  annotate("text", x = KEY_X0_V2 - 4.5 * MM_Y_A, y = KEY_Y0_V2 - 7.2 * MM_X_A, label = "median", colour = "grey10", size = pb_annot_size("small", 7)) +
+  annotate("text", x = y_range_b[1], y = x_range_b[2], label = "a", fontface = "bold", hjust = -0.4, vjust = 1.3, size = pb_annot_size("small", 10)) +
+  scale_colour_manual(values = SSP_COLORS, guide = "none") +
+  scale_fill_manual(values = SSP_COLORS, guide = "none") +
+  scale_alpha_manual(values = unname(HDR_ALPHA[c("66%", "33%")]), guide = "none") +
+  coord_cartesian(xlim = y_range_b, ylim = x_range_b, expand = FALSE, clip = "off") +
+  # X (GDP): ticks every 0.25%, labels every 0.5%
+  scale_x_continuous(
+    breaks = function(lims) (ceiling(lims[1] / 0.0025 - 1e-9):floor(lims[2] / 0.0025 + 1e-9)) * 0.0025,
+    labels = function(x) {
+      pct <- round(x * 100, 6)
+      ifelse(abs(pct * 2 - round(pct * 2)) < 1e-6, paste0(format(round(pct, 1), drop0trailing = TRUE, trim = TRUE), "%"), "")
+    }
+  ) +
+  # Y (material): ticks every 0.5%, labels on whole percents only
+  scale_y_continuous(
+    breaks = seq(-0.005, 0.035, by = 0.005),
+    labels = function(x) {
+      pct <- round(x * 100, 6)
+      ifelse(abs(pct - round(pct)) < 1e-6, paste0(round(pct), "%"), "")
+    }
+  ) +
+  labs(x = paste0("GDP annual growth ", FIG_START, "–", FIG_END), y = paste0("Material consumption\nannual growth ", FIG_START, "–", FIG_END)) +
+  guides(x.sec = "axis", y.sec = "axis") + # tick marks repeated on the top and right sides (inward, no labels)
+  theme_pb_small() +
+  theme(axis.text.x.top = element_blank(), axis.text.y.right = element_blank(), axis.ticks.length.x.top = grid::unit(-2, "pt"), axis.ticks.length.y.right = grid::unit(-2, "pt"), plot.margin = margin(t = 0, r = 0, b = 4, l = 4, unit = "pt"))
+
+# Top margin: GDP-growth density (each SSP scaled to its own peak), 2%/yr line
+p4v2_a_top <- ggplot(marg_a |> dplyr::filter(var == "gdp_cagr"), aes(x = x, y = y, colour = ssp)) +
+  geom_line(linewidth = 0.4) +
+  geom_vline(xintercept = 0.02, linetype = "dashed", colour = "grey20", linewidth = 0.4) +
+  annotate("text", x = 0.02, y = Inf, label = "2%", hjust = -0.2, vjust = 1.1, size = pb_annot_size("small", 7), colour = "grey20") +
+  scale_colour_manual(values = SSP_COLORS, guide = "none") +
+  coord_cartesian(xlim = y_range_b, ylim = c(0, 1.45), expand = FALSE, clip = "off") +
+  labs(title = "Material use & GDP") +
+  theme_void() +
+  theme(plot.title = theme_pb_small()$plot.title, plot.margin = margin(t = 2, r = 0, b = 0, l = 4, unit = "pt"))
+
+# Right margin: material-growth density (count-scaled, end drop lines), 0% and 2%/yr lines
+p4v2_a_right <- ggplot(marg_a |> dplyr::filter(var == "mat_cagr"), aes(x = x, y = y, colour = ssp)) +
+  geom_line(linewidth = 0.4) +
+  geom_segment(data = marg_a_ends |> dplyr::filter(var == "mat_cagr"), aes(xend = x, yend = 0), linewidth = 0.4) +
+  geom_vline(xintercept = c(0, 0.02), linetype = "dashed", colour = "grey20", linewidth = 0.4) +
+  annotate("text", x = c(0, 0.02), y = Inf, label = c("0%", "2%"), hjust = -0.1, vjust = -0.3, size = pb_annot_size("small", 7), colour = "grey20") +
+  scale_colour_manual(values = SSP_COLORS, guide = "none") +
+  coord_flip(xlim = x_range_b, ylim = c(0, NA), expand = FALSE, clip = "off") +
+  theme_void() +
+  theme(plot.margin = margin(t = 0, r = 22, b = 4, l = 0, unit = "pt"))
+
+## Panel b (v2): cumulative material use vs. 2060 median warming ----------------------
+
+T_LIM_V2 <- map_ylim$t_med
+T_BREAKS_V2 <- seq(ceiling(T_LIM_V2[1] * 5) / 5, floor(T_LIM_V2[2] * 5) / 5, by = 0.2)
+map_median_v2 <- mapped_df |>
+  dplyr::group_by(ssp) |>
+  dplyr::summarise(x = median(t_med), y = median(total_Gt), .groups = "drop")
+
+# SSP labels above each cloud (95th percentile of cumulative use); SSP3 below its
+# cloud (5th percentile), since SSP5's cloud sits right above it
+ssp_lab_v2b <- mapped_df |>
+  dplyr::group_by(ssp) |>
+  dplyr::summarise(x = median(t_med), y_hi = quantile(total_Gt, 0.95), y_lo = quantile(total_Gt, 0.05), .groups = "drop") |>
+  dplyr::mutate(
+    below = as.character(ssp) == "SSP3",
+    y = dplyr::if_else(below, y_lo - 0.04 * diff(X_LIM_MAP), y_hi + 0.04 * diff(X_LIM_MAP)),
+    vj = dplyr::if_else(below, 1, 0)
+  )
+
+p4v2_b_main <- ggplot(mapped_df, aes(x = t_med, y = total_Gt, colour = ssp)) +
+  geom_vline(xintercept = paris_in, colour = "grey80", linewidth = 0.3) +
+  geomtextpath::geom_texthline(
+    data = VLINES_MAP, aes(yintercept = x, label = label), inherit.aes = FALSE,
+    linetype = "dashed", colour = "grey55", linewidth = 0.3, hjust = 0.03, vjust = 1.5,
+    size = pb_annot_size("small", 7)
+  ) +
+  ggdensity::geom_hdr(
+    aes(fill = ssp), colour = NA,
+    probs = HDR_PROBS, method = ggdensity::method_kde(h = rev(MAP_BW)),
+    xlim = T_LIM_V2, ylim = X_LIM_MAP
+  ) +
+  geom_point(data = map_median_v2, aes(x = x, y = y, fill = ssp), shape = 21, colour = "white", stroke = 0.4, size = 2) +
+  geom_text(data = ssp_lab_v2b, aes(x = x, y = y, label = ssp, vjust = vj), hjust = 0.5, fontface = "bold", size = pb_annot_size("small", 7)) +
+  annotate("text", x = T_LIM_V2[1], y = X_LIM_MAP[2], label = "b", fontface = "bold", hjust = -0.4, vjust = 1.3, size = pb_annot_size("small", 10), colour = "black") +
+  scale_colour_manual(values = SSP_COLORS, guide = "none") +
+  scale_fill_manual(values = SSP_COLORS, guide = "none") +
+  scale_alpha_manual(values = unname(HDR_ALPHA[c("66%", "33%")]), guide = "none") +
+  scale_x_continuous(breaks = T_BREAKS_V2, labels = paste0("+", sprintf("%.1f", T_BREAKS_V2), "°C")) +
+  # Y: ticks every 1,000 Gt, labels every 2,000 Gt
+  scale_y_continuous(
+    breaks = scales::breaks_width(1000),
+    labels = function(x) ifelse(round(x) %% 2000 == 0, scales::comma(x), "")
+  ) +
+  coord_cartesian(xlim = T_LIM_V2, ylim = X_LIM_MAP, expand = FALSE, clip = "off") +
+  labs(x = TEMP_TITLE, y = paste0("Cumulative material use ", FIG_START, "–", FIG_END, " (Gt)")) +
+  guides(x.sec = "axis", y.sec = "axis") +
+  theme_pb_small() +
+  theme(axis.text.x.top = element_blank(), axis.text.y.right = element_blank(), axis.ticks.length.x.top = grid::unit(-2, "pt"), axis.ticks.length.y.right = grid::unit(-2, "pt"), plot.margin = margin(t = 0, r = 0, b = 4, l = 4, unit = "pt"))
+
+# Top margin: temperature density per SSP (each scaled to its own peak), Paris levels
+p4v2_b_top <- ggplot(mapped_df, aes(x = t_med)) +
+  geom_density(aes(y = after_stat(scaled), colour = ssp), fill = NA, linewidth = 0.4, adjust = 1.8, trim = TRUE) +
+  geom_vline(xintercept = paris_in, linetype = "dashed", colour = "grey20", linewidth = 0.4) +
+  annotate("text", x = paris_in, y = Inf, label = paste0(sprintf("%.1f", paris_in), "°C"), hjust = -0.15, vjust = 1, size = pb_annot_size("small", 7), colour = "grey20") +
+  scale_colour_manual(values = SSP_COLORS, guide = "none") +
+  coord_cartesian(xlim = T_LIM_V2, ylim = c(0, 1.45), expand = FALSE, clip = "off") +
+  labs(title = "Material use & Global Temperature") +
+  theme_void() +
+  theme(plot.title = theme_pb_small()$plot.title, plot.margin = margin(t = 2, r = 0, b = 0, l = 4, unit = "pt"))
+
+# Right margin: cumulative material use density (count-scaled, end drop lines);
+# the fixed-2025-consumption line continues from the panel
+p4v2_b_right <- ggplot(marg_b, aes(x = x, y = y, colour = ssp)) +
+  geom_line(linewidth = 0.4) +
+  geom_segment(data = marg_b_ends, aes(xend = x, yend = 0), linewidth = 0.4) +
+  geom_vline(xintercept = VLINES_MAP$x, linetype = "dashed", colour = "grey55", linewidth = 0.3) +
+  scale_colour_manual(values = SSP_COLORS, guide = "none") +
+  coord_flip(xlim = X_LIM_MAP, ylim = c(0, NA), expand = FALSE, clip = "off") +
+  theme_void() +
+  theme(plot.margin = margin(t = 0, r = 6, b = 4, l = 0, unit = "pt"))
+
+## Assemble and save (v2) -----------------------------------------------------------
+
+fig4_v2 <- patchwork::wrap_plots(
+  p4v2_a_top, patchwork::plot_spacer() + theme(plot.margin = margin(0, 0, 0, 0)), p4v2_b_top, patchwork::plot_spacer() + theme(plot.margin = margin(0, 0, 0, 0)),
+  p4v2_a_main, p4v2_a_right, p4v2_b_main, p4v2_b_right,
+  design = "ABCD\nEFGH",
+  widths = grid::unit(c(BOX_CM, 0.8, BOX_CM, 0.8), "cm"), heights = grid::unit(c(1.2, BOX_CM), "cm")
+)
+ggsave("Figures/Fig4 - Climate.png", fig4_v2, units = "cm", dpi = 600, width = 17.4, height = 8.7, bg = "white")
+ggsave("Figures/SVG/Fig4 - Climate.svg", fig4_v2, units = "cm", width = 17.4, height = 8.7, bg = "transparent")
 group_svg_layers("Figures/SVG/Fig4 - Climate.svg")
 
 # Save figure data, one file per panel (margins are densities of the same runs)
@@ -634,12 +816,18 @@ ggplot(s24_df) +
   geom_segment(aes(x = q_lo, xend = q_lo, y = y + S24_WHISK_Y - S24_CAP, yend = y + S24_WHISK_Y + S24_CAP), linewidth = 0.4) +
   geom_segment(aes(x = q_hi, xend = q_hi, y = y + S24_WHISK_Y - S24_CAP, yend = y + S24_WHISK_Y + S24_CAP), linewidth = 0.4) +
   geom_text(aes(x = share, y = y + (S24_BAR[["lo"]] + S24_BAR[["hi"]]) / 2, label = paste0(round(share * 100), "%")), hjust = -0.2, size = pb_annot_size("largeFont", 8)) +
+  # direct label of the whiskers, once: below the bottom row's whisker in the first panel
+  geom_text(
+    data = s24_df |> dplyr::filter(y == 1, material == MAT_ORDER_INSET[1]),
+    aes(x = (q_lo + q_hi) / 2, y = y + S24_WHISK_Y - S24_CAP - 0.05, label = "95% of runs"),
+    vjust = 1, colour = "grey20", size = pb_annot_size("largeFont", 8)
+  ) +
   # material name as the panel title, in its colour
   geom_text(data = s24_title, aes(x = 0, y = n_ssp_comp + 0.8, label = material, colour = material), hjust = 0, fontface = "bold", size = pb_annot_size("largeFont", 10)) +
   scale_fill_manual(values = PALETTE_MATERIAL_GROUPS, guide = "none") +
   scale_colour_manual(values = PALETTE_MATERIAL_GROUPS, guide = "none") +
   scale_x_continuous(labels = scales::label_percent(accuracy = 1), expand = expansion(mult = c(0, 0.3))) +
-  scale_y_continuous(breaks = seq_len(n_ssp_comp), labels = rev(SSP_ORDER_INSET), limits = c(0.6, n_ssp_comp + 1), expand = c(0, 0)) +
+  scale_y_continuous(breaks = seq_len(n_ssp_comp), labels = rev(SSP_ORDER_INSET), limits = c(0.3, n_ssp_comp + 1), expand = c(0, 0)) + # 0.3: room for the whisker label
   facet_wrap(~material, nrow = 1, scales = "free_x") +
   coord_cartesian(clip = "off") +
   labs(x = paste0("Share of cumulative material use ", FIG_START, "–", FIG_END), y = NULL) +

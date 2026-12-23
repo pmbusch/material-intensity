@@ -38,8 +38,12 @@ intensity <- read_csv("Parameters/Intermediate/stock_trajectory_1970_2024.csv", 
 
 # Panels: metals x 4 end uses, minerals x buildings and civil infrastructure
 # (mineral machinery and short-lived stock is ~0, not drawn)
+# (markdown, drawn with ggtext: material name bold in its material-group colour, "stock" bold)
 Y_TITLES <- setNames(
-  c("Metal stock per GDP\n(kg metal/$)", "Non-metallic minerals\nstock per GDP (kg/$)"),
+  c(
+    paste0("<b style='color:", PALETTE_MATERIAL_GROUPS[["Metal ores"]], "'>Metal</b> <b>stock</b> per GDP<br>(kg metal/$)"),
+    paste0("<b style='color:", PALETTE_MATERIAL_GROUPS[["Non-metallic minerals"]], "'>Non-metallic minerals</b><br><b>stock</b> per GDP (kg/$)")
+  ),
   unname(MATERIAL_LABELS)
 )
 panels <- intensity %>%
@@ -71,7 +75,10 @@ for (i in seq_len(nrow(panels))) {
     scale_y_continuous(expand = c(0, 0), limits = c(0, row_top * 1.05)) +
     labs(title = as.character(panels$end_use[i]), x = NULL, y = Y_TITLES[[as.character(panels$material[i])]]) +
     theme_pb_small() +
-    theme(plot.title = element_text(size = 8), plot.margin = margin(t = 4, r = 4, b = 4, l = 4, unit = "pt"))
+    theme(
+      plot.title = element_text(size = 8), plot.margin = margin(t = 4, r = 4, b = 4, l = 4, unit = "pt"),
+      axis.title.y = ggtext::element_markdown(lineheight = 1.1)
+    )
 }
 plots_region[[nrow(panels) + 1]] <- ggplot(region_key, aes(x = 0, y = y, label = Region, colour = Region)) +
   geom_text(hjust = 0, fontface = "bold", show.legend = FALSE) +

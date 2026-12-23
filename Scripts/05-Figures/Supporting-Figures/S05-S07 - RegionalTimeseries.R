@@ -184,10 +184,12 @@ for (r in region_levels) {
     theme(plot.title = element_text(size = 9, lineheight = 0.9))
   if (r == LEGEND_REGION) {
     plots_s27b[[r]] <- plots_s27b[[r]] +
-      annotate("segment", x = 1973, xend = 1985, y = y_top_legend * 0.92, yend = y_top_legend * 0.92, colour = "black", linewidth = 0.5) +
-      annotate("text", x = 1988, y = y_top_legend * 0.92, label = "Median", hjust = 0, vjust = 0.5, size = pb_annot_size("largeFont", 8), colour = "grey30") +
-      annotate("rect", xmin = 1973, xmax = 1985, ymin = y_top_legend * 0.74, ymax = y_top_legend * 0.84, fill = "grey50", alpha = 0.3, colour = NA) +
-      annotate("text", x = 1988, y = y_top_legend * 0.79, label = "95% CI", hjust = 0, vjust = 0.5, size = pb_annot_size("largeFont", 8), colour = "grey30")
+      # Figure 2 style key: band with the median line through it, labels at its edges
+      annotate("rect", xmin = 1974, xmax = 1985, ymin = y_top_legend * 0.68, ymax = y_top_legend * 0.94, fill = "grey50", alpha = 0.3, colour = NA) +
+      annotate("segment", x = 1973, xend = 1986, y = y_top_legend * 0.81, yend = y_top_legend * 0.81, colour = "black", linewidth = 0.5) +
+      annotate("text", x = 1987, y = y_top_legend * 0.94, label = "97.5%ile", hjust = 0, vjust = 0.5, size = pb_annot_size("largeFont", 8), colour = "grey30") +
+      annotate("text", x = 1987, y = y_top_legend * 0.81, label = "median", hjust = 0, vjust = 0.5, size = pb_annot_size("largeFont", 8), colour = "grey30") +
+      annotate("text", x = 1987, y = y_top_legend * 0.68, label = "2.5%ile", hjust = 0, vjust = 0.5, size = pb_annot_size("largeFont", 8), colour = "grey30")
   }
 }
 fig_s27b <- patchwork::wrap_plots(plots_s27b, ncol = 4)

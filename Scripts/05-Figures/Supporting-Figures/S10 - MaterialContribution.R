@@ -59,12 +59,13 @@ COLS_DETAIL <- c(
   "Grazed biomass" = "#8BC34A",
   "Other biomass" = "#DCEDC8",
   "Metals – Buildings" = "#B71C1C",
-  "Metals – Civil infra" = "#D32F2F",
+  "Metals – Civil infrastructure" = "#D32F2F",
   "Metals – Machinery" = "#E57373",
   "Metals – Short-lived" = "#FFCDD2",
   "Metals – Power sector" = "#7F0000",
+  "Metals – Gold" = "#D08A2E",
   "Minerals – Buildings" = "#455A64",
-  "Minerals – Civil infra" = "#607D8B",
+  "Minerals – Civil infrastructure" = "#607D8B",
   "Minerals – Machinery" = "#90A4AE",
   "Minerals – Short-lived" = "#CFD8DC",
   "Minerals – Power sector" = "#263238"
@@ -81,12 +82,13 @@ LABEL_COL_DETAIL <- c(
   "Grazed biomass" = "black",
   "Other biomass" = "black",
   "Metals – Buildings" = "white",
-  "Metals – Civil infra" = "white",
+  "Metals – Civil infrastructure" = "white",
   "Metals – Machinery" = "black",
   "Metals – Short-lived" = "black",
   "Metals – Power sector" = "white",
+  "Metals – Gold" = "black",
   "Minerals – Buildings" = "white",
-  "Minerals – Civil infra" = "white",
+  "Minerals – Civil infrastructure" = "white",
   "Minerals – Machinery" = "black",
   "Minerals – Short-lived" = "black",
   "Minerals – Power sector" = "white"
@@ -126,7 +128,7 @@ run_2050 <- results |>
         material_key %in% c("Residential", "Non-residential") ~ "Metals – Buildings",
       material_group %in%
         METAL_GROUPS_ALL &
-        material_key %in% c("Roads", "Civil engineering") ~ "Metals – Civil infra",
+        material_key %in% c("Roads", "Civil engineering") ~ "Metals – Civil infrastructure",
       material_group %in%
         METAL_GROUPS_ALL &
         material_key %in% c("Machinery", "Vehicles") ~ "Metals – Machinery",
@@ -136,7 +138,7 @@ run_2050 <- results |>
       material_group == "nonmetallic_minerals" &
         material_key %in% c("Residential", "Non-residential") ~ "Minerals – Buildings",
       material_group == "nonmetallic_minerals" &
-        material_key %in% c("Roads", "Civil engineering") ~ "Minerals – Civil infra",
+        material_key %in% c("Roads", "Civil engineering") ~ "Minerals – Civil infrastructure",
       material_group == "nonmetallic_minerals" & material_key %in% c("Machinery", "Vehicles") ~ "Minerals – Machinery",
       material_group == "nonmetallic_minerals" &
         material_key %in% c("Durables", "Packaging") ~ "Minerals – Short-lived",
@@ -332,7 +334,7 @@ run_cumul <- results |>
         material_key %in% c("Residential", "Non-residential") ~ "Metals – Buildings",
       material_group %in%
         METAL_GROUPS_ALL &
-        material_key %in% c("Roads", "Civil engineering") ~ "Metals – Civil infra",
+        material_key %in% c("Roads", "Civil engineering") ~ "Metals – Civil infrastructure",
       material_group %in%
         METAL_GROUPS_ALL &
         material_key %in% c("Machinery", "Vehicles") ~ "Metals – Machinery",
@@ -342,7 +344,7 @@ run_cumul <- results |>
       material_group == "nonmetallic_minerals" &
         material_key %in% c("Residential", "Non-residential") ~ "Minerals – Buildings",
       material_group == "nonmetallic_minerals" &
-        material_key %in% c("Roads", "Civil engineering") ~ "Minerals – Civil infra",
+        material_key %in% c("Roads", "Civil engineering") ~ "Minerals – Civil infrastructure",
       material_group == "nonmetallic_minerals" & material_key %in% c("Machinery", "Vehicles") ~ "Minerals – Machinery",
       material_group == "nonmetallic_minerals" &
         material_key %in% c("Durables", "Packaging") ~ "Minerals – Short-lived",
@@ -445,11 +447,38 @@ cat_order_cumul_d <- binned_cumul_d |>
 
 binned_cumul_d <- binned_cumul_d |> mutate(cat_label = factor(cat_label, levels = rev(cat_order_cumul_d)))
 
-labels_d_cumul <- binned_cumul_d |>
-  filter(bin == N_BINS %/% 2) |>
-  arrange(desc(cat_label)) |>
+# Band midpoints in every bin (labels can sit at different x positions)
+labels_d_cumul_all <- binned_cumul_d |>
+  arrange(bin, desc(cat_label)) |>
+  group_by(bin) |>
   mutate(cum_top = cumsum(share_pct), cum_bot = lag(cum_top, default = 0), label_y = (cum_top + cum_bot) / 2) |>
-  filter(share_pct >= 2.5) # label only bands tall enough to hold the text
+  ungroup()
+
+# Bands tall enough to hold the text are labelled at the middle bin; the thin
+# metal bands are labelled too, at staggered bins so their labels do not collide
+thin_metal_bins <- labels_d_cumul_all |>
+  filter(bin == N_BINS %/% 2, cat_4 == "Metal ores", share_pct < 2.5) |>
+  arrange(label_y) |>
+  mutate(label_bin = rep(c(8L, 40L, 16L), length.out = n())) |>
+  dplyr::select(cat_label, label_bin)
+
+labels_d_cumul <- bind_rows(
+  labels_d_cumul_all |> filter(bin == N_BINS %/% 2, share_pct >= 2.5),
+  labels_d_cumul_all |> inner_join(thin_metal_bins, by = "cat_label") |> filter(bin == label_bin)
+)
+
+# Rotated material-group labels right of the plot area (as Figure 1b), centred
+# on each group's share in the last bin
+group_labels_cumul_d <- binned_cumul_d |>
+  filter(bin == N_BINS) |>
+  group_by(x_mid, mat_group = cat_4) |>
+  summarise(grp_share = sum(share_pct), .groups = "drop") |>
+  mutate(mat_group = factor(mat_group, levels = GROUP_LEVELS_4)) |>
+  arrange(mat_group) |>
+  mutate(
+    mid_y = cumsum(grp_share) - grp_share / 2,
+    label = dplyr::recode(as.character(mat_group), "Fossil fuels" = "Fossil\nfuels", "Metal ores" = "Metal\nores")
+  )
 
 x_breaks_cumul_d <- range(binned_cumul_d$x_mid)
 
@@ -477,6 +506,13 @@ ggplot(binned_cumul_d, aes(x = x_mid, y = share_pct, fill = cat_label)) +
     aes(x = x_mid, y = label_y, label = cat_label, colour = cat_label),
     size = 1.8, hjust = 0.5
   ) +
+  geom_text(
+    data = group_labels_cumul_d,
+    aes(x = x_mid, y = mid_y, label = label),
+    colour = COLS_4GROUP[as.character(group_labels_cumul_d$mat_group)],
+    inherit.aes = FALSE, lineheight = 0.8, fontface = "bold", size = pb_annot_size("largeFont", 9),
+    angle = 90, hjust = 0.5, vjust = 1.3
+  ) +
   scale_fill_manual(
     values = COLS_DETAIL,
     name = NULL,
@@ -493,7 +529,8 @@ ggplot(binned_cumul_d, aes(x = x_mid, y = share_pct, fill = cat_label)) +
     legend.position = "none",
     legend.key.size = unit(0.28, "cm"),
     legend.text = element_text(size = 5.5),
-    legend.spacing.y = unit(0.05, "cm")
+    legend.spacing.y = unit(0.05, "cm"),
+    plot.margin = margin(t = 4, r = 26, b = 4, l = 4, unit = "pt") # r: material-group labels
   )
 
 # fmt: skip

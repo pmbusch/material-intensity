@@ -1,7 +1,8 @@
 ## Figure 3 - Contours-GrowthRate.R  -> Figures/Fig3 - Contours-GrowthRate.png (+ SI S17)
 ## Four-panel MC scatter, one panel per material group, all at FIG_YEAR (2060):
 ##   a) Biomass:              consumption per capita (kg/person; crops + crop
-##                            residues + grazed biomass/fodder + wood, summed)
+##                            residues + grazed biomass/fodder + wood + other
+##                            biomass, summed = all biomass)
 ##   b) Fossil fuels:         oil+coal+gas primary energy / GDP (MJ per $)
 ##   c) Metal ores:           secondary material supply share  [outline: ore grade]
 ##   d) Non-metallic minerals: secondary material supply share  [outline: average lifetime]
@@ -149,12 +150,19 @@ growth_decoupling_total <- decoupling |>
 # are region-specific, so there is no single global kg/$ draw to rescale),
 # divided by this run's reconstructed world population at FIG_YEAR. "Crop
 # residues" are included (they follow crops, with no sampled draw of their
-# own); "Other biomass" is excluded (fixed at 2024, no sampled draw).
+# own) and so is "Other biomass" (fixed at 2024, no sampled draw): all biomass.
 
 BIOMASS_MC_KEYS <- c(
   "Crops" = "crops", "Crop Residues" = "crop_residues",
-  "Grazed biomass and fodder crops" = "grazed_biomass", "Wood" = "wood"
+  "Grazed biomass and fodder crops" = "grazed_biomass", "Wood" = "wood",
+  "Other biomass" = "other_biomass"
 )
+
+# Historical UNEP categories of the same scope (all biomass): the minor ones are
+# only grouped into "Other biomass" inside the simulation (03-RunSimulations.R)
+BIOMASS_HIST_CATEGORIES <- readxl::read_excel("Inputs/Dict_Materials.xlsx", sheet = "Categories") |>
+  dplyr::filter(Material_group == "Biomass") |>
+  dplyr::pull(Material_22)
 
 # World GDP per capita at FIG_YEAR, per run -- same reconstruction as
 # Scripts/04-Simulation/05-Decoupling.R STEP 2, restricted to one year.
@@ -643,10 +651,10 @@ gdp_cagr_hist <- (gdp_percap_world_hist$gdp[gdp_percap_world_hist$year == 2024] 
 
 gdp_percap_2024 <- gdp_percap_world_hist$gdp_percap[gdp_percap_world_hist$year == 2024]
 
-# Star, panel a: biomass kg/person = world 2024 DMC (same crops/crop residues/
-# grazed biomass/wood scope as x_biomass) / world population 2024
+# Star, panel a: biomass kg/person = world 2024 DMC (all biomass, same scope
+# as x_biomass) / world population 2024
 biomass_kgpc_2024 <- dmc_region_hist |>
-  dplyr::filter(year == 2024, material_category %in% names(BIOMASS_MC_KEYS)) |>
+  dplyr::filter(year == 2024, material_category %in% BIOMASS_HIST_CATEGORIES) |>
   dplyr::summarise(x = sum(DMC_Mt, na.rm = TRUE) * 1e9) |>
   dplyr::pull(x) /
   gdp_percap_world_hist$pop[gdp_percap_world_hist$year == 2024]
@@ -737,7 +745,7 @@ gdp_percap_region_hist <- gdp_region_hist |>
   dplyr::select(region, x_var)
 
 biomass_region_2024 <- dmc_region_hist |>
-  dplyr::filter(year == 2024, material_category %in% names(BIOMASS_MC_KEYS)) |>
+  dplyr::filter(year == 2024, material_category %in% BIOMASS_HIST_CATEGORIES) |>
   dplyr::rename(region = Region) |>
   dplyr::group_by(region) |>
   dplyr::summarise(DMC_Mt = sum(DMC_Mt, na.rm = TRUE), .groups = "drop") |>
@@ -1225,7 +1233,7 @@ grid_f_civil_df$z_var <- pmin(pmax(grid_f_civil_df$z_var, z_obs_rng_f_civil[1]),
 # Panel a: dominant of {Crops, Grazed biomass and fodder crops, Wood} by
 # realized world consumption (Mt) at FIG_YEAR -- same ranking as kg/person.
 dominant_a <- results |>
-  dplyr::filter(year == FIG_YEAR, material_group == "biomass", material_key %in% setdiff(names(BIOMASS_MC_KEYS), "Crop Residues")) |>
+  dplyr::filter(year == FIG_YEAR, material_group == "biomass", material_key %in% setdiff(names(BIOMASS_MC_KEYS), c("Crop Residues", "Other biomass"))) |>
   dplyr::group_by(run_id, material_key) |>
   dplyr::summarise(mass_Mt = sum(primary_consumption_Mt, na.rm = TRUE), .groups = "drop") |>
   dplyr::group_by(run_id) |>
@@ -1894,10 +1902,11 @@ p_b2 <- ggplot(panel_b_contour_df, aes(x = x_var, y = y_var)) +
   theme(
     plot.tag = element_text(face = "bold"),
     plot.tag.location = "panel",
+    plot.tag.position = "topright",
     plot.title = element_text(colour = TITLE_COL_FOSSIL)
   )
 
-p_c2 <- ggplot(panel_c_contour_df, aes(x = x_var, y = y_var)) +
+p_c2 <-ggplot(panel_c_contour_df, aes(x = x_var, y = y_var)) +
   geom_raster(data = grid_c_df, aes(x = x_var, y = y_var, fill = z_var), inherit.aes = FALSE) +
   MC_POINT_LAYER +
   geomtextpath::geom_textcontour(
@@ -2976,6 +2985,39 @@ for (tg in names(s17_panels)) {
   s17b_panels[[tg]] <- s17b_panels[[tg]] + labs(tag = tg) + theme(plot.tag.position = "topleft")
 }
 
+# "Historical" label on panel a of each SI figure (same label, offsets and leader
+# as main Figure 3 panel b)
+s17_panels$a <- s17_panels$a +
+  geom_segment(
+    data = dplyr::filter(star_df, panel == "c"),
+    aes(
+      x = x_var - 0.11 * diff(x_disp_rng_c), y = y_var - 0.09 * diff(y_disp_rng_c),
+      xend = x_var, yend = y_var
+    ),
+    colour = STAR_FILL, linewidth = 0.2, inherit.aes = FALSE
+  ) +
+  geom_text(
+    data = dplyr::filter(star_df, panel == "c"),
+    aes(x = x_var - 0.32 * diff(x_disp_rng_c), y = y_var - 0.17 * diff(y_disp_rng_c), label = "Historical\n(2019-2024)"),
+    colour = "black", fontface = "bold", size = pb_annot_size("largeFont", pt = 11), angle = 17, hjust = 0.5, vjust = 0.5,
+    lineheight = 0.85, inherit.aes = FALSE
+  )
+s17b_panels$a <- s17b_panels$a +
+  geom_segment(
+    data = dplyr::filter(star_df, panel == "e_fe"),
+    aes(
+      x = x_var - 0.11 * diff(x_disp_rng_e_fe), y = y_var - 0.07 * diff(y_disp_rng_e_fe),
+      xend = x_var, yend = y_var
+    ),
+    colour = STAR_FILL, linewidth = 0.2, inherit.aes = FALSE
+  ) +
+  geom_text(
+    data = dplyr::filter(star_df, panel == "e_fe"),
+    aes(x = x_var - 0.32 * diff(x_disp_rng_e_fe), y = y_var - 0.12 * diff(y_disp_rng_e_fe), label = "Historical\n(2019-2024)"),
+    colour = "black", fontface = "bold", size = pb_annot_size("largeFont", pt = 11), angle = 17, hjust = 0.5, vjust = 0.5,
+    lineheight = 0.85, inherit.aes = FALSE
+  )
+
 SI_FIG_THEME <- theme(
   legend.position = "right",
   aspect.ratio = 1,
@@ -2987,7 +3029,7 @@ SI_FILL_GUIDE <- guides(fill = guide_colourbar(
   title.position = "right",
   title.theme = element_text(angle = -90, hjust = 0.5),
   frame.colour = "black", frame.linewidth = 0.3, ticks.colour = "black", ticks.linewidth = 0.4,
-  theme = theme(legend.key.height = unit(6, "cm"), legend.key.width = unit(0.3, "cm"), legend.ticks.length = unit(c(-0.12, 0), "cm"))
+  theme = theme(legend.key.height = unit(12, "cm"), legend.key.width = unit(0.3, "cm"), legend.ticks.length = unit(c(-0.12, 0), "cm"))
 ))
 fig_s17 <- patchwork::wrap_plots(unname(s17_panels), ncol = 2, byrow = TRUE, guides = "collect") & SI_FILL_GUIDE & SI_FIG_THEME
 fig_s17b <- patchwork::wrap_plots(unname(s17b_panels), ncol = 2, byrow = TRUE, guides = "collect") & SI_FILL_GUIDE & SI_FIG_THEME

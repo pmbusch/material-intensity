@@ -371,7 +371,7 @@ hist_b <- hist_terms_all |>
 lab_b <- dplyr::bind_rows(
   tibble::tibble(
     y = row_y_b,
-    label = dplyr::if_else(names(row_y_b) == "Total", "Total growth", names(row_y_b)),
+    label = dplyr::if_else(names(row_y_b) == "Total", "Total growth (%/yr)", names(row_y_b)),
     col = dplyr::if_else(names(row_y_b) %in% c("Population", "GDP per capita", "Total"), "grey15", unname(PALETTE_MATERIAL_GROUPS[names(row_y_b)])),
     face = dplyr::if_else(names(row_y_b) == "Total", "bold", "plain")
   ),
@@ -425,11 +425,10 @@ p_b_alt2 <- ggplot() +
 
 # Panel b (right of panel a): each material's share of world primary consumption
 # in 2025 and FORECAST_END, in the design of SI S14 -- one mini panel per material,
-# one bar per year (mean of the per-run shares), whisker below each bar = 95%
-# range (2.5th-97.5th percentile) of the per-run share (FORECAST_END only).
+# one bar per year (mean of the per-run shares), line below each bar = whole
+# range (min-max) of the per-run share (FORECAST_END only).
 B_BAR <- c(lo = -0.05, hi = 0.35) # bar extent around the row position (row units)
-B_WHISK_Y <- -0.2 # whisker offset below the row position
-B_CAP <- 0.07 # whisker end-cap half height
+B_WHISK_Y <- -0.2 # range line offset below the row position
 share_df <- density_df |>
   dplyr::filter(material %in% MAT_LEVELS) |>
   dplyr::group_by(run_id) |>
@@ -438,7 +437,7 @@ share_df <- density_df |>
   dplyr::select(run_id, material, s_a, s_b) |>
   tidyr::pivot_longer(c(s_a, s_b), names_to = "yr", values_to = "s") |>
   dplyr::group_by(material, yr) |>
-  dplyr::summarise(share = mean(s), q_lo = stats::quantile(s, 0.025), q_hi = stats::quantile(s, 0.975), .groups = "drop") |>
+  dplyr::summarise(share = mean(s), q_lo = min(s), q_hi = max(s), .groups = "drop") |>
   dplyr::mutate(
     year = dplyr::if_else(yr == "s_a", 2025L, as.integer(FORECAST_END)),
     y = dplyr::if_else(yr == "s_a", 2, 1), # 2025 on top
@@ -447,9 +446,7 @@ share_df <- density_df |>
 KEY_SIZE <- pb_annot_size("largeFont", 8)
 p_share <- ggplot(share_df) +
   geom_rect(aes(xmin = 0, xmax = share, ymin = y + B_BAR[["lo"]], ymax = y + B_BAR[["hi"]], fill = material), colour = "black", linewidth = 0.15) +
-  geom_segment(data = share_df |> dplyr::filter(year != 2025L), aes(x = q_lo, xend = q_hi, y = y + B_WHISK_Y, yend = y + B_WHISK_Y), linewidth = 0.4) +
-  geom_segment(data = share_df |> dplyr::filter(year != 2025L), aes(x = q_lo, xend = q_lo, y = y + B_WHISK_Y - B_CAP, yend = y + B_WHISK_Y + B_CAP), linewidth = 0.4) +
-  geom_segment(data = share_df |> dplyr::filter(year != 2025L), aes(x = q_hi, xend = q_hi, y = y + B_WHISK_Y - B_CAP, yend = y + B_WHISK_Y + B_CAP), linewidth = 0.4) +
+  geom_segment(data = share_df |> dplyr::filter(year != 2025L), aes(x = q_lo, xend = q_hi, y = y + B_WHISK_Y, yend = y + B_WHISK_Y), colour = "grey45", linewidth = 0.3) + # same line as the min-max line of the box plots
   geom_text(aes(x = share, y = y + (B_BAR[["lo"]] + B_BAR[["hi"]]) / 2, label = paste0(round(share * 100), "%")), hjust = -0.2, size = KEY_SIZE) +
   # material name as the mini-panel title, in its colour (two lines: the panels are narrow)
   geom_text(

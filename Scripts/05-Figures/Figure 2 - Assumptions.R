@@ -1217,14 +1217,11 @@ p6 <- ggplot() +
       "Residential Bldg", 1998.2, 1.89, 25,
       "Non-residential Bldg", 1987.9, 1.04, 19.3,
       "Civil eng.", 2015.6, 1.46, 22.8,
-      "Vehicles", 1979, 0.26, 0,
       "Power sector", 2007.3, 0.23, 0
     ),
     aes(x = x, y = y, label = end_use_label, colour = end_use_label, angle = angle),
     size = LABEL_SZ, show.legend = FALSE
   ) +
-  # Leader from the Vehicles label to its near-zero line
-  annotate("segment", x = 1980, y = 0.144, xend = 1982.3, yend = 0, colour = PALETTE_SUBENDUSE[["Vehicles"]], alpha = 0.5, linewidth = 0.18) +
   present_line +
   x_sc +
   scale_y_continuous(breaks = seq(0, 4, 0.5), labels = function(x) {

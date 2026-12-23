@@ -298,6 +298,13 @@ label_data <- world_shares %>%
   mutate(cumsum = cumsum(share), midpoint = cumsum - share / 2) %>%
   ungroup()
 
+# Label colour: white or black, whichever contrasts more with the band's fill
+# (WCAG relative luminance of the fill)
+rgb_label <- grDevices::col2rgb(PALETTE_ENDUSE[as.character(label_data$end_use)]) / 255
+lin_label <- ifelse(rgb_label <= 0.04045, rgb_label / 12.92, ((rgb_label + 0.055) / 1.055)^2.4)
+lum_label <- 0.2126 * lin_label[1, ] + 0.7152 * lin_label[2, ] + 0.0722 * lin_label[3, ]
+label_data$text_col <- ifelse(lum_label < 0.25, "white", "black")
+
 # Shared layers; one patchwork panel per material so each repeats its y axis
 world_layers <- list(
   geom_area(colour = "white", linewidth = 0.15, alpha = 0.95),
@@ -317,13 +324,14 @@ p_world_a <- world_shares %>%
   world_layers +
   geom_text(
     data    = label_data %>% filter(material == "Metal ores"),
-    aes(x = 2000, y = midpoint, label = end_use),
+    aes(x = 2000, y = midpoint, label = end_use, colour = text_col),
     inherit.aes = FALSE,
     size        = 3,
     fontface    = "bold",
     hjust       = 0.5,
     show.legend = FALSE
-  )
+  ) +
+  scale_colour_identity()
 
 p_world_b <- world_shares %>%
   filter(material == "Non-metallic minerals") %>%
@@ -331,13 +339,14 @@ p_world_b <- world_shares %>%
   world_layers +
   geom_text(
     data    = label_data %>% filter(material == "Non-metallic minerals"),
-    aes(x = 2000, y = midpoint, label = end_use),
+    aes(x = 2000, y = midpoint, label = end_use, colour = text_col),
     inherit.aes = FALSE,
     size        = 3,
     fontface    = "bold",
     hjust       = 0.5,
     show.legend = FALSE
-  )
+  ) +
+  scale_colour_identity()
 
 p_world <- patchwork::wrap_plots(p_world_a, p_world_b)
 p_world

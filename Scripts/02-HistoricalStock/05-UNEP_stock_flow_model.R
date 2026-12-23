@@ -649,6 +649,14 @@ cat("\nSTEP 7: Save validation plots to Figures/Stocks/\n")
 miso_traj <- miso_stock %>% rename(stock_Mt = value_Mt)
 
 library(geomtextpath)
+
+# Anchor of the "Calibrated stock" label: Europe & Russia's calibrated stock in 1985
+calib_label <- dsm_calibrated %>%
+  mutate(material = if_else(str_starts(material, "Metal_"), "Metal ores", material)) |>
+  filter(Region == "Europe & Russia", year == 1985) %>%
+  group_by(material, year) %>%
+  summarise(stock_Gt = sum(stock_Mt, na.rm = TRUE) / 1e3, .groups = "drop")
+
 p_traj <- dsm_calibrated %>%
   mutate(material = if_else(str_starts(material, "Metal_"), "Metal ores", material)) |>
   group_by(Region, material, year) %>%
@@ -681,6 +689,18 @@ p_traj <- dsm_calibrated %>%
     aes(x = year, y = stock_Gt, label = label),
     inherit.aes = FALSE,
     colour = "black", size = 2.5, hjust = 0, fontface = "bold"
+  ) +
+  # Label of the solid lines, below the Europe & Russia line with a thin leader to it
+  geom_segment(
+    data = calib_label,
+    aes(x = 1978.5, y = stock_Gt * 1.27, xend = year, yend = stock_Gt),
+    inherit.aes = FALSE, colour = "black", linewidth = 0.2
+  ) +
+  geom_text(
+    data = calib_label,
+    aes(x = 1978, y = stock_Gt * 1.25, label = "Calibrated stock\n(solid line)"),
+    inherit.aes = FALSE,
+    colour = "black", size = 2.5, hjust = 1, vjust = 0, lineheight = 0.9, fontface = "bold"
   ) +
   facet_wrap(~material, scales = "free_y") +
   scale_colour_manual(values = PALETTE_REGIONS, na.value = "#999999") +

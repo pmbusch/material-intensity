@@ -28,10 +28,10 @@ SUB_USE_LABELS <- c(
   "packaging" = "Packaging"
 )
 METAL_LABELS <- c(
-  "Metal_Fe" = "a  Iron",
-  "Metal_Al" = "b  Aluminum",
-  "Metal_Cu" = "c  Copper",
-  "Metal_OtherNonFe" = "d  Other non-ferrous"
+  "Metal_Fe" = "Iron",
+  "Metal_Al" = "Aluminum",
+  "Metal_Cu" = "Copper",
+  "Metal_OtherNonFe" = "Other non-ferrous"
 )
 
 
@@ -117,31 +117,51 @@ cat("World metal stock", HIST_END, "(Gt, should equal the stock file total):",
 
 # Figure ------------------------------------------------------------------
 
-# End-of-line labels on a ladder: sorted by HIST_END value, each pushed up to
-# keep at least LABEL_GAP of the panel's height from the one below
-LABEL_GAP <- 0.06
-line_labels <- intensity %>%
-  group_by(metal) %>%
-  mutate(top = max(mg)) %>%
-  filter(year == HIST_END) %>%
-  arrange(metal, mg) %>%
-  mutate(y_lab = purrr::accumulate(pmax(mg, first(top) * LABEL_GAP / 2), ~ max(.y, .x + first(top) * LABEL_GAP))) %>%
-  ungroup()
+# Direct labels, panel a (Iron) only: each label just above (dy > 0) or below
+# (dy < 0) its line at a hand-picked year; dy = offset from the line as a share
+# of the panel's top value. The two lines near zero (leader = TRUE) are labelled
+# higher up, with a thin leader down to their line.
+LABEL_METAL <- "Iron"
+line_labels <- tibble::tribble(
+  ~end_use_label, ~year, ~hjust, ~dy, ~leader, ~angle,
+  "Civil eng.", 1998, 1, 0.02, FALSE, 0,
+  "Machinery", 1993, 0.5, 0.015, FALSE, 0,
+  "Residential Bldg", 2014, 0.5, 0.2, TRUE, 0,
+  "Non-residential Bldg", 2007, 0.5, -0.02, FALSE, -12, # follows the line slope
+  "Vehicles", 1990, 0.5, -0.02, FALSE, 0,
+  "Durables", 1995, 0.5, 0.012, FALSE, 0,
+  "Power sector", 2012, 0.5, 0.06, TRUE, 0,
+  "Packaging", 1978, 0.5, 0.11, TRUE, 0
+) %>%
+  left_join(
+    intensity %>% filter(metal == LABEL_METAL) %>% mutate(top = max(mg)) %>% dplyr::select(end_use_label, year, mg, top),
+    by = c("end_use_label", "year")
+  ) %>%
+  mutate(y_lab = mg + dy * top, vjust = if_else(dy > 0, 0, 1))
 
 # One plot per metal (patchwork), so every panel carries its own y axis title and year labels
 plots_metal <- list()
 for (m in levels(intensity$metal)) {
   plots_metal[[m]] <- ggplot(intensity %>% filter(metal == m), aes(x = year, y = mg, colour = end_use_label)) +
     geom_line(linewidth = 0.6) +
-    geom_segment(data = line_labels %>% filter(metal == m), aes(x = HIST_END + 0.3, xend = HIST_END + 2.7, y = mg, yend = y_lab), linewidth = 0.15) +
-    geom_text(data = line_labels %>% filter(metal == m), aes(x = HIST_END + 3, y = y_lab, label = end_use_label), hjust = 0, show.legend = FALSE) +
     scale_colour_manual(values = PALETTE_SUBENDUSE, guide = "none") +
     scale_x_continuous(breaks = seq(1970, 2020, 10), expand = c(0, 0)) +
     scale_y_continuous(expand = expansion(mult = c(0, 0.08)), limits = c(0, NA)) +
-    coord_cartesian(xlim = c(1970, 2066), clip = "off") +
-    labs(title = m, x = NULL, y = "Metal stock per GDP (kg metal/$)") +
+    coord_cartesian(xlim = c(1970, HIST_END), clip = "off") +
+    labs(title = m, tag = letters[match(m, levels(intensity$metal))], x = NULL, y = "Metal stock per GDP (kg metal/$)") +
     theme_pb_large() +
-    theme(plot.title = element_text(size = 9, hjust = 0))
+    theme(
+      plot.title = element_text(size = 9, hjust = 0.5),
+      plot.tag = element_text(face = "bold"),
+      plot.tag.location = "panel",
+      plot.tag.position = c(0.96, 0.94), # top-right corner, inside the panel
+      plot.margin = margin(t = 4, r = 10, b = 4, l = 4, unit = "pt") # r: last year label
+    )
+  if (m == LABEL_METAL) {
+    plots_metal[[m]] <- plots_metal[[m]] +
+      geom_segment(data = line_labels %>% filter(leader), aes(x = year, xend = year, y = y_lab, yend = mg), linewidth = 0.15) +
+      geom_text(data = line_labels, aes(x = year, y = y_lab, label = end_use_label, hjust = hjust, vjust = vjust, angle = angle), show.legend = FALSE)
+  }
 }
 fig_metal <- patchwork::wrap_plots(plots_metal, ncol = 2)
 
