@@ -4,7 +4,7 @@
 ## capacity + stationary batteries, linked to each run's fossil draws.
 ##
 ## Scenario set = the ScenarioMIP runs behind the fossil flow bounds (01-Sampling.R):
-## every (model, family, SSP) reporting coal, gas AND oil extraction/GDP at R10
+## every (model, family, SSP) reporting coal, gas AND oil primary energy/GDP at R10
 ## level. Each such run is one "emissions scenario" point (model x family).
 ##
 ## Capacity path per scenario x model region x tech (annual, 2025-FORECAST_END):
@@ -27,7 +27,7 @@
 ## their 2025 material is carved out of vehicles_group.
 ##
 ## Fossil index per scenario x region = sum over coal/gas/oil of 2024 energy share
-## x scenario 2060/2025 extraction/GDP ratio (R10 -> region GDP-weighted; R10 cells
+## x scenario 2060/2025 primary-energy/GDP ratio (R10 -> region GDP-weighted; R10 cells
 ## that 08-summary_ratio.R replaced by World use the scenario's World ratio).
 ## World index = regional indices weighted by 2024 regional fossil energy.
 ##
@@ -48,7 +48,7 @@ source("Scripts/04-Simulation/00-Parameters.R", encoding = "UTF-8")
 
 options(width = 200)
 YEARS_POWER <- seq(CAPACITY_ANCHOR_YEAR, FORECAST_END)
-FOSSIL_VARS <- c("coal" = "coal_extraction_gdp", "gas" = "gas_extraction_gdp", "oil" = "oil_extraction_gdp")
+FOSSIL_VARS <- c("coal" = "pe_coal_gdp", "gas" = "pe_gas_gdp", "oil" = "pe_oil_gdp") # primary energy per GDP
 BASE_COL <- paste0("v", CAPACITY_ANCHOR_YEAR)
 END_COL <- paste0("v", FORECAST_END)
 
@@ -59,7 +59,7 @@ cat("Step 1: scenario set and capacity coverage\n")
 
 metrics_raw <- readr::read_csv("Parameters/IIASA-Trajectories/metrics_levels_raw.csv", show_col_types = FALSE)
 
-# Per scenario x region x fuel: 2060/2025 extraction-per-GDP ratio (base > 0, as in 08-summary_ratio.R)
+# Per scenario x region x fuel: 2060/2025 primary-energy-per-GDP ratio (base > 0, as in 08-summary_ratio.R)
 fossil_scen_ratio <- metrics_raw |>
   dplyr::filter(metric %in% FOSSIL_VARS, year %in% c(CAPACITY_ANCHOR_YEAR, FORECAST_END)) |>
   dplyr::select(model, family, ssp, marker, region, metric, year, value) |>
@@ -91,7 +91,13 @@ cat("  Capacity coverage, model x scenario x variable (R10; 1 = reported). Fossi
 print(as.data.frame(cap_cov), right = FALSE)
 cat("\n  Scenario set (fossil-bound runs) per SSP:\n")
 print(table(scen_set$ssp))
-# Every fossil-bound run must report capacity
+# Fossil-bound runs without any R10 capacity variable cannot give a capacity
+# path: listed and dropped from the power scenario set (they stay in the flow bounds)
+scen_no_capacity <- scen_set |>
+  dplyr::anti_join(cap_cov |> dplyr::filter(in_fossil_set), by = c("model", "family", "ssp"))
+cat("\n  Fossil-bound runs without R10 capacity (dropped from the power scenario set):", nrow(scen_no_capacity), "\n")
+print(as.data.frame(scen_no_capacity), right = FALSE)
+scen_set <- scen_set |> dplyr::anti_join(scen_no_capacity, by = "scen_id")
 stopifnot(nrow(scen_set) == sum(cap_cov$in_fossil_set))
 
 
@@ -519,6 +525,29 @@ power_scenarios <- scen_set |>
   dplyr::left_join(scen_temp, by = c("model", "family", "ssp"))
 cat("  Scenarios with / without warming data, per SSP:\n")
 print(table(power_scenarios$ssp, ifelse(is.na(power_scenarios$t_2060), "no_temp", "temp")))
+
+# Choice of POWER_REFERENCE_MODEL (00-Parameters.R): per model, range of the
+# world fossil index across its scenarios and how well the index explains that
+# model's 2060 warming (R2 and rank correlation of t_2060 on the index)
+reference_model_table <- power_scenarios |>
+  dplyr::filter(!is.na(t_2060)) |>
+  dplyr::group_by(model) |>
+  dplyr::summarise(
+    n_scen = dplyr::n(),
+    n_ssp = dplyr::n_distinct(ssp),
+    index_min = min(fossil_index_world),
+    index_max = max(fossil_index_world),
+    index_range = index_max - index_min,
+    t_2060_min = min(t_2060),
+    t_2060_max = max(t_2060),
+    r2_warming = stats::cor(fossil_index_world, t_2060)^2,
+    spearman_warming = stats::cor(fossil_index_world, t_2060, method = "spearman"),
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(dplyr::desc(index_range))
+cat("\n  Reference-model table (world fossil index range, fit of", FORECAST_END, "warming on the index):\n")
+print(reference_model_table |> dplyr::mutate(dplyr::across(where(is.numeric), ~ round(.x, 3))) |> as.data.frame(), right = FALSE)
+readr::write_csv(reference_model_table, "Parameters/Simulation/power_reference_model_table.csv")
 
 
 # Step 6: Material intensity per GW (Wang 2023) and per GWh (batteries) -------------

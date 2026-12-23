@@ -95,11 +95,13 @@ write_csv(intensity_2024, "Parameters/Simulation/intensity_2024.csv")
 cat("Step 1: flow-intensity ratio bounds from ScenarioMIP summary\n")
 
 # ScenarioMIP /GDP variable -> model flow material key (other_biomass,
-# other_fossil stay fixed at 2024; Crop Residues follows crops in 03-RunSimulations.R)
+# other_fossil stay fixed at 2024; Crop Residues follows crops in 03-RunSimulations.R).
+# Fossil fuels: primary energy per GDP (Resource|Extraction fails the guard in
+# 03-SSP Trajectories/03-compute_metrics.R and is not used).
 FLOW_VAR_MAP <- c(
-  "coal_extraction_gdp" = "coal",
-  "oil_extraction_gdp" = "oil",
-  "gas_extraction_gdp" = "gas",
+  "pe_coal_gdp" = "coal",
+  "pe_oil_gdp" = "oil",
+  "pe_gas_gdp" = "gas",
   "forestry_production_gdp" = "wood",
   "agri_crops_gdp" = "crops",
   "agri_livestock_gdp" = "grazed_biomass"

@@ -1,7 +1,7 @@
 ## =============================================================================
 ## 04-trajectory_figures.R
 ## Time series trajectory figures for the 10 focus ScenarioMIP variables
-## (Coal/Gas/Oil extraction, Steel, Aluminum, Cement, Residential/Commercial
+## (Coal/Gas/Oil primary energy, Steel, Aluminum, Cement, Residential/Commercial
 ## floor space, Crop production, Roundwood), World only, x 3 versions each
 ## (raw total, intensity /GDP, per capita) = 30 figures, plus 3 food variables
 ## (Food Intake Crops/Livestock, Food Waste) per capita only. Plus a by-region
@@ -46,7 +46,7 @@
 ##     individual (unaveraged) runs, showing which SSP drives that row's spread.
 ## "Scenario" = the ScenarioMIP forcing family (policy narrative), distinct
 ## from the SSP socioeconomic narrative.
-## GDP-intensity units: MJ/USD (fossil extraction), kg/USD (steel, aluminum,
+## GDP-intensity units: MJ/USD (fossil primary energy), kg/USD (steel, aluminum,
 ## cement, crops), m2/USD (floor space) -- see 03-compute_metrics.R.
 ## See also 05-trajectory_by_ssp_region.R: same intensity figure with the
 ## panel/colour roles swapped (panels = SSP, colour = region).
@@ -84,14 +84,14 @@ cat("  Rows:", nrow(metrics_levels_raw), "\n")
 
 
 # Step 2: 9 focus variables (numbered so related ones sit together in a file ─
-# listing: fossil extraction 1-3, production 4-6, floor space 7-8, agri 9) x
+# listing: fossil primary energy 1-3, production 4-6, floor space 7-8, agri 9) x
 # 3 versions (total / gdp / pc) -> 27 World pages, + 9 by-region gdp pages ────
 
 FOCUS_VARS <- tibble::tribble(
   ~idx, ~var, ~var_label,
-  1L, "coal_extraction", "Coal Extraction",
-  2L, "gas_extraction", "Gas Extraction",
-  3L, "oil_extraction", "Oil Extraction",
+  1L, "pe_coal", "Coal Primary Energy",
+  2L, "pe_gas", "Gas Primary Energy",
+  3L, "pe_oil", "Oil Primary Energy",
   4L, "steel", "Steel Production",
   5L, "aluminum", "Aluminum Production",
   6L, "cement", "Cement Production",

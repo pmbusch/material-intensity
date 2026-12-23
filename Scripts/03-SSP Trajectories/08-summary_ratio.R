@@ -1,7 +1,9 @@
 ## =============================================================================
 ## 08-summary_ratio.R
 ## Summary of the RATIO_BASE_YEAR->END_YEAR ratio (value2060 / value2025) of
-## every GDP-intensity ("_gdp") metric, per (Variable, Region, SSP), across
+## every GDP-intensity ("_gdp") metric and of the per-capita biomass metrics
+## (PC_METRICS: crops, livestock, roundwood -- sampled per capita in
+## 04-Simulation/01-Sampling.R), per (Variable, Region, SSP), across
 ## every individual run -- literal min/max + 90% CI (5th/95th percentile).
 ## Moved out of 04-trajectory_figures.R: same input (metrics_levels_raw.csv),
 ## same years and same ratio definition (runs with value_base <= 0 dropped),
@@ -52,7 +54,10 @@ metric_units <- read_csv(file.path(OUT_DIR, "metric_units.csv"), show_col_types 
 
 END_YEAR <- max(metrics_levels_raw$year) # FORECAST_END, read off the data itself
 GDP_METRICS <- metric_units$metric[str_ends(metric_units$metric, "_gdp")]
-cat("  /GDP metrics:", length(GDP_METRICS), "\n")
+# Biomass does not scale with GDP: its ratios are also summarised per capita
+PC_METRICS <- c("agri_crops_pc", "agri_livestock_pc", "forestry_production_pc")
+GDP_METRICS <- c(GDP_METRICS, PC_METRICS) # same ratio, min-max and fixes below
+cat("  /GDP metrics:", length(GDP_METRICS) - length(PC_METRICS), "| per-capita biomass metrics:", length(PC_METRICS), "\n")
 
 
 # Step 2: Raw min/max/90%CI of the ratio per (Variable, Region, SSP) ----------
@@ -162,17 +167,17 @@ cat("  Saved", summary_file, "(", nrow(summary_ratio), "rows )\n")
 cat("\nSTEP 5: Summary ratio range figure\n")
 
 FIG_VARS <- tibble::tribble(
-  ~group, ~var, ~var_label,
-  "Fossil fuels", "coal_extraction", "Coal extraction",
-  "Fossil fuels", "gas_extraction", "Gas extraction",
-  "Fossil fuels", "oil_extraction", "Oil extraction",
-  "Materials", "steel", "Steel production",
-  "Materials", "cement", "Cement production",
-  "Biomass", "agri_crops", "Crop production",
-  "Biomass", "agri_livestock", "Livestock production",
-  "Biomass", "forestry_production", "Roundwood production"
+  ~group, ~Variable, ~var_label,
+  "Fossil fuels", "pe_coal_gdp", "Coal primary energy per GDP",
+  "Fossil fuels", "pe_gas_gdp", "Gas primary energy per GDP",
+  "Fossil fuels", "pe_oil_gdp", "Oil primary energy per GDP",
+  "Materials", "steel_gdp", "Steel production per GDP",
+  "Materials", "cement_gdp", "Cement production per GDP",
+  "Biomass", "agri_crops_pc", "Crop production per capita",
+  "Biomass", "agri_livestock_pc", "Livestock production per capita",
+  "Biomass", "forestry_production_pc", "Roundwood production per capita"
 ) %>%
-  mutate(Variable = paste0(var, "_gdp"), group = factor(group, levels = unique(group))) %>%
+  mutate(group = factor(group, levels = unique(group))) %>%
   group_by(group) %>%
   mutate(k = row_number()) %>%
   ungroup()
@@ -214,7 +219,7 @@ pb_set_geom_defaults("wide")
 # Row positions (y, top-down): one panel per variable, one tight cluster per
 # SSP centred on y = s (World first, then R10 regions), REGION_STEP apart.
 REGION_STEP <- 0.045 # cluster height = 10 * 0.045 = 0.45 -> 0.55 gap between SSPs
-LABEL_VAR <- "forestry_production_gdp" # panel carrying the direct region labels
+LABEL_VAR <- "forestry_production_pc" # panel carrying the direct region labels
 LABEL_SSP <- "SSP3" # SSP cluster labelled within that panel
 
 fig_data <- summary_ratio %>%
@@ -282,7 +287,7 @@ for (v in levels(fig_data$var_label)) {
     scale_x_continuous(breaks = 0:X_MAX, labels = scales::label_number(accuracy = 1)) +
     scale_y_reverse(breaks = seq_along(SSP_LEVELS), labels = SSP_LEVELS) +
     coord_cartesian(xlim = c(0, X_MAX), ylim = c(length(SSP_LEVELS) + 0.4, 0.6), expand = FALSE) +
-    labs(title = v, x = paste0("Ratio ", END_YEAR, " / ", RATIO_BASE_YEAR, " of material intensity"), y = NULL) +
+    labs(title = v, x = paste0("Ratio ", END_YEAR, " / ", RATIO_BASE_YEAR), y = NULL) +
     theme_pb_wide() +
     theme(
       axis.ticks.y = element_blank(),

@@ -40,9 +40,9 @@ metric_units <- read_csv(file.path(OUT_DIR, "metric_units.csv"), show_col_types 
 
 FOCUS_VARS <- tibble::tribble(
   ~idx, ~var, ~var_label,
-  1L, "coal_extraction", "Coal Extraction",
-  2L, "gas_extraction", "Gas Extraction",
-  3L, "oil_extraction", "Oil Extraction",
+  1L, "pe_coal", "Coal Primary Energy",
+  2L, "pe_gas", "Gas Primary Energy",
+  3L, "pe_oil", "Oil Primary Energy",
   4L, "steel", "Steel Production",
   5L, "aluminum", "Aluminum Production",
   6L, "cement", "Cement Production",

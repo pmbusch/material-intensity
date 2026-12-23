@@ -54,17 +54,9 @@ floor_res_gdp,m2/USD
 floor_res_pc,m2/capita
 floor_com_gdp,m2/USD
 floor_com_pc,m2/capita
-fossil_extraction_total,EJ/yr
-fossil_extraction_gdp,EJ per billion USD_2010
-coal_extraction_total,EJ/yr
-coal_extraction_gdp,MJ/USD
-coal_extraction_pc,TJ/capita
-gas_extraction_total,EJ/yr
-gas_extraction_gdp,MJ/USD
-gas_extraction_pc,TJ/capita
-oil_extraction_total,EJ/yr
-oil_extraction_gdp,MJ/USD
-oil_extraction_pc,TJ/capita
+pe_coal_total,EJ/yr
+pe_gas_total,EJ/yr
+pe_oil_total,EJ/yr
 steel_total,Mt
 aluminum_total,Mt
 cement_total,Mt

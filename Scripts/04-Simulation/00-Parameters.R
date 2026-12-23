@@ -32,8 +32,8 @@ lifetime_params <- read_excel("Inputs/MC_Assumptions.xlsx", sheet = "Lifetimes")
   dplyr::select(sub_use, super_category, mean_life, weibull_k)
 
 # -- MC run control ------------------------------------------------------------
-N_RUNS <- 10000L
-# N_RUNS <- 200L # DEBUG
+# N_RUNS <- 10000L
+N_RUNS <- 300L # DEBUG
 GLOBAL_SEED <- 12062026L
 # Max relative departure of any SSP's share of runs (by ssp_label) from an
 # equal split before 03-RunSimulations.R warns (0.5 = +/-50%)
@@ -196,7 +196,11 @@ EV_RESIDUAL_MAX <- 0.1 # stop if World minus matched countries exceeds this shar
 # its index among ALL scenarios of one model (any SSP), clamped at the ends:
 # power capacity + 2060 warming by the fossil index, EV stocks by the oil index.
 # Mixing models in the bracket predicts worse than no index (98-Exploratory/25-BracketQuality.R)
-POWER_REFERENCE_MODEL <- "GCAM" # widest fossil range; index explains 93% of its 2060 warming
+# Power model chosen from Parameters/Simulation/power_reference_model_table.csv (02-PowerSector.R),
+# fossil index = primary energy per GDP: REMIND has the widest world index range (0.02-0.86;
+# GCAM 0.05-0.68) and the index ranks its scenarios' 2060 warming almost perfectly
+# (rank correlation 0.99; linear R2 0.80, vs 0.82-0.87 for the other models)
+POWER_REFERENCE_MODEL <- "REMIND"
 EV_REFERENCE_MODEL <- "REMIND" # 2025 stock and 2035 path closest to IEA; reports cars and trucks
 
 # Material -> model material group (metals in metal mass; ore via sampled grades)

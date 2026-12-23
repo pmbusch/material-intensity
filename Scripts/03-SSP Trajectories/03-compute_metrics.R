@@ -13,13 +13,17 @@
 ## mixing to check for.
 ## Also adds raw-level ("_total") and per-capita/per-GDP metrics for the 9
 ## focus variables used by 04-trajectory_figures.R (floor space Res/Com,
-## coal/gas/oil extraction, steel, aluminum, cement, crop and livestock production), plus
+## coal/gas/oil primary energy, steel, aluminum, cement, crop and livestock production), plus
 ## roundwood (total/GDP/pc), food intake/waste (per capita only), and /GDP
 ## metrics for every primary energy source (MJ/USD, 06) and electricity
 ## capacity source (W/USD, 07).
+## Fossil fuels are measured by Primary Energy|Coal/Gas/Oil. Resource|Extraction
+## is not exported: Step 2b compares it with primary energy at World level and
+## stops if an extraction metric is exported while any series is out of tolerance.
 ##
 ## Input:  Parameters/IIASA-Trajectories/ssp_long_clean.csv  (from 02-load_and_check.R)
 ## Outputs (Parameters/IIASA-Trajectories/):
+##   extraction_guard.csv        — model x scenario x fuel x year with extraction / primary energy outside tolerance (World)
 ##   metric_units.csv            — metric -> unit lookup
 ##   metrics_levels_raw.csv      — long: id cols + metric + year + value
 ##   metrics_levels_harmonized.csv
@@ -138,28 +142,13 @@ metrics_wide <- ssp_wide %>%
     floor_com_gdp = `Building Stock|Commercial|Floor Space|Gross` / `GDP|PPP`,
     floor_com_pc = `Building Stock|Commercial|Floor Space|Gross` * 1000 / Population,
 
-    # Fossil fuel extraction / GDP (Coal/Gas/Oil extraction are all reported in
-    # EJ/yr -- energy-equivalent units, so the total is unit-consistent)
-    fossil_extraction_total = `Resource|Extraction|Coal` + `Resource|Extraction|Gas` + `Resource|Extraction|Oil`,
-    fossil_extraction_gdp = fossil_extraction_total / `GDP|PPP`,
-
-    # Focus variables for 04-trajectory_figures.R: raw level ("_total"), /GDP,
-    # and per-capita, individually for Coal/Gas/Oil (fossil_extraction_* above
-    # is their combined total, kept as-is for the existing metric set).
-    # Per-capita scale: EJ/yr / million people = 1e18 J / 1e6 people = TJ/capita,
-    # no rescale needed (same "million cancels" logic as steel/cement/aluminum
-    # below); floor space needs the x1000 correction noted above (billion m2 vs
-    # million people). GDP-intensity is rescaled x1000 to read in MJ/USD
-    # (EJ/billion USD = 1e18 J / 1e9 USD = 1e9 J/USD = 1e3 MJ/USD).
-    coal_extraction_total = `Resource|Extraction|Coal`,
-    coal_extraction_gdp = `Resource|Extraction|Coal` / `GDP|PPP` * 1000,
-    coal_extraction_pc = `Resource|Extraction|Coal` / Population,
-    gas_extraction_total = `Resource|Extraction|Gas`,
-    gas_extraction_gdp = `Resource|Extraction|Gas` / `GDP|PPP` * 1000,
-    gas_extraction_pc = `Resource|Extraction|Gas` / Population,
-    oil_extraction_total = `Resource|Extraction|Oil`,
-    oil_extraction_gdp = `Resource|Extraction|Oil` / `GDP|PPP` * 1000,
-    oil_extraction_pc = `Resource|Extraction|Oil` / Population,
+    # Fossil primary energy levels (EJ/yr): cumulative fossil CO2 in
+    # Figure 4 - Climate - PrepareData.R. Resource|Extraction|Coal/Gas/Oil is
+    # NOT turned into metrics: it fails the Step 2b guard (extraction vs primary
+    # energy at World level), so no extraction variable is available downstream.
+    pe_coal_total = `Primary Energy|Coal`,
+    pe_gas_total = `Primary Energy|Gas`,
+    pe_oil_total = `Primary Energy|Oil`,
 
     steel_total = `Production|Iron and Steel|Steel`,
     aluminum_total = `Production|Non-Ferrous Metals|Aluminum`,
@@ -227,17 +216,9 @@ metric_units <- tibble::tribble(
   "floor_res_pc", "m2/capita",
   "floor_com_gdp", "m2/USD",
   "floor_com_pc", "m2/capita",
-  "fossil_extraction_total", "EJ/yr",
-  "fossil_extraction_gdp", "EJ per billion USD_2010",
-  "coal_extraction_total", "EJ/yr",
-  "coal_extraction_gdp", "MJ/USD",
-  "coal_extraction_pc", "TJ/capita",
-  "gas_extraction_total", "EJ/yr",
-  "gas_extraction_gdp", "MJ/USD",
-  "gas_extraction_pc", "TJ/capita",
-  "oil_extraction_total", "EJ/yr",
-  "oil_extraction_gdp", "MJ/USD",
-  "oil_extraction_pc", "TJ/capita",
+  "pe_coal_total", "EJ/yr",
+  "pe_gas_total", "EJ/yr",
+  "pe_oil_total", "EJ/yr",
   "steel_total", "Mt",
   "aluminum_total", "Mt",
   "cement_total", "Mt",
@@ -248,6 +229,66 @@ metric_units <- tibble::tribble(
 )
 write_csv(metric_units, file.path(OUT_DIR, "metric_units.csv"))
 cat("  Metrics computed:", nrow(metric_units), "\n")
+
+
+# Step 2b: Guard -- extraction vs primary energy (World) ------------------------
+# At World level trade nets out, so Resource|Extraction|<fuel> should track
+# Primary Energy|<fuel>. Per model x scenario x fuel x year the ratio must stay
+# within EXTRACTION_PE_TOL. Every offending series is listed (none exempted).
+# Extraction is not exported as a metric; exporting one while any series is out
+# of tolerance stops the script.
+
+cat("\nSTEP 2b: Guard, extraction vs primary energy at World level\n")
+
+EXTRACTION_PE_TOL <- c(0.8, 1.5)
+FOSSIL_FUELS_IAMC <- c("Coal", "Gas", "Oil")
+
+extraction_check <- ssp_long %>%
+  filter(
+    region == "World",
+    year <= FORECAST_END,
+    variable %in% c(paste0("Resource|Extraction|", FOSSIL_FUELS_IAMC), paste0("Primary Energy|", FOSSIL_FUELS_IAMC))
+  ) %>%
+  mutate(
+    fuel = str_extract(variable, "Coal|Gas|Oil"),
+    kind = if_else(str_starts(variable, "Resource"), "extraction_EJ", "primary_energy_EJ")
+  ) %>%
+  dplyr::select(model, family, ssp, fuel, year, kind, value) %>%
+  pivot_wider(names_from = kind, values_from = value) %>%
+  filter(!is.na(extraction_EJ), !is.na(primary_energy_EJ), primary_energy_EJ > 0) %>%
+  mutate(ratio = extraction_EJ / primary_energy_EJ)
+
+extraction_offenders <- extraction_check %>%
+  filter(ratio < EXTRACTION_PE_TOL[1] | ratio > EXTRACTION_PE_TOL[2]) %>%
+  mutate(variable = paste0("Resource|Extraction|", fuel)) %>%
+  arrange(model, fuel, family, ssp, year)
+write_csv(extraction_offenders, file.path(OUT_DIR, "extraction_guard.csv"))
+
+cat("  Series checked (model x scenario x fuel x year):", nrow(extraction_check), "| outside", EXTRACTION_PE_TOL[1], "-", EXTRACTION_PE_TOL[2], ":", nrow(extraction_offenders), "\n")
+print(
+  extraction_offenders %>%
+    group_by(model, variable) %>%
+    summarise(
+      n_scenarios = n_distinct(paste(family, ssp)),
+      n_cells = n(),
+      years = paste(range(year), collapse = "-"),
+      ratio_min = round(min(ratio), 2),
+      ratio_max = round(max(ratio), 2),
+      .groups = "drop"
+    ) %>%
+    as.data.frame()
+)
+
+extraction_exported <- metric_units$metric[str_detect(metric_units$metric, "extraction")]
+if (nrow(extraction_offenders) > 0 && length(extraction_exported) > 0) {
+  stop(
+    "Extraction / primary energy at World level is outside ", EXTRACTION_PE_TOL[1], "-", EXTRACTION_PE_TOL[2], " for: ",
+    paste(unique(paste(extraction_offenders$model, extraction_offenders$variable)), collapse = "; "),
+    ". Extraction metrics must not be exported: ", paste(extraction_exported, collapse = ", "),
+    ". See ", file.path(OUT_DIR, "extraction_guard.csv")
+  )
+}
+cat("  No extraction metric is exported; fossil fuels use Primary Energy|Coal/Gas/Oil.\n")
 
 
 # Step 3: Long format levels table ─────────────────────────────────────────────

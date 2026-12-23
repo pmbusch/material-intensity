@@ -1,107 +1,107 @@
 region,tech,cap_2025_gw
-East Asia,biomass,29.265265916773256
-East Asia,coal,1442.9383249374266
-East Asia,gas,418.09651931359014
-East Asia,geothermal,7.5260622468378795
-East Asia,hydro,604.3751229629046
+East Asia,biomass,37.5507862624703
+East Asia,coal,1496.1443313477546
+East Asia,gas,461.6899463502318
+East Asia,geothermal,5.317205716901014
+East Asia,hydro,584.2865484043274
 East Asia,hydrogen,0
-East Asia,nuclear,126.9924831641225
-East Asia,oil,55.168106976690744
+East Asia,nuclear,139.24218306492887
+East Asia,oil,55.95641055493005
 East Asia,other,0
-East Asia,solar_csp,0.6079335901515083
-East Asia,solar_pv,1174.7686731918677
-East Asia,wind_offshore,45.75057217167888
-East Asia,wind_onshore,515.4855142993985
-Europe & Russia,biomass,35.88853516302255
-Europe & Russia,coal,180.86196306438512
-Europe & Russia,gas,380.9359314433368
-Europe & Russia,geothermal,4.047467705867771
-Europe & Russia,hydro,281.66468093099365
+East Asia,solar_csp,0.5774393374311986
+East Asia,solar_pv,1216.0959146261669
+East Asia,wind_offshore,43.544330137646114
+East Asia,wind_onshore,505.651276581428
+Europe & Russia,biomass,40.63541406713385
+Europe & Russia,coal,181.6874210904194
+Europe & Russia,gas,417.91899447779235
+Europe & Russia,geothermal,1.9928743382433765
+Europe & Russia,hydro,274.13583525874975
 Europe & Russia,hydrogen,0
-Europe & Russia,nuclear,141.54972100420775
-Europe & Russia,oil,28.0067635404179
+Europe & Russia,nuclear,143.7695426466753
+Europe & Russia,oil,41.96345350878025
 Europe & Russia,other,0
-Europe & Russia,solar_csp,2.367891077739298
-Europe & Russia,solar_pv,395.2864691704549
-Europe & Russia,wind_offshore,39.30726656996881
-Europe & Russia,wind_onshore,271.77660025951735
+Europe & Russia,solar_csp,2.311766048826277
+Europe & Russia,solar_pv,380.1340708668752
+Europe & Russia,wind_offshore,35.60905078125
+Europe & Russia,wind_onshore,270.63482710356294
 Latin America,biomass,19.2712504
-Latin America,coal,15.3040012
-Latin America,gas,99.6653177
+Latin America,coal,18.31367344485582
+Latin America,gas,110.6077758316994
 Latin America,geothermal,1.724277830018537
 Latin America,hydro,226.5998085
 Latin America,hydrogen,0
 Latin America,nuclear,5.369489863081315
-Latin America,oil,24.4229518
+Latin America,oil,38.42222387008385
 Latin America,other,0
-Latin America,solar_csp,0.207342038489919
-Latin America,solar_pv,108.0735138
-Latin America,wind_offshore,0.242999999999999
+Latin America,solar_csp,0.136156997680664
+Latin America,solar_pv,107.5037147600006
+Latin America,wind_offshore,0
 Latin America,wind_onshore,51.7503
-Middle East & North Africa,biomass,1.1360404448770465
-Middle East & North Africa,coal,48.954813864174056
-Middle East & North Africa,gas,443.10162840981036
+Middle East & North Africa,biomass,1.6477461414646475
+Middle East & North Africa,coal,51.260832982254954
+Middle East & North Africa,gas,330.2413928737389
 Middle East & North Africa,geothermal,0.3150982222424176
-Middle East & North Africa,hydro,44.51898470917102
+Middle East & North Africa,hydro,40.358215821857584
 Middle East & North Africa,hydrogen,0
-Middle East & North Africa,nuclear,7.193009854867747
-Middle East & North Africa,oil,106.86166085075119
+Middle East & North Africa,nuclear,9.637440146865526
+Middle East & North Africa,oil,107.65846622722249
 Middle East & North Africa,other,0
-Middle East & North Africa,solar_csp,1.4947139307244044
-Middle East & North Africa,solar_pv,81.22446848469744
-Middle East & North Africa,wind_offshore,0.0692208520276173
-Middle East & North Africa,wind_onshore,14.582274237442432
-North America,biomass,16.64768531085627
-North America,coal,218.7968296240677
-North America,gas,530.5109674146349
-North America,geothermal,3.815
-North America,hydro,160.2334524641383
+Middle East & North Africa,solar_csp,1.506148206530873
+Middle East & North Africa,solar_pv,73.33723843822489
+Middle East & North Africa,wind_offshore,0
+Middle East & North Africa,wind_onshore,14.52061980220461
+North America,biomass,17.670141
+North America,coal,249.042128
+North America,gas,521.4478498327209
+North America,geothermal,3.241035861132952
+North America,hydro,167.4547710950658
 North America,hydrogen,0
 North America,nuclear,115.1502438857682
-North America,oil,26.15200591338924
+North America,oil,50.9829
 North America,other,0
-North America,solar_csp,2.057632000000002
-North America,solar_pv,258.5487219999999
-North America,wind_offshore,0.194299999999999
+North America,solar_csp,1.74748
+North America,solar_pv,227.8469517
+North America,wind_offshore,0.309416687011718
 North America,wind_onshore,192.5318548
-Oceania,biomass,2.532878462591403
-Oceania,coal,17.94093941201967
-Oceania,gas,21.840141394868642
-Oceania,geothermal,0.48197778092554366
-Oceania,hydro,9.732817030533075
+Oceania,biomass,2.795506648263993
+Oceania,coal,21.947091742823726
+Oceania,gas,21.822880109459017
+Oceania,geothermal,0.20135504141231028
+Oceania,hydro,10.468570087423158
 Oceania,hydrogen,0
-Oceania,nuclear,7.90075219962187
-Oceania,oil,3.7575902764545113
+Oceania,nuclear,7.882456798519305
+Oceania,oil,3.7895441068349935
 Oceania,other,0
 Oceania,solar_csp,7.606625717814137e-4
-Oceania,solar_pv,36.330502239682694
-Oceania,wind_offshore,0.1375735423460455
-Oceania,wind_onshore,5.337441921693465
-South Asia,biomass,5.273007289534572
-South Asia,coal,261.3289288039415
-South Asia,gas,40.35852336945243
+Oceania,solar_pv,36.15575074708829
+Oceania,wind_offshore,0.09307067412146924
+Oceania,wind_onshore,6.132264140270181
+South Asia,biomass,7.461419268113507
+South Asia,coal,278.5947888509503
+South Asia,gas,42.75327527990899
 South Asia,geothermal,0
-South Asia,hydro,60.03079925143679
+South Asia,hydro,64.49123568573411
 South Asia,hydrogen,0
-South Asia,nuclear,9.524358948598051
-South Asia,oil,8.2420127807771
+South Asia,nuclear,9.904568659504326
+South Asia,oil,17.120684470801805
 South Asia,other,0
 South Asia,solar_csp,0.31477357018467406
-South Asia,solar_pv,145.18055532576554
-South Asia,wind_offshore,0.14888560108004928
+South Asia,solar_pv,146.54063491290427
+South Asia,wind_offshore,0
 South Asia,wind_onshore,51.51988453830271
 Sub-Saharan Africa,biomass,0.6658672502869301
-Sub-Saharan Africa,coal,26.34150297952623
-Sub-Saharan Africa,gas,30.096037258025728
+Sub-Saharan Africa,coal,32.653799973667894
+Sub-Saharan Africa,gas,56.299341636597205
 Sub-Saharan Africa,geothermal,0.5869636582740605
 Sub-Saharan Africa,hydro,23.111099528625715
 Sub-Saharan Africa,hydrogen,0
-Sub-Saharan Africa,nuclear,1.1683692109296242
-Sub-Saharan Africa,oil,2.5057498779253344
+Sub-Saharan Africa,nuclear,1.2129623284923312
+Sub-Saharan Africa,oil,5.501782474414816
 Sub-Saharan Africa,other,0
-Sub-Saharan Africa,solar_csp,0.4312754945750511
-Sub-Saharan Africa,solar_pv,11.118122334081182
-Sub-Saharan Africa,wind_offshore,0.10598699957699916
+Sub-Saharan Africa,solar_csp,0.457582449231169
+Sub-Saharan Africa,solar_pv,12.31599358636738
+Sub-Saharan Africa,wind_offshore,0
 Sub-Saharan Africa,wind_onshore,6.211023063644785
 East Asia,ev_ldv,24.403200000000002
 East Asia,ev_truck,0.5641720065845772
