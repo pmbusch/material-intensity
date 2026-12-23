@@ -4,6 +4,8 @@
 ## uses, plus "All construction" = buildings + civil infrastructure; shared y
 ## axis within each material). Metals are metal mass. The power sector stays
 ## inside civil infrastructure (no carve-out at this level).
+## Grey band on the minerals "All construction" panel: sampled range of the
+## per-capita ceiling on construction stock (STOCK_PC_CAP_CONSTRUCTION, min-max).
 ## Also: stock per capita (all construction) against GDP per capita, one line
 ## per region, and the regions whose per-capita stock changes by more than
 ## CHANGE_FLAG between 2016 and 2024.
@@ -11,12 +13,14 @@
 ## Inputs:  Parameters/Intermediate/stock_trajectory_1970_2024.csv
 ##          Parameters/UN-Population/population_region_historical.csv
 ##          Parameters/Worldbank-GDP/gdp_region.csv
+##          Inputs/MC_Assumptions.xlsx (sheet Parameters, row STOCK_PC_CAP_CONSTRUCTION; via 00-Parameters.R)
 ## Outputs: Figures/Supporting-Figures/S15b_StockPerCapita_Region.png (+ SVG)
 ##          Figures/Exploratory/StockPerCapita_vs_GDPpc.png
 ##          Figures/Supporting-Figures/RawData/S15b_StockPerCapita_Region.csv
 ##          Figures/Supporting-Figures/RawData/S15b_StockPerCapita_Change_2016_2024.csv
 
 source("Scripts/00-Libraries.R", encoding = "UTF-8")
+source("Scripts/04-Simulation/00-Parameters.R", encoding = "UTF-8") # STOCK_PC_CAP_CONSTRUCTION_MIN / _MAX
 pb_set_geom_defaults("small")
 
 ENDUSE_LABELS <- c(
@@ -90,10 +94,28 @@ region_key <- tibble::tibble(
 plots_region <- list()
 for (i in seq_len(nrow(panels))) {
   row_top <- max(percap$t_cap[percap$material == panels$material[i]])
+  # Sampled range of the per-capita ceiling on construction stock (03-RunSimulations.R):
+  # drawn on the "All construction" minerals panel; the minerals row is extended to hold it
+  is_minerals <- panels$material[i] == MATERIAL_LABELS[["Non-metallic minerals"]]
+  cap_band <- is_minerals & panels$end_use[i] == "All construction"
+  if (is_minerals) {
+    row_top <- max(row_top, STOCK_PC_CAP_CONSTRUCTION_MAX)
+  }
   plots_region[[i]] <- ggplot(
     percap %>% filter(material == panels$material[i], end_use == panels$end_use[i]),
     aes(x = year, y = t_cap, colour = Region)
   ) +
+    annotate(
+      "rect",
+      xmin = -Inf, xmax = Inf, ymin = STOCK_PC_CAP_CONSTRUCTION_MIN, ymax = STOCK_PC_CAP_CONSTRUCTION_MAX,
+      fill = "grey70", alpha = if (cap_band) 0.5 else 0
+    ) +
+    annotate(
+      "text",
+      x = 1972, y = (STOCK_PC_CAP_CONSTRUCTION_MIN + STOCK_PC_CAP_CONSTRUCTION_MAX) / 2, hjust = 0, colour = "grey25",
+      size = pb_annot_size("small", 7),
+      label = if (cap_band) paste0("Ceiling range, ", STOCK_PC_CAP_CONSTRUCTION_MIN, "-", STOCK_PC_CAP_CONSTRUCTION_MAX, " t/person") else ""
+    ) +
     geom_line(linewidth = 0.45) +
     scale_colour_manual(values = PALETTE_REGIONS, guide = "none") +
     scale_x_continuous(breaks = c(1980, 2000, 2020), expand = c(0, 0)) +

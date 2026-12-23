@@ -1,0 +1,33 @@
+region,quantity,value,p2.5,p97.5,unit
+East Asia,"Construction stock per person, metals (metal mass)",8.58180125151086,5.657196348483034,12.525415148824361,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Europe & Russia,"Construction stock per person, metals (metal mass)",11.062201374792025,7.4976287593546624,15.500504644409158,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Latin America,"Construction stock per person, metals (metal mass)",5.594525066733677,3.218553549512334,8.418809547274176,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Middle East & North Africa,"Construction stock per person, metals (metal mass)",4.770772163160308,2.6349626174999545,7.487802298114507,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+North America,"Construction stock per person, metals (metal mass)",12.466366365609197,8.309999905321682,17.693472693701004,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Oceania,"Construction stock per person, metals (metal mass)",16.763578896219855,11.649420737955586,24.745811381844845,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+South Asia,"Construction stock per person, metals (metal mass)",1.9100872440228818,1.0531774580735846,3.032365801024574,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Sub-Saharan Africa,"Construction stock per person, metals (metal mass)",1.1733504766995466,0.6232066943356238,1.9215332455235172,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+East Asia,"Construction stock per person, non-metallic minerals",442.5405847529589,349.65851357621335,542.4345922137045,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Europe & Russia,"Construction stock per person, non-metallic minerals",442.6943025650861,371.80768510579145,536.0691186357933,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Latin America,"Construction stock per person, non-metallic minerals",282.66054727261223,153.5636328275377,440.3912011725561,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Middle East & North Africa,"Construction stock per person, non-metallic minerals",325.90309636269603,170.5423182913481,501.07040423724857,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+North America,"Construction stock per person, non-metallic minerals",439.1984957092837,361.66859097633005,535.7367388993555,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Oceania,"Construction stock per person, non-metallic minerals",250.20875546853622,158.3662326353901,376.2718844286739,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+South Asia,"Construction stock per person, non-metallic minerals",208.6789197727001,116.71245370905517,327.80106104336045,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Sub-Saharan Africa,"Construction stock per person, non-metallic minerals",76.98583101274448,37.35720395675126,137.06495153534934,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+East Asia,"Machinery and vehicles stock per person, metals (metal mass)",3.898901995389862,2.3555922549698542,6.384707710442174,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Europe & Russia,"Machinery and vehicles stock per person, metals (metal mass)",4.355414287463102,2.9806517856608967,6.344841477423569,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Latin America,"Machinery and vehicles stock per person, metals (metal mass)",1.6563746726257678,0.9986951523053048,2.8239232561654513,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Middle East & North Africa,"Machinery and vehicles stock per person, metals (metal mass)",1.8568759113930215,1.0978142550112666,3.315596456873518,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+North America,"Machinery and vehicles stock per person, metals (metal mass)",3.77839704269538,2.6551309501610403,5.392420801109965,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Oceania,"Machinery and vehicles stock per person, metals (metal mass)",8.603116870451537,5.503552773028295,13.907870313730271,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+South Asia,"Machinery and vehicles stock per person, metals (metal mass)",1.6575627202635412,0.9480996703158698,2.9144308864259325,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+Sub-Saharan Africa,"Machinery and vehicles stock per person, metals (metal mass)",0.43565161909146083,0.2483037931426299,0.8103035816953285,"t per person, 2060 (median; 2.5th-97.5th percentile)"
+East Asia,Share of runs where the ceiling binds,0.77,NA,NA,share of runs
+Europe & Russia,Share of runs where the ceiling binds,0.73,NA,NA,share of runs
+Latin America,Share of runs where the ceiling binds,0.025,NA,NA,share of runs
+Middle East & North Africa,Share of runs where the ceiling binds,0.105,NA,NA,share of runs
+North America,Share of runs where the ceiling binds,0.655,NA,NA,share of runs
+Oceania,Share of runs where the ceiling binds,0,NA,NA,share of runs
+South Asia,Share of runs where the ceiling binds,0,NA,NA,share of runs
+Sub-Saharan Africa,Share of runs where the ceiling binds,0,NA,NA,share of runs

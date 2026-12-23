@@ -37,10 +37,11 @@ GROUP_RANGES <- tibble::tribble(
 lhs_col_names <- setdiff(names(readr::read_csv("Parameters/Simulation/mc_input_matrix.csv", n_max = 1, show_col_types = FALSE)), "run_id")
 # Full range in every group
 cols_full <- c("ssp_u", lhs_col_names[stringr::str_starts(lhs_col_names, "lifetime_k_")])
-# Low draw = lower material use: intensities and the recycling convergence year.
+# Low draw = lower material use: intensities, the recycling convergence year and
+# the per-capita ceiling on construction stock (a low ceiling is favourable).
 # All other restricted columns (recycling, downcycling, secondary room shares,
 # ore grades, mean lifetimes) are optimistic at a HIGH draw -> 1 - draw
-cols_low_opt <- lhs_col_names[stringr::str_starts(lhs_col_names, "intensity_") | lhs_col_names == "recyc_convergence_yr"]
+cols_low_opt <- lhs_col_names[stringr::str_starts(lhs_col_names, "intensity_") | lhs_col_names %in% c("recyc_convergence_yr", "stock_pc_cap_construction")]
 
 set.seed(GLOBAL_SEED)
 ssp_u_shared <- as.numeric(lhs::randomLHS(n = N_GROUP, k = 1)) # same GDP / population draws in the three groups

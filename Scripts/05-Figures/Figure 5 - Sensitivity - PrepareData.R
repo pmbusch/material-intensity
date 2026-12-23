@@ -213,7 +213,11 @@ bound_lkp_scalar <- dplyr::bind_rows(
       bound_min = min,
       bound_max = max,
       bound_central = central,
-      unit = dplyr::if_else(col %in% c("target_year", "recyc_convergence_yr"), "year_abs", "pct")
+      unit = dplyr::case_when(
+        col %in% c("target_year", "recyc_convergence_yr") ~ "year_abs",
+        col == "stock_pc_cap_construction" ~ "t_per_person", # ceiling on construction mineral stock per person
+        TRUE ~ "pct"
+      )
     ),
   # Population/GDP-per-capita: real-unit bound is the ANNUALIZED equivalent
   # growth rate (ratio^(1/SSP_GROWTH_YEARS) - 1), not the raw cumulative
@@ -314,6 +318,7 @@ label_map <- c(
   share_concrete_civil = "Concrete share: Civil",
   share_agg_concrete = "Coarse aggregate share of concrete",
   share_granular_road = "Granular share: Roads",
+  stock_pc_cap_construction = "S/P ceiling: Construction",
   lifetime_mean_residential = "Lifetime Residential",
   lifetime_mean_non_residential = "Lifetime Non-residential",
   lifetime_mean_roads = "Lifetime Roads",
@@ -339,7 +344,7 @@ family_by_param <- tibble::tibble(param = feature_cols) |>
     family = dplyr::case_when(
       param %in% c("ssp_u") ~ "Driver SSP",
       stringr::str_detect(param, "grade_ore") ~ "Mining",
-      stringr::str_detect(param, "intensity|target_year") ~ "Intensity",
+      stringr::str_detect(param, "intensity|target_year|stock_pc_cap") ~ "Intensity",
       stringr::str_detect(param, "recyc|downcycl|max_secondary|^share_") ~ "Material recovery",
       stringr::str_detect(param, "lifetime") ~ "Lifetime",
       TRUE ~ "Other"

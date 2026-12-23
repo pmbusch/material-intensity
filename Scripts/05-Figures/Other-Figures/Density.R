@@ -362,6 +362,7 @@ param_labels <- c(
   grade_ore_cu                            = "Ore grade – Cu",
   grade_ore_al                            = "Ore grade – Al",
   grade_ore_othernonfe                    = "Ore grade – other non-Fe",
+  stock_pc_cap_construction               = "Construction stock ceiling (t/person)",
   lifetime_mean_residential               = "Lifetime mean – Residential",
   lifetime_mean_non_residential           = "Lifetime mean – Non-residential",
   lifetime_mean_roads                     = "Lifetime mean – Roads",

@@ -59,7 +59,8 @@ MC_PARAM_NAMES <- c(
   "GRADE_ORE_FE",
   "GRADE_ORE_CU",
   "GRADE_ORE_AL",
-  "GRADE_ORE_OTHERNONFE"
+  "GRADE_ORE_OTHERNONFE",
+  "STOCK_PC_CAP_CONSTRUCTION" # ceiling on construction mineral stock per person (t/person), 03-RunSimulations.R
 )
 MC_PARAMS <- read_excel("Inputs/MC_Assumptions.xlsx", sheet = "Parameters") |>
   dplyr::filter(parameter_name %in% MC_PARAM_NAMES) |>

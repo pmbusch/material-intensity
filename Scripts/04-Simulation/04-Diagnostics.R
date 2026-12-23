@@ -10,6 +10,9 @@
 ##   1. Convergence  -- running P01/P50/P99 vs cumulative N at TARGET_YEAR
 ##   2. SRRC         -- standardised rank regression coefficients (sensitivity)
 ##   3. Envelope     -- P5/P25/P50/P75/P95 band per material category × year
+##   4. Secondary recovery vs drawn recycling / downcycling rates
+##   5. Per-capita ceiling on construction stock (reads Results/MC/cap_binding.csv)
+##      -> Results/MC/cap_summary.csv
 ##
 ## Figures saved to Figures/Simulation/
 ## =============================================================================
@@ -115,7 +118,7 @@ srrc <- tibble(parameter = rownames(coef_sum), srrc = coef_sum[, "Estimate"], p_
     family = dplyr::case_when(
       parameter %in% c("x_rnkssp_u") ~ "SSP choice",
       stringr::str_detect(parameter, "rho") ~ "Variance split (rho)",
-      stringr::str_detect(parameter, "target_year|intensity|g_int|delta_int") ~ "Intensity",
+      stringr::str_detect(parameter, "target_year|intensity|g_int|delta_int|stock_pc_cap") ~ "Intensity", # incl. per-capita ceiling on construction stock
       stringr::str_detect(parameter, "circ|conv_year") ~ "Circularity",
       stringr::str_detect(parameter, "lifetime") ~ "Lifetime",
       TRUE ~ "Other"
@@ -473,6 +476,71 @@ ggplot(t5_plot, aes(rate_drawn, y, colour = metric)) +
 
 ggsave("Figures/Simulation/03_recycling_tests.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 17, height = 8.7)
 cat("  Saved: Figures/Simulation/03_recycling_tests.png, Results/MC/mc_recycling_tests.csv\n\n")
+
+# =============================================================================
+# DIAGNOSTIC 5: Per-capita ceiling on construction stock
+# =============================================================================
+# By region: share of runs where the ceiling binds (cap_binding.csv, f < 1) and
+# FORECAST_END stock per person (median, 2.5th-97.5th percentile across runs):
+# construction (residential, non-residential, roads, civil engineering) for
+# non-metallic minerals and for metals (metal mass), and machinery + vehicles metals.
+
+cat("DIAGNOSTIC 5: Per-capita ceiling on construction stock\n")
+
+CONSTRUCTION_KEYS <- c("Residential", "Non-residential", "Roads", "Civil engineering")
+MACHINERY_KEYS <- c("Machinery", "Vehicles")
+cap_binding <- read_csv("Results/MC/cap_binding.csv", show_col_types = FALSE)
+
+stock_end <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
+  filter(year == FORECAST_END, material_group %in% STOCK_GROUPS, material_key %in% c(CONSTRUCTION_KEYS, MACHINERY_KEYS)) |>
+  dplyr::select(run_id, region, material_group, material_key, in_use_stock_Mt, ssp_lo, ssp_hi, ssp_share_lo) |>
+  collect()
+
+# Population per run x region at FORECAST_END: 2024 population x blended SSP index
+pop_idx_end <- read_csv("Parameters/IIASA-Trajectories/ssp_drivers.csv", show_col_types = FALSE) |>
+  filter(variable == "Population", year == FORECAST_END) |>
+  dplyr::select(scenario, region, index)
+pop_2024_region <- read_csv("Parameters/UN-Population/population_region_historical.csv", show_col_types = FALSE) |>
+  filter(year == 2024L) |>
+  dplyr::select(region = Region, pop_2024 = population)
+pop_end <- stock_end |>
+  distinct(run_id, region, ssp_lo, ssp_hi, ssp_share_lo) |>
+  left_join(pop_idx_end |> rename(ssp_lo = scenario, idx_lo = index), by = c("ssp_lo", "region")) |>
+  left_join(pop_idx_end |> rename(ssp_hi = scenario, idx_hi = index), by = c("ssp_hi", "region")) |>
+  left_join(pop_2024_region, by = "region") |>
+  transmute(run_id, region, pop = pop_2024 * (ssp_share_lo * idx_lo + (1 - ssp_share_lo) * idx_hi))
+
+# Mt x 1e6 t/Mt / persons = t per person
+stock_pc_end <- stock_end |>
+  mutate(
+    quantity = case_when(
+      material_group == "nonmetallic_minerals" & material_key %in% CONSTRUCTION_KEYS ~ "Construction stock per person, non-metallic minerals",
+      material_group != "nonmetallic_minerals" & material_key %in% CONSTRUCTION_KEYS ~ "Construction stock per person, metals (metal mass)",
+      material_group != "nonmetallic_minerals" & material_key %in% MACHINERY_KEYS ~ "Machinery and vehicles stock per person, metals (metal mass)"
+    )
+  ) |>
+  filter(!is.na(quantity)) |>
+  group_by(run_id, region, quantity) |>
+  summarise(stock_Mt = sum(in_use_stock_Mt, na.rm = TRUE), .groups = "drop") |>
+  left_join(pop_end, by = c("run_id", "region")) |>
+  mutate(t_cap = stock_Mt * 1e6 / pop)
+
+cap_summary <- bind_rows(
+  cap_binding |>
+    group_by(region) |>
+    summarise(quantity = "Share of runs where the ceiling binds", value = mean(f < 1), p2.5 = NA_real_, p97.5 = NA_real_, unit = "share of runs", .groups = "drop"),
+  stock_pc_end |>
+    group_by(region, quantity) |>
+    summarise(
+      value = median(t_cap), p2.5 = quantile(t_cap, 0.025, names = FALSE), p97.5 = quantile(t_cap, 0.975, names = FALSE),
+      unit = paste0("t per person, ", FORECAST_END, " (median; 2.5th-97.5th percentile)"), .groups = "drop"
+    )
+) |>
+  arrange(quantity, region)
+
+print(as.data.frame(cap_summary |> mutate(across(c(value, p2.5, p97.5), \(x) signif(x, 3)))), right = FALSE)
+write_csv(cap_summary, "Results/MC/cap_summary.csv")
+cat("  Saved: Results/MC/cap_summary.csv\n\n")
 
 cat("=== Diagnostics complete ===\n")
 

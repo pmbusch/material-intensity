@@ -51,6 +51,13 @@
 ## u shared by all regions; reached at target_year (smoothstep, log-linear).
 ## Target-stock growth blends from the historical 2024 rate into the Kaya rate
 ## over STOCK_GROWTH_BLEND_YRS (00-Parameters.R) to avoid a seam jump in flows.
+## Per-capita ceiling on construction stock (STOCK_PC_CAP_CONSTRUCTION, sampled,
+## t per person): per run x region, if the 2060 target stock of non-metallic
+## minerals in the four construction sub_uses per person exceeds
+## max(ceiling, the region's 2024 value), the 2060 stock-intensity ratio of
+## buildings and civil (minerals and metals) is scaled down by the same factor f.
+## Output: <output folder>/cap_binding.csv (run_id, region, cap_draw, pc_2024,
+##   pc_2060_uncapped, pc_2060_capped, f)
 ##
 ## Power sector (inputs from 02-PowerSector.R; no new sampled parameters):
 ##   the run's coal/gas/oil draws -> fossil index -> bracketing scenarios of one
@@ -124,6 +131,13 @@ cat("STEP 1: Load LHS draws\n")
 mc_input_matrix <- readr::read_csv(MC_INPUT_MATRIX, show_col_types = FALSE)
 N_RUNS <- nrow(mc_input_matrix)
 cat("  Runs:", N_RUNS, "| Cols:", ncol(mc_input_matrix), "\n")
+
+# Per-capita ceiling on construction stock (STOCK_PC_CAP_CONSTRUCTION): a matrix
+# without its column runs with no ceiling (used to compare runs with / without it)
+if (!"stock_pc_cap_construction" %in% names(mc_input_matrix)) {
+  cat("  NOTE: no stock_pc_cap_construction column in the input matrix -> no per-capita ceiling on construction stock\n")
+  mc_input_matrix$stock_pc_cap_construction <- NA_real_
+}
 
 
 # =============================================================================
@@ -951,6 +965,12 @@ scalar_params <- param_draws |>
   )
 scalar_by_run <- split(scalar_params, scalar_params$run_id)
 
+# -- Per-capita ceiling on construction stock (t per person; NA = no ceiling) ----
+# Applied in run_one to non-metallic minerals in buildings + civil (the four
+# construction sub_uses), per region, and with the same factor to the metals there
+stock_cap_vec <- param_draws$stock_pc_cap_construction
+CAP_MATKEYS <- c("buildings", "civil")
+
 target_year_vec <- rep(as.integer(TARGET_YEAR), nrow(param_draws)) # deterministic (00-Parameters.R)
 
 cat("  Trajectories rebuilt.\n")
@@ -1186,6 +1206,55 @@ run_one <- function(i) {
     out_list[[length(out_list) + 1L]] <- emit_flow(rg, "metal_gold", "Gold", M_Mt)
   }
 
+  # -- Per-capita ceiling on construction stock -----------------------------------
+  # Per region: uncapped 2060 target stock of non-metallic minerals in the four
+  # construction sub_uses (same path as the DSM loop below), per person, against
+  # cap_eff = max(sampled ceiling, the region's own 2024 value). If above,
+  # f = cap_eff / uncapped (< 1) multiplies the sampled 2060 stock-intensity
+  # ratio of buildings and civil, for minerals and for all metals. The paths are
+  # then built as usual: the ceiling acts on the 2060 endpoint only (no clipping
+  # year by year) and the 2025-2027 growth blend is unchanged.
+  ie_cap <- ie_i[ie_i$material_group == "nonmetallic_minerals" & ie_i$mat_key %in% CAP_MATKEYS, ]
+  cap_f <- setNames(rep(1, length(regions_vec)), regions_vec)
+  pc_2024_cap <- setNames(rep(NA_real_, length(regions_vec)), regions_vec)
+  pc_2060_uncapped <- setNames(rep(NA_real_, length(regions_vec)), regions_vec)
+  s2060_capped <- setNames(rep(0, length(regions_vec)), regions_vec) # filled in the minerals DSM loop
+  for (rg in regions_vec) {
+    s2024_sum <- 0
+    s2060_sum <- 0
+    for (j in which(ie_cap$region == rg)) {
+      int_2024_j <- max(ie_cap$int_2024[j], 1e-12)
+      endpoint_j <- max(ie_cap$endpoint[j], 1e-12)
+      stock_intensity_index <- (int_2024_j * (endpoint_j / int_2024_j)^alpha) / max(abs(ie_cap$int_2024[j]), 1e-12)
+      for (su in SUB_USE_BY_MATKEY[[ie_cap$mat_key[j]]]) {
+        if (is.null(age_lookup_nonmet[[rg]][[su]])) {
+          next
+        }
+        s2024 <- stock_2024_sub[["Non-metallic minerals"]][[rg]][[su]]
+        if (is.null(s2024) || s2024 <= 0) {
+          next
+        }
+        g_s <- stock_growth_hist_sub[["Non-metallic minerals"]][[rg]][su]
+        g_int <- if (length(g_s) == 1 && !is.na(g_s)) g_s - log(pop_i[rg, 1] * gdppc_i[rg, 1]) else 0
+        target_stock <- s2024 * pop_i[rg, ] * gdppc_i[rg, ] * stock_intensity_index * exp(h10 * g_int * span_yrs)
+        g_hist <- stock_growth_hist_sub[["Non-metallic minerals"]][[rg]][su]
+        if (length(g_hist) == 1 && !is.na(g_hist)) {
+          g_model <- diff(log(c(s2024, target_stock)))
+          target_stock <- s2024 * exp(cumsum(w_growth_model * g_model + (1 - w_growth_model) * g_hist))
+        }
+        s2024_sum <- s2024_sum + s2024
+        s2060_sum <- s2060_sum + target_stock[N_YR]
+      }
+    }
+    # Mt x 1e6 t/Mt / persons = t per person
+    pc_2024_cap[[rg]] <- s2024_sum * 1e6 / pop0_vec[[rg]]
+    pc_2060_uncapped[[rg]] <- s2060_sum * 1e6 / (pop0_vec[[rg]] * pop_i[rg, N_YR])
+    cap_eff <- max(stock_cap_vec[i], pc_2024_cap[[rg]]) # never below the region's 2024 level
+    if (!is.na(cap_eff) && pc_2060_uncapped[[rg]] > cap_eff) {
+      cap_f[[rg]] <- cap_eff / pc_2060_uncapped[[rg]]
+    }
+  }
+
   # -- DSM for one stock metal (Fe, Cu, Al or other non-Fe) ---------------------
   # Recycling only, no quality loss. Secondary cannot exceed demand; unabsorbed
   # scrap is recorded as spill (not silently dropped). Primary >= 0 by construction.
@@ -1205,6 +1274,10 @@ run_one <- function(i) {
 
       int_2024_j <- max(ie_g$int_2024[j], 1e-12)
       endpoint_j <- max(ie_g$endpoint[j], 1e-12)
+      # Per-capita ceiling: metals in buildings and civil take the minerals' factor
+      if (mk %in% CAP_MATKEYS) {
+        endpoint_j <- endpoint_j * cap_f[[rg]]
+      }
       stock_intensity_index <- (int_2024_j * (endpoint_j / int_2024_j)^alpha) / max(abs(ie_g$int_2024[j]), 1e-12)
 
       for (su in su_list) {
@@ -1343,6 +1416,10 @@ run_one <- function(i) {
     }
     int_2024_j <- max(ie_g_nm$int_2024[j], 1e-12)
     endpoint_j <- max(ie_g_nm$endpoint[j], 1e-12)
+    # Per-capita ceiling on construction stock (f = 1 when it does not bind)
+    if (mk %in% CAP_MATKEYS) {
+      endpoint_j <- endpoint_j * cap_f[[rg]]
+    }
     stock_intensity_index <- (int_2024_j * (endpoint_j / int_2024_j)^alpha) / max(abs(ie_g_nm$int_2024[j]), 1e-12)
 
     for (su in su_list) {
@@ -1368,6 +1445,9 @@ run_one <- function(i) {
       lp_row <- lp_i[lp_i$sub_use == su, ]
       if (nrow(lp_row) == 0) {
         next
+      }
+      if (mk %in% CAP_MATKEYS) {
+        s2060_capped[[rg]] <- s2060_capped[[rg]] + target_stock[N_YR]
       }
       res <- run_forward_dsm_fast(
         cohort_years = age$cohort_years,
@@ -1484,7 +1564,18 @@ run_one <- function(i) {
   # runs downstream before SHAP/Sobol rather than letting them contaminate.
   out$run_neg_primary <- any(out$primary_consumption_Mt < -1e-9, na.rm = TRUE)
   out$run_total_spill_Mt <- sum(out$secondary_spilled_Mt, na.rm = TRUE)
-  list(main = out, cap = cap_i)
+
+  # Per-capita ceiling on construction stock: one row per region (t per person)
+  ceiling_i <- data.frame(
+    run_id = i,
+    region = regions_vec,
+    cap_draw = stock_cap_vec[i],
+    pc_2024 = unname(pc_2024_cap[regions_vec]),
+    pc_2060_uncapped = unname(pc_2060_uncapped[regions_vec]),
+    pc_2060_capped = unname(s2060_capped[regions_vec] * 1e6 / (pop0_vec[regions_vec] * pop_i[regions_vec, N_YR])),
+    f = unname(cap_f[regions_vec])
+  )
+  list(main = out, cap = cap_i, ceiling = ceiling_i)
 }
 
 
@@ -1517,6 +1608,7 @@ spill_runs <- list()
 power_materials <- list()
 power_capacity_2025 <- list()
 power_stock_share <- list()
+stock_ceiling <- list()
 n_neg_stock <- 0
 n_neg_cap <- 0
 
@@ -1526,6 +1618,7 @@ for (k in seq_along(run_chunks)) {
   results_list <- furrr::future_map(run_chunks[[k]], run_one, .options = furrr_options(seed = TRUE), .progress = TRUE)
   results <- bind_rows(lapply(results_list, `[[`, "main"))
   power_capacity <- bind_rows(lapply(results_list, `[[`, "cap"))
+  stock_ceiling[[k]] <- bind_rows(lapply(results_list, `[[`, "ceiling"))
   rm(results_list)
 
   # Append chunk to the parquet file (schema fixed by the first chunk)
@@ -1597,6 +1690,14 @@ cat(sprintf(
   spill_summary$median_spill_Mt,
   spill_summary$max_spill_Mt
 ))
+
+# Per-capita ceiling on construction stock (non-metallic minerals, t per person):
+# one row per run x region; f < 1 where the ceiling binds
+stock_ceiling <- bind_rows(stock_ceiling)
+readr::write_csv(stock_ceiling, file.path(MC_OUT_DIR, "cap_binding.csv"))
+cat("  Saved:", file.path(MC_OUT_DIR, "cap_binding.csv"), "\n")
+cat("  Construction-stock ceiling: share of runs where it binds, by region\n")
+print(as.data.frame(stock_ceiling |> group_by(region) |> summarise(share_binding = mean(f < 1), median_f = median(f), min_f = min(f), .groups = "drop")))
 
 
 # =============================================================================
