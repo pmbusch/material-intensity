@@ -225,17 +225,15 @@ metal_stock_weights <- stock_2024 |>
   dplyr::filter(material %in% names(METAL_KEYS)) |>
   dplyr::group_by(material) |>
   dplyr::summarise(w = sum(stock_Mt), .groups = "drop") |>
-  dplyr::mutate(col = paste0("recycling_rate_", METAL_PARAM_SUFFIX[METAL_KEYS[material]]))
+  dplyr::mutate(material_group = unname(METAL_KEYS[material]))
 
-# Recycling endpoints: semi-uniform around the central value (as 03-RunSimulations.R)
-recycling_index_run <- mc_input_matrix |>
-  dplyr::select(run_id, all_of(metal_stock_weights$col)) |>
-  tidyr::pivot_longer(-run_id, names_to = "col", values_to = "u") |>
-  dplyr::left_join(MC_PARAMS, by = "col") |>
-  dplyr::left_join(metal_stock_weights, by = "col") |>
-  dplyr::mutate(rate = dplyr::if_else(u < 0.5, min + 2 * u * (central - min), central + 2 * (u - 0.5) * (max - central))) |>
+# Recycling rate of each run and metal: world rate achieved at FORECAST_END
+# (recovered / end-of-life waste over regions; 04-Diagnostics.R). The sampled
+# endpoint is region-specific, so the draw no longer maps to one rate per run.
+recycling_index_run <- readr::read_csv("Results/MC/mc_recovery_rate_world.csv", show_col_types = FALSE) |>
+  dplyr::inner_join(metal_stock_weights, by = "material_group") |>
   dplyr::group_by(run_id) |>
-  dplyr::summarise(recycling_index = sum(w * rate) / sum(w), .groups = "drop")
+  dplyr::summarise(recycling_index = sum(w * rate_world) / sum(w), .groups = "drop")
 
 # GDP per-capita growth rate per run, 2025-2060 window (matches the figure's
 # projection horizon); world quantity, same value across material groups.

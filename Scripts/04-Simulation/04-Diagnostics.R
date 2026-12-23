@@ -11,6 +11,7 @@
 ##   2. SRRC         -- standardised rank regression coefficients (sensitivity)
 ##   3. Envelope     -- P5/P25/P50/P75/P95 band per material category × year
 ##   4. Secondary recovery vs drawn recycling / downcycling rates
+##      -> Results/MC/mc_recycling_tests.csv, Results/MC/mc_recovery_rate_world.csv
 ##   5. Per-capita ceiling on construction stock (reads Results/MC/cap_binding.csv)
 ##      -> Results/MC/cap_summary.csv
 ##
@@ -331,16 +332,19 @@ cat("  Saved: Results/MC/mc_srrc.csv\n\n")
 # DIAGNOSTIC 4: Secondary recovery vs drawn recycling / downcycling rates
 # =============================================================================
 # FORECAST_END is past every run's recovery convergence year (RECYC_CONVERGENCE_YR_MAX),
-# so the EOL recovery achieved there must equal the drawn endpoint rate exactly:
-#   metals:   1 - sum(not_recovered) / sum(waste) over all end uses   = recycling_rate_fe / _cu / _al / _othernonfe
+# so the EOL recovery achieved there must equal the region's drawn endpoint rate exactly
+# (endpoints are region-specific: never below the region's 2024 rate):
+#   metals:   1 - sum(not_recovered) / sum(waste) over all end uses   = endpoint from recycling_rate_fe / _cu / _al / _othernonfe
 #   (gold is a flow without recycling and is left out)
-#   minerals: same over the giving sectors (buildings, roads, civil eng., power) = downcycling
+#   minerals: same over the giving sectors (buildings, roads, civil eng., power) = endpoint from downcycling
+# Also writes Results/MC/mc_recovery_rate_world.csv: world rate achieved at FORECAST_END
+# per run x material (recovered / waste over regions), read by the figure scripts.
 # Tests (all region x year x material unless stated):
 #   T1 mass balance        waste = not_recovered + secondary + spilled (ore-equivalent for metals)
 #   T2 achieved = drawn    FORECAST_END achieved recovery rate vs drawn endpoint, per run x region
 #   T3 demand cap          secondary <= inflow per row (primary >= 0)
 #   T4 room cap (minerals) secondary <= room share x inflow per row (drawn room parameters)
-#   T5 response            Spearman(drawn rate, FORECAST_END world secondary share of inflow) > 0
+#   T5 response            Spearman(rate draw, FORECAST_END world secondary share of inflow) > 0
 
 cat("DIAGNOSTIC 4: Secondary recovery vs drawn recycling rates\n")
 
@@ -364,14 +368,32 @@ drawn <- input_matrix |>
   mutate(value = if_else(u < 0.5, min + 2 * u * (central - min), central + 2 * (u - 0.5) * (max - central))) |>
   dplyr::select(run_id, col, value) |>
   pivot_wider(names_from = col, values_from = value)
-drawn_rate <- bind_rows(
-  drawn |>
-    dplyr::select(run_id, all_of(paste0("recycling_rate_", METAL_PARAM_SUFFIX))) |>
-    pivot_longer(-run_id, names_to = "col", values_to = "rate_drawn") |>
-    mutate(material_group = names(METAL_PARAM_SUFFIX)[match(sub("recycling_rate_", "", col), METAL_PARAM_SUFFIX)]) |>
-    dplyr::select(run_id, material_group, rate_drawn),
-  drawn |> transmute(run_id, material_group = "nonmetallic_minerals", rate_drawn = downcycling)
+# Drawn recovery endpoint per run x region (as 03-RunSimulations.R): never below
+# the region's 2024 rate. lo = rate_now, mid = max(central, rate_now),
+# hi = max(max, rate_now); u < 0.5: lo..mid, else mid..hi (workbook min not used)
+recycling_raw <- readxl::read_excel(RECYCLING_FILE, sheet = "Recycling_EOL") |>
+  filter(!stringr::str_detect(Region, "—"))
+rate_now <- bind_rows(
+  recycling_raw |> transmute(region = Region, material_group = "metal_fe", col = "recycling_rate_fe", rate_now = Recycling_rate_Fe),
+  recycling_raw |> transmute(region = Region, material_group = "metal_cu", col = "recycling_rate_cu", rate_now = `Copper EOL-RR`),
+  recycling_raw |> transmute(region = Region, material_group = "metal_al", col = "recycling_rate_al", rate_now = `Aluminum EOL-RR`),
+  recycling_raw |> transmute(region = Region, material_group = "metal_othernonfe", col = "recycling_rate_othernonfe", rate_now = `OtherNonFE EOL-RR`),
+  readxl::read_excel(RECYCLING_FILE, sheet = "Downcycling") |>
+    filter(!stringr::str_detect(Region, "—")) |>
+    transmute(region = Region, material_group = "nonmetallic_minerals", col = "downcycling", rate_now = `Downcycling rate`)
 )
+recovery_u <- input_matrix |>
+  dplyr::select(run_id, all_of(unique(rate_now$col))) |>
+  pivot_longer(-run_id, names_to = "col", values_to = "u")
+drawn_rate <- recovery_u |>
+  inner_join(rate_now, by = "col", relationship = "many-to-many") |>
+  left_join(MC_PARAMS |> dplyr::select(col, central, max), by = "col") |>
+  mutate(
+    mid_r = pmax(central, rate_now),
+    hi_r = pmax(max, rate_now),
+    rate_drawn = if_else(u < 0.5, rate_now + 2 * u * (mid_r - rate_now), mid_r + 2 * (u - 0.5) * (hi_r - mid_r))
+  ) |>
+  dplyr::select(run_id, region, material_group, u, rate_now, rate_drawn)
 
 # T1: mass balance per region x year x material
 t1 <- rec |>
@@ -388,8 +410,17 @@ t2 <- rec |>
   filter(year == FORECAST_END, material_group != "nonmetallic_minerals" | material_key %in% GIVING_SECTORS) |>
   group_by(run_id, region, material_group) |>
   summarise(rate_achieved = 1 - sum(not_recovered_Mt) / sum(waste_Mt), .groups = "drop") |>
-  left_join(drawn_rate, by = c("run_id", "material_group")) |>
+  left_join(drawn_rate, by = c("run_id", "region", "material_group")) |>
   mutate(diff = rate_achieved - rate_drawn)
+
+# World recovery rate achieved at FORECAST_END, one per run x material: recovered /
+# waste summed over regions (the regional endpoints differ, so this is the
+# single rate per run that the figure scripts use)
+recovery_world <- rec |>
+  filter(year == FORECAST_END, material_group != "nonmetallic_minerals" | material_key %in% GIVING_SECTORS) |>
+  group_by(run_id, material_group) |>
+  summarise(rate_world = 1 - sum(not_recovered_Mt) / sum(waste_Mt), .groups = "drop")
+write_csv(recovery_world, "Results/MC/mc_recovery_rate_world.csv")
 
 # T3: secondary never exceeds demand (metal mass: inflow is metal, *_pure is metal)
 t3 <- rec |> mutate(excess = secondary_supply_Mt_pure - total_inflow_Mt)
@@ -417,10 +448,11 @@ t5_data <- rec |>
     spill_share = sum(secondary_spilled_Mt) / sum(waste_Mt),
     .groups = "drop"
   ) |>
-  left_join(drawn_rate, by = c("run_id", "material_group"))
+  left_join(distinct(drawn_rate, run_id, material_group, u), by = c("run_id", "material_group")) |>
+  left_join(recovery_world, by = c("run_id", "material_group"))
 t5 <- t5_data |>
   group_by(material_group) |>
-  summarise(spearman = cor(rate_drawn, secondary_share, method = "spearman"), runs_with_spill = sum(spill_share > 1e-9), .groups = "drop")
+  summarise(spearman = cor(u, secondary_share, method = "spearman"), runs_with_spill = sum(spill_share > 1e-9), .groups = "drop")
 
 recycling_tests <- tibble(
   test = c(
@@ -441,15 +473,12 @@ if (!all(recycling_tests$pass)) {
 }
 write_csv(recycling_tests, "Results/MC/mc_recycling_tests.csv")
 
-# Figure: drawn endpoint rate vs achieved EOL recovery (should sit on 1:1) and vs
-# realised secondary share of inflow (below the rate: waste < demand, room caps)
-t5_plot <- t2 |>
-  group_by(run_id, material_group, rate_drawn) |>
-  summarise(rate_achieved = mean(rate_achieved), .groups = "drop") |>
-  left_join(t5_data |> dplyr::select(run_id, material_group, secondary_share), by = c("run_id", "material_group")) |>
-  pivot_longer(c(rate_achieved, secondary_share), names_to = "metric", values_to = "y") |>
+# Figure: world recovery rate achieved vs realised secondary share of inflow
+# (below the rate: waste < demand, room caps). The achieved = drawn check is T2
+# (per region; endpoints are region-specific).
+t5_plot <- t5_data |>
+  dplyr::select(run_id, material_group, rate_world, y = secondary_share) |>
   mutate(
-    metric = recode(metric, rate_achieved = "EOL recovery achieved", secondary_share = "Secondary share of inflow"),
     material_group = recode(
       material_group,
       metal_fe = "Fe (recycling)", metal_cu = "Cu (recycling)", metal_al = "Al (recycling)",
@@ -458,21 +487,19 @@ t5_plot <- t2 |>
   )
 
 pb_set_geom_defaults("wide")
-ggplot(t5_plot, aes(rate_drawn, y, colour = metric)) +
+ggplot(t5_plot, aes(rate_world, y)) +
   geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "grey50", linewidth = 0.3) +
-  geom_point(size = 0.4, alpha = 0.5) +
+  geom_point(size = 0.4, alpha = 0.5, colour = "#B8896A") +
   facet_wrap(~material_group, nrow = 1) +
-  scale_colour_manual(values = c("EOL recovery achieved" = "#1B4F8A", "Secondary share of inflow" = "#B8896A"), name = NULL) +
   scale_x_continuous(labels = scales::percent) +
   scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
   coord_cartesian(xlim = c(0, 1), expand = FALSE) +
   labs(
-    x = paste0("Drawn endpoint rate (reached by ", RECYC_CONVERGENCE_YR_MAX, " at the latest)"),
-    y = NULL,
-    title = paste0("Secondary recovery in ", FORECAST_END, " vs drawn rate (world, 1 point = 1 run)")
+    x = paste0("World recovery rate achieved in ", FORECAST_END, " (recovered / end-of-life waste)"),
+    y = "Secondary share of inflow",
+    title = paste0("Secondary share of inflow in ", FORECAST_END, " vs recovery rate (world, 1 point = 1 run)")
   ) +
-  theme_pb_wide() +
-  theme(legend.position = "inside", legend.position.inside = c(0.15, 0.85))
+  theme_pb_wide()
 
 ggsave("Figures/Simulation/03_recycling_tests.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 17, height = 8.7)
 cat("  Saved: Figures/Simulation/03_recycling_tests.png, Results/MC/mc_recycling_tests.csv\n\n")

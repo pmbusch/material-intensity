@@ -33,7 +33,7 @@ lifetime_params <- read_excel("Inputs/MC_Assumptions.xlsx", sheet = "Lifetimes")
 
 # -- MC run control ------------------------------------------------------------
 # N_RUNS <- 10000L
-N_RUNS <- 200L # DEBUG
+N_RUNS <- 300L # DEBUG
 GLOBAL_SEED <- 12062026L
 # Max relative departure of any SSP's share of runs (by ssp_label) from an
 # equal split before 03-RunSimulations.R warns (0.5 = +/-50%)

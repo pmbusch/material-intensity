@@ -867,10 +867,15 @@ param_draws <- mc_input_matrix |>
 # -- Recycling endpoints + trajectories (convergence with smoothstep ramp) -----
 recyc_conv_yr <- param_draws |> transmute(run_id, recyc_convergence_yr = as.integer(round(recyc_convergence_yr)))
 
-# Endpoint rate = the run's sampled global value (recycling_rate_fe / _cu / _al /
-# _othernonfe, downcycling), same for all regions (SSP-independent).
+# Endpoint rate: region-specific, never below the region's 2024 rate. With the
+# run's draw u (recycling_rate_fe / _cu / _al / _othernonfe, downcycling; shared
+# by all regions, SSP-independent) and the workbook central and max:
+#   lo_r = rate_now_r, mid_r = max(central, rate_now_r), hi_r = max(max, rate_now_r)
+#   endpoint_r = lo_r + 2u (mid_r - lo_r)            if u < 0.5
+#              = mid_r + 2(u - 0.5) (hi_r - mid_r)   otherwise
+# (the workbook min is not used for these five parameters).
 # Each region ramps from its own 2024 rate to that endpoint by
-# recyc_convergence_yr, holds after (no clipping, no GDP-weighted anchor).
+# recyc_convergence_yr, holds after.
 #
 # 2024 anchor is the Excel end-of-life recycling rate itself (rate_now, from
 # the "Recycling_EOL" sheet -- fraction of end-of-life waste recovered). This
@@ -882,13 +887,19 @@ recyc_conv_yr <- param_draws |> transmute(run_id, recyc_convergence_yr = as.inte
 # belong in a waste-based recycling rate; this model makes no trade
 # assumptions, so that anchor has been dropped.)
 make_recycling_traj <- function(recycling_now, G_col) {
-  G_df <- param_draws |> dplyr::select(run_id, G = all_of(G_col))
+  u_df <- mc_input_matrix |> dplyr::select(run_id, u = all_of(G_col))
+  G_central <- MC_PARAMS$central[MC_PARAMS$col == G_col]
+  G_max <- MC_PARAMS$max[MC_PARAMS$col == G_col]
   recycling_now <- recycling_now |> mutate(anchor_2024 = rate_now)
   ep <- recycling_now |>
     tidyr::crossing(run_id = seq_len(N_RUNS)) |>
-    left_join(G_df, by = "run_id") |>
+    left_join(u_df, by = "run_id") |>
     left_join(recyc_conv_yr, by = "run_id") |>
-    mutate(recycling_endpoint = G)
+    mutate(
+      mid_r = pmax(G_central, rate_now),
+      hi_r = pmax(G_max, rate_now),
+      recycling_endpoint = if_else(u < 0.5, rate_now + 2 * u * (mid_r - rate_now), mid_r + 2 * (u - 0.5) * (hi_r - mid_r))
+    )
   ep |>
     tidyr::crossing(year = YEARS_DSM) |>
     mutate(

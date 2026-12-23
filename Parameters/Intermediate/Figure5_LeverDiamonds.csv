@@ -1,59 +1,59 @@
 order,row_text,display_label,mean_u,metric
-1,GDP,GDP,0.1084934347087983,abs_decouple
-2,Crops,Crops,0.00912747093127109,abs_decouple
-3,Grazed biomass,Grazed biomass,0.6049808000877965,abs_decouple
-4,Wood,Wood,0.22749793429509735,abs_decouple
-5,Coal,Coal,0.05280629113898612,abs_decouple
-6,Natural gas,Natural gas,0.445318106864579,abs_decouple
-7,Oil,Oil,0.39940667222836057,abs_decouple
-8,Buildings,Buildings,0.6675607205496635,abs_decouple
-9,Infrastructure,Infrastructure,0.05271384170278907,abs_decouple
-10,Machinery,Machinery,0.12701632237061858,abs_decouple
-11,Short-lived,Short-lived,0.6089967564702965,abs_decouple
-12,Buildings,Buildings,0.06174477101652883,abs_decouple
-13,Infrastructure,Infrastructure,0.21189979406888595,abs_decouple
-14,Fe,Fe,0.7501515375555027,abs_decouple
-15,Cu,Cu,0.5346615535393358,abs_decouple
-16,Al,Al,0.9635596625879408,abs_decouple
-17,Other non-Fe,Other non-Fe,0.3131132233841345,abs_decouple
-18,Fe (+25%),Fe (+25%),0.6449077635048889,abs_decouple
-19,Cu (+0.1%),Cu (+0.1%),0.22976952301338316,abs_decouple
-20,Al (+1%),Al (+1%),0.2019100045436062,abs_decouple
-21,Other non-Fe (+0.5%),Other non-Fe (+0.5%),0.8647506532864645,abs_decouple
-22,Residential (+20yr),Residential (+20yr),0.4279523386713117,abs_decouple
-23,Non-residential (+20yr),Non-residential (+20yr),0.672272604474565,abs_decouple
-24,Roads (+20yr),Roads (+20yr),0.7928009460947942,abs_decouple
-25,Civil engineering (+20yr),Civil engineering (+20yr),0.8534684662346262,abs_decouple
-26,Machinery (+5yr),Machinery (+5yr),0.6612174649094231,abs_decouple
-27,Vehicles (+5yr),Vehicles (+5yr),0.1161691350955516,abs_decouple
-28,Durables (+1yr),Durables (+1yr),0.23857005296857095,abs_decouple
-29,Packaging (+0.1yr),Packaging (+0.1yr),0.62732810564572,abs_decouple
-1,GDP,GDP,0.5397863942979301,selected
-2,Crops,Crops,0.30092468494808094,selected
-3,Grazed biomass,Grazed biomass,0.39311123108133433,selected
-4,Wood,Wood,0.586538626655324,selected
-5,Coal,Coal,0.35114137106907073,selected
-6,Natural gas,Natural gas,0.48149043874961706,selected
-7,Oil,Oil,0.4415533899590028,selected
-8,Buildings,Buildings,0.502770995487873,selected
-9,Infrastructure,Infrastructure,0.4926780552947376,selected
-10,Machinery,Machinery,0.4326722785684763,selected
-11,Short-lived,Short-lived,0.6346054003722708,selected
-12,Buildings,Buildings,0.24011450153447825,selected
-13,Infrastructure,Infrastructure,0.2912652501857546,selected
-14,Fe,Fe,0.5204431870551263,selected
-15,Cu,Cu,0.5838274441907804,selected
-16,Al,Al,0.48859929068587477,selected
-17,Other non-Fe,Other non-Fe,0.5244378736284907,selected
-18,Fe (+25%),Fe (+25%),0.42967417927799506,selected
-19,Cu (+0.1%),Cu (+0.1%),0.5507163423707674,selected
-20,Al (+1%),Al (+1%),0.5065972180076427,selected
-21,Other non-Fe (+0.5%),Other non-Fe (+0.5%),0.5999921981700592,selected
-22,Residential (+20yr),Residential (+20yr),0.4400211757641389,selected
-23,Non-residential (+20yr),Non-residential (+20yr),0.554855581702173,selected
-24,Roads (+20yr),Roads (+20yr),0.49187577979501196,selected
-25,Civil engineering (+20yr),Civil engineering (+20yr),0.47987789558979715,selected
-26,Machinery (+5yr),Machinery (+5yr),0.4869214161574254,selected
-27,Vehicles (+5yr),Vehicles (+5yr),0.37876509238357864,selected
-28,Durables (+1yr),Durables (+1yr),0.5775281819483886,selected
-29,Packaging (+0.1yr),Packaging (+0.1yr),0.5353487603568161,selected
+1,GDP,GDP,0.09330998334645604,abs_decouple
+2,Crops,Crops,0.6254774390797441,abs_decouple
+3,Grazed biomass,Grazed biomass,0.1977375119132921,abs_decouple
+4,Wood,Wood,0.8250863625450681,abs_decouple
+5,Coal,Coal,0.01930677544170369,abs_decouple
+6,Natural gas,Natural gas,0.5695503063647387,abs_decouple
+7,Oil,Oil,0.3913237082725391,abs_decouple
+8,Buildings,Buildings,0.00145581330327938,abs_decouple
+9,Infrastructure,Infrastructure,0.2679740275039027,abs_decouple
+10,Machinery,Machinery,0.8145333473950935,abs_decouple
+11,Short-lived,Short-lived,0.97439052877947685,abs_decouple
+12,Buildings,Buildings,0.05762837464843566,abs_decouple
+13,Infrastructure,Infrastructure,0.00145872847332308,abs_decouple
+14,Fe,Fe,0.10747410356765612,abs_decouple
+15,Cu,Cu,0.5333319529045063,abs_decouple
+16,Al,Al,0.13853551837305228,abs_decouple
+17,Other non-Fe,Other non-Fe,0.5308566572509396,abs_decouple
+18,Fe (+25%),Fe (+25%),0.6386449763846274,abs_decouple
+19,Cu (+0.1%),Cu (+0.1%),0.4989443143837464,abs_decouple
+20,Al (+1%),Al (+1%),0.8194296944676899,abs_decouple
+21,Other non-Fe (+0.5%),Other non-Fe (+0.5%),0.8443498754547909,abs_decouple
+22,Residential (+20yr),Residential (+20yr),0.5920732606093709,abs_decouple
+23,Non-residential (+20yr),Non-residential (+20yr),0.05145650529535487,abs_decouple
+24,Roads (+20yr),Roads (+20yr),0.5780849933150846,abs_decouple
+25,Civil engineering (+20yr),Civil engineering (+20yr),0.5659536356137445,abs_decouple
+26,Machinery (+5yr),Machinery (+5yr),0.25649258921776585,abs_decouple
+27,Vehicles (+5yr),Vehicles (+5yr),0.31170692475667844,abs_decouple
+28,Durables (+1yr),Durables (+1yr),0.6656533897730211,abs_decouple
+29,Packaging (+0.1yr),Packaging (+0.1yr),0.10156668840519464,abs_decouple
+1,GDP,GDP,0.47853021642050914,selected
+2,Crops,Crops,0.29450701721918043,selected
+3,Grazed biomass,Grazed biomass,0.4636411348202738,selected
+4,Wood,Wood,0.4954926841145627,selected
+5,Coal,Coal,0.40844537157089994,selected
+6,Natural gas,Natural gas,0.48616426575023475,selected
+7,Oil,Oil,0.4777462223834785,selected
+8,Buildings,Buildings,0.47168739465175247,selected
+9,Infrastructure,Infrastructure,0.5021074947293285,selected
+10,Machinery,Machinery,0.5106185754643553,selected
+11,Short-lived,Short-lived,0.535195152207614,selected
+12,Buildings,Buildings,0.34582269380266856,selected
+13,Infrastructure,Infrastructure,0.30563898673772605,selected
+14,Fe,Fe,0.44933967959329796,selected
+15,Cu,Cu,0.5824802768169806,selected
+16,Al,Al,0.4810777070481951,selected
+17,Other non-Fe,Other non-Fe,0.5356433552766976,selected
+18,Fe (+25%),Fe (+25%),0.5724379178261086,selected
+19,Cu (+0.1%),Cu (+0.1%),0.5371879757530729,selected
+20,Al (+1%),Al (+1%),0.5656362977876173,selected
+21,Other non-Fe (+0.5%),Other non-Fe (+0.5%),0.51528164469658,selected
+22,Residential (+20yr),Residential (+20yr),0.48029700705917394,selected
+23,Non-residential (+20yr),Non-residential (+20yr),0.5435531908852378,selected
+24,Roads (+20yr),Roads (+20yr),0.5209464261431034,selected
+25,Civil engineering (+20yr),Civil engineering (+20yr),0.5345580203897973,selected
+26,Machinery (+5yr),Machinery (+5yr),0.48244982401030334,selected
+27,Vehicles (+5yr),Vehicles (+5yr),0.5445444022719877,selected
+28,Durables (+1yr),Durables (+1yr),0.5363929509010308,selected
+29,Packaging (+0.1yr),Packaging (+0.1yr),0.45338396017567395,selected

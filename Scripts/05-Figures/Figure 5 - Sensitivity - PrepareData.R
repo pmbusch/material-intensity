@@ -65,8 +65,8 @@ SE_MULT <- 1 # panel b "selected" subset: residual below the growth regression l
 ENERGY_DENSITY_MJ_PER_KG <- c("Coal" = 25.8, "Petroleum" = 42.3, "Natural Gas" = 48.0) # IPCC (2006) default NCVs, same as Figure 3
 
 # Panel d: 2060 world metric per material that splits runs into a Low / High
-# group; metals/minerals also require the run's sampled recovery rate (mean of
-# Fe and pooled non-Fe recycling, or the shared downcycling target rate):
+# group; metals/minerals also require the run's recovery rate (world rate
+# achieved at FORECAST_END: mean of Fe and pooled non-Fe recycling, or downcycling):
 #   Low  = metric < lo AND rate > low_rate_min;  High = metric > hi AND rate < high_rate_max
 # Thresholds are read from the run results (STEP 8b): lo / hi = DENSITY_Q_LO /
 # DENSITY_Q_HI quantiles of the 2060 metric, rate threshold = median sampled rate
@@ -264,6 +264,24 @@ for (p in feature_cols) {
     real_matrix[[p]] <- ifelse(u < 0.5, bmin + 2 * u * (bcen - bmin), bcen + 2 * (u - 0.5) * (bmax - bcen))
   }
 }
+
+# Recycling and downcycling: the sampled endpoint is region-specific (never
+# below the region's 2024 rate), so the real value of each run is the world
+# rate achieved at FORECAST_END (recovered / end-of-life waste over regions;
+# Results/MC/mc_recovery_rate_world.csv from 04-Diagnostics.R)
+recovery_world <- readr::read_csv("Results/MC/mc_recovery_rate_world.csv", show_col_types = FALSE) |>
+  tidyr::pivot_wider(names_from = material_group, values_from = rate_world)
+real_matrix <- real_matrix |>
+  dplyr::select(-recycling_rate_fe, -recycling_rate_cu, -recycling_rate_al, -recycling_rate_othernonfe, -downcycling) |>
+  dplyr::left_join(
+    recovery_world |>
+      dplyr::transmute(
+        run_id,
+        recycling_rate_fe = metal_fe, recycling_rate_cu = metal_cu, recycling_rate_al = metal_al,
+        recycling_rate_othernonfe = metal_othernonfe, downcycling = nonmetallic_minerals
+      ),
+    by = "run_id"
+  )
 
 # Pooled non-Fe levers (real units) for the material-level panels: 2024 world
 # ore-weighted mean of the Cu, Al and other non-Fe draws. Not regression
@@ -645,8 +663,8 @@ mat_by_run <- results_fig |>
     )
   )
 
-# Sampled target recovery rates per run (real units): metals = mean of Fe and
-# pooled non-Fe recycling (ore-weighted, see STEP 4), minerals = shared downcycling endpoint (real_matrix: semi-uniform mapped)
+# Recovery rates per run (world rate achieved at FORECAST_END, see STEP 4): metals = mean of Fe and
+# pooled non-Fe recycling (ore-weighted, see STEP 4), minerals = downcycling
 rate_by_run <- real_matrix |>
   dplyr::transmute(
     run_id,

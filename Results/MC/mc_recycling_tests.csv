@@ -1,10 +1,10 @@
 test,value,pass
-T1 mass balance (max relative residual),4.1246611484851843e-16,TRUE
-T2 achieved vs drawn EOL rate at FORECAST_END (max |diff|),2.220446049250313e-16,TRUE
+T1 mass balance (max relative residual),4.346639737933089e-16,TRUE
+T2 achieved vs drawn EOL rate at FORECAST_END (max |diff|),1.3877787807814457e-16,TRUE
 "T3 secondary <= inflow (max excess, Mt)",2.842170943040401e-14,TRUE
 "T4 mineral secondary <= room (max excess, Mt)",9.094947017729282e-13,TRUE
-"T5 Spearman(drawn rate, secondary share) - metal_al",0.8038970974274358,TRUE
-"T5 Spearman(drawn rate, secondary share) - metal_cu",0.8629340733518339,TRUE
-"T5 Spearman(drawn rate, secondary share) - metal_fe",0.8943958598964975,TRUE
-"T5 Spearman(drawn rate, secondary share) - metal_othernonfe",0.8840066001650043,TRUE
-"T5 Spearman(drawn rate, secondary share) - nonmetallic_minerals",0.8076081902047552,TRUE
+"T5 Spearman(drawn rate, secondary share) - metal_al",0.72252625029167,TRUE
+"T5 Spearman(drawn rate, secondary share) - metal_cu",0.8133699263325148,TRUE
+"T5 Spearman(drawn rate, secondary share) - metal_fe",0.5743637151523906,TRUE
+"T5 Spearman(drawn rate, secondary share) - metal_othernonfe",0.7097727752530584,TRUE
+"T5 Spearman(drawn rate, secondary share) - nonmetallic_minerals",0.49323481372015243,TRUE

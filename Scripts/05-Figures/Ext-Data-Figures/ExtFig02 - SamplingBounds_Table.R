@@ -44,17 +44,15 @@ tab_stock <- s10 |>
     Unit = "kg/$", Detail = "2060; one draw, all regions"
   )
 
-# Recovery rates: global endpoint bounds joined to regional 2024 values -------------------
-rec_bounds <- s10 |> filter(panel == "Recovery rates", region == "All regions") |> select(variable, lo, central, hi)
+# Recovery rates: region-specific endpoint bounds, never below the region's 2024 rate -------------------
+# Min = 2024 rate, Central = max(workbook central, 2024 rate), Max = max(workbook max, 2024 rate)
 tab_rec <- s10 |>
-  filter(panel == "Recovery rates", region %in% region_order) |> # model regions only (Global row not used)
-  select(variable, region, now) |>
-  inner_join(rec_bounds, by = "variable") |>
+  filter(panel == "Recovery rates", region %in% region_order) |>
   transmute(
     Group = "Recovery rates",
     Parameter = variable, Region = region, SSP = "All",
     Value_2024 = 100 * now, Min = 100 * lo, Central = 100 * central, Max = 100 * hi,
-    Unit = "%", Detail = "Endpoint, same all regions"
+    Unit = "%", Detail = "Endpoint by region; never below the 2024 rate (workbook min not used)"
   )
 
 tab_conv <- s10 |>

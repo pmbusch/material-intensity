@@ -81,7 +81,24 @@ mc_input_matrix <- mc_input_matrix |>
       dplyr::transmute(
         run_id,
         grade_ore_nonfe = u_grade_ore, recycling_rate_nonfe = u_recycling_rate,
-        grade_nonfe_real = real_grade_ore, recycling_nonfe_real = real_recycling_rate
+        grade_nonfe_real = real_grade_ore
+      ),
+    by = "run_id"
+  )
+# Recycling / downcycling rate of each run: world rate achieved at FORECAST_END
+# (recovered / end-of-life waste over regions; 04-Diagnostics.R). The sampled
+# endpoint is region-specific (never below the region's 2024 rate), so the
+# draw no longer maps to one rate per run. Non-Fe pooled with the ore weights.
+recovery_world <- readr::read_csv("Results/MC/mc_recovery_rate_world.csv", show_col_types = FALSE) |>
+  tidyr::pivot_wider(names_from = material_group, values_from = rate_world)
+mc_input_matrix <- mc_input_matrix |>
+  dplyr::left_join(
+    recovery_world |>
+      dplyr::transmute(
+        run_id,
+        recycling_fe_real = metal_fe,
+        recycling_nonfe_real = NONFE_W[["cu"]] * metal_cu + NONFE_W[["al"]] * metal_al + NONFE_W[["othernonfe"]] * metal_othernonfe,
+        downcycling_real = nonmetallic_minerals
       ),
     by = "run_id"
   )
@@ -862,25 +879,16 @@ metal_mass_by_type <- results_target |>
   dplyr::summarise(mass_Mt = sum(mass_Mt, na.rm = TRUE), .groups = "drop") |>
   tidyr::pivot_wider(names_from = material_group, values_from = mass_Mt, values_fill = 0)
 
-# Y (panels c/d, replacing Fig3_dots's secondary-share axis): each run's targeted
-# recycling rate (metals) / downcycling rate (minerals), decoded from the same
-# mc_input_matrix columns and min/central/max values Scripts/04-Simulation/
-# 03-RunSimulations.R uses to build its recycling/downcycling endpoints
-# (RECYCLING_RATE_FE_*, RECYCLING_RATE_CU/AL/OTHERNONFE_* pooled, DOWNCYCLING_* -- all loaded via
-# Scripts/04-Simulation/00-Parameters.R, sourced at the top of this script),
-# with the same semi-uniform mapping (u < 0.5: min..central, else central..max).
-# This is exactly the endpoint rate the simulation applies to every region
-# (shared global value) -- it shows where each run's recycling ambition sits,
-# without re-deriving the whole trajectory.
+# Y (panels c/d, replacing Fig3_dots's secondary-share axis): each run's
+# recycling rate (metals) / downcycling rate (minerals) = world rate achieved
+# at FORECAST_END (recovered / end-of-life waste over regions; see Load data).
+# The endpoint the simulation applies is region-specific (never below the
+# region's 2024 rate), so the world achieved rate is the one rate per run.
 
 x_metals_recyc <- mc_input_matrix |>
   dplyr::transmute(
     run_id,
-    recycling_fe = dplyr::if_else(
-      recycling_rate_fe < 0.5,
-      RECYCLING_RATE_FE_MIN + 2 * recycling_rate_fe * (RECYCLING_RATE_FE_CENTRAL - RECYCLING_RATE_FE_MIN),
-      RECYCLING_RATE_FE_CENTRAL + 2 * (recycling_rate_fe - 0.5) * (RECYCLING_RATE_FE_MAX - RECYCLING_RATE_FE_CENTRAL)
-    ),
+    recycling_fe = recycling_fe_real,
     recycling_nonfe = recycling_nonfe_real, # pooled Cu / Al / other (see Load data)
     x = (recycling_fe + recycling_nonfe) / 2,
     material = "Metal ores"
@@ -888,15 +896,7 @@ x_metals_recyc <- mc_input_matrix |>
   dplyr::select(run_id, x, material)
 
 x_minerals_downcyc <- mc_input_matrix |>
-  dplyr::transmute(
-    run_id,
-    x = dplyr::if_else(
-      downcycling < 0.5,
-      DOWNCYCLING_MIN + 2 * downcycling * (DOWNCYCLING_CENTRAL - DOWNCYCLING_MIN),
-      DOWNCYCLING_CENTRAL + 2 * (downcycling - 0.5) * (DOWNCYCLING_MAX - DOWNCYCLING_CENTRAL)
-    ),
-    material = "Non-metallic minerals"
-  ) |>
+  dplyr::transmute(run_id, x = downcycling_real, material = "Non-metallic minerals") |>
   dplyr::select(run_id, x, material)
 
 # Per-panel contour data: y = panel variable, x = GDP CAGR, z = material CAGR --
@@ -2726,11 +2726,7 @@ p_nonmet_lt <- ggplot(panel_nonmet_lt_contour_df, aes(x = x_var, y = y_var)) +
 recyc_fe_nonfe <- mc_input_matrix |>
   dplyr::transmute(
     run_id,
-    recycling_fe = dplyr::if_else(
-      recycling_rate_fe < 0.5,
-      RECYCLING_RATE_FE_MIN + 2 * recycling_rate_fe * (RECYCLING_RATE_FE_CENTRAL - RECYCLING_RATE_FE_MIN),
-      RECYCLING_RATE_FE_CENTRAL + 2 * (recycling_rate_fe - 0.5) * (RECYCLING_RATE_FE_MAX - RECYCLING_RATE_FE_CENTRAL)
-    ),
+    recycling_fe = recycling_fe_real, # world rate achieved at FORECAST_END (see Load data)
     recycling_nonfe = recycling_nonfe_real # pooled Cu / Al / other (see Load data)
   )
 

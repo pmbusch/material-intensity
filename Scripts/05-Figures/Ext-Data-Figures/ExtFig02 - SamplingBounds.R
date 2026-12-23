@@ -11,7 +11,7 @@
 ##   Fossil fuel flow intensities (kg/$)
 ##   Metal ore stock intensities (4 panels, 2 rows)
 ##   Non-metallic mineral stock intensities
-##   Recycling / downcycling endpoint rates (one shared bar, regional 2024 points) +
+##   Recycling / downcycling endpoint rates (one bar per region, starting at its 2024 rate) +
 ##     non-metallic secondary room shares + target years (central value marked)
 ##   Ore grade (Fe, non-Fe) + mean lifetime + Weibull shape + region legend
 ##
@@ -217,22 +217,23 @@ p_gdp <- p_pop +
 
 # Step 5: Recovery rates -- one panel, 3 rows ----------------------------------
 
-# Target-year endpoint bounds shared by all regions (black bar, black tick = central);
-# open circles = 2024 regional anchors on the same row
+# Endpoint bounds are region-specific, never below the region's 2024 rate (as
+# 03-RunSimulations.R): one bar per region from its 2024 rate (open circle) to
+# max(workbook max, 2024 rate); black tick = central endpoint,
+# max(workbook central, 2024 rate). The workbook min is not used.
 recycling_raw <- readxl::read_excel(RECYCLING_FILE, sheet = "Recycling_EOL") |>
   dplyr::filter(!stringr::str_detect(Region, "—"))
 downcycling_raw <- readxl::read_excel(RECYCLING_FILE, sheet = "Downcycling") |>
   dplyr::filter(!stringr::str_detect(Region, "—"))
 
 RATE_VARS <- tibble::tribble(
-  ~var_label, ~lo, ~hi, ~central,
-  "Recycling rate, Fe", RECYCLING_RATE_FE_MIN, RECYCLING_RATE_FE_MAX, RECYCLING_RATE_FE_CENTRAL,
-  "Recycling rate, Cu", RECYCLING_RATE_CU_MIN, RECYCLING_RATE_CU_MAX, RECYCLING_RATE_CU_CENTRAL,
-  "Recycling rate, Al", RECYCLING_RATE_AL_MIN, RECYCLING_RATE_AL_MAX, RECYCLING_RATE_AL_CENTRAL,
-  "Recycling rate, other non-Fe", RECYCLING_RATE_OTHERNONFE_MIN, RECYCLING_RATE_OTHERNONFE_MAX, RECYCLING_RATE_OTHERNONFE_CENTRAL,
-  "Downcycling rate, construction minerals", DOWNCYCLING_MIN, DOWNCYCLING_MAX, DOWNCYCLING_CENTRAL
+  ~var_label, ~hi, ~central,
+  "Recycling rate, Fe", RECYCLING_RATE_FE_MAX, RECYCLING_RATE_FE_CENTRAL,
+  "Recycling rate, Cu", RECYCLING_RATE_CU_MAX, RECYCLING_RATE_CU_CENTRAL,
+  "Recycling rate, Al", RECYCLING_RATE_AL_MAX, RECYCLING_RATE_AL_CENTRAL,
+  "Recycling rate, other non-Fe", RECYCLING_RATE_OTHERNONFE_MAX, RECYCLING_RATE_OTHERNONFE_CENTRAL,
+  "Downcycling rate, construction minerals", DOWNCYCLING_MAX, DOWNCYCLING_CENTRAL
 )
-RATE_LEVELS <- rev(RATE_VARS$var_label)
 
 rate_now <- dplyr::bind_rows(
   recycling_raw |> dplyr::transmute(var_label = "Recycling rate, Fe", region = Region, now = Recycling_rate_Fe),
@@ -240,38 +241,32 @@ rate_now <- dplyr::bind_rows(
   recycling_raw |> dplyr::transmute(var_label = "Recycling rate, Al", region = Region, now = `Aluminum EOL-RR`),
   recycling_raw |> dplyr::transmute(var_label = "Recycling rate, other non-Fe", region = Region, now = `OtherNonFE EOL-RR`),
   downcycling_raw |> dplyr::transmute(var_label = "Downcycling rate, construction minerals", region = Region, now = `Downcycling rate`)
-) |>
-  dplyr::mutate(var_label = factor(var_label, levels = RATE_LEVELS))
+)
 
-p_recyc <- ggplot() +
-  geom_segment(
-    data = RATE_VARS |> dplyr::mutate(var_label = factor(var_label, levels = RATE_LEVELS)),
-    aes(x = lo, xend = hi, y = var_label, yend = var_label),
-    colour = "black",
-    linewidth = 0.8
-  ) +
-  geom_point(
-    data = RATE_VARS |> dplyr::mutate(var_label = factor(var_label, levels = RATE_LEVELS)),
-    aes(x = central, y = var_label),
-    shape = "|",
-    colour = "black",
-    size = 2.5
-  ) +
-  geom_point(
-    data = rate_now,
-    aes(x = now, y = var_label, colour = region),
-    shape = 21,
-    fill = "white",
-    stroke = 0.4,
-    size = 1.0
-  ) +
+# One cluster of regional bars per rate (same layout as the flow panels)
+rate_data <- rate_now |>
+  dplyr::filter(region %in% REGION_ORDER) |>
+  dplyr::inner_join(RATE_VARS, by = "var_label") |>
+  dplyr::mutate(
+    lo = now,
+    central = pmax(central, now),
+    hi = pmax(hi, now),
+    v = match(var_label, RATE_VARS$var_label),
+    r = match(region, REGION_ORDER),
+    y = v + (r - (length(REGION_ORDER) + 1) / 2) * REGION_STEP
+  )
+
+p_recyc <- ggplot(rate_data) +
+  geom_segment(aes(x = lo, xend = hi, y = y, yend = y, colour = region), linewidth = 0.6) +
+  geom_segment(aes(x = central, xend = central, y = y - 0.4 * REGION_STEP, yend = y + 0.4 * REGION_STEP), colour = "black", linewidth = 0.3) +
+  geom_point(aes(x = now, y = y, colour = region), shape = 21, fill = "white", stroke = 0.4, size = 0.9) +
   scale_colour_manual(values = PALETTE_FIG, guide = "none") +
   X_PCT +
   # one-line labels (two-line labels overlapped the neighbouring rows)
-  scale_y_discrete(labels = c(
-    "Recycling rate, other non-Fe" = "Recycling rate, other",
-    "Downcycling rate, construction minerals" = "Downcycling rate, minerals"
-  )) +
+  scale_y_reverse(
+    breaks = seq_len(nrow(RATE_VARS)),
+    labels = c("Recycling rate, Fe", "Recycling rate, Cu", "Recycling rate, Al", "Recycling rate, other", "Downcycling rate, minerals")
+  ) +
   coord_cartesian(clip = "off") +
   labs(x = "% of end-of-life flow", y = NULL, title = "Recycling and downcycling rates") +
   THEME_ROW
@@ -435,9 +430,10 @@ wrap_plots(
     caption = paste0(
       "Bars: sampled min–max of the target-year value (one LHS draw per variable, shared by all regions, mapped into each\n",
       "region's own bounds); black = one range for all regions. Open circles: current 2024 value (scalars and target years:\n",
-      "central value; lifetimes: historical central value); black tick on recovery rates: central endpoint. Global scalars are\n",
-      "sampled with half of the draws on each side of the central value. Biomass per capita and fossil fuel intensities:\n",
-      "ScenarioMIP R10 2060/2025 ratios, GDP-weighted to model regions; SSP4 excluded (single ScenarioMIP run)."
+      "central value; lifetimes: historical central value). Recovery rates: bar from the region's 2024 rate to the largest\n",
+      "endpoint, black tick = central endpoint (neither below the 2024 rate). Global scalars are sampled with half of the\n",
+      "draws on each side of the central value. Biomass per capita and fossil fuel intensities: ScenarioMIP R10 2060/2025\n",
+      "ratios, GDP-weighted to model regions; SSP4 excluded (single ScenarioMIP run)."
     ),
     theme = theme(plot.caption = element_text(size = 7, hjust = 0, colour = "#666666"))
   )
@@ -453,8 +449,7 @@ write_csv(
     driver_data |> dplyr::transmute(panel = "SSP drivers", variable, region = as.character(region), lo, hi, now),
     flow_data |> dplyr::transmute(panel = paste0("Flow intensity (", unit, ")"), variable = as.character(var_label), region, ssp, lo, hi, now = int_2024),
     stock_data |> dplyr::transmute(panel = paste("Stock intensity (kg/$),", material_group), variable = as.character(var_label), region = as.character(region), lo, hi, now),
-    RATE_VARS |> dplyr::transmute(panel = "Recovery rates", variable = var_label, region = "All regions", lo, hi, central),
-    rate_now |> dplyr::transmute(panel = "Recovery rates", variable = as.character(var_label), region, now),
+    rate_data |> dplyr::transmute(panel = "Recovery rates", variable = var_label, region, lo, hi, now, central),
     scalar_data |> dplyr::transmute(panel, variable = as.character(item), region = "All regions", lo, hi, central = now),
     life_data |> dplyr::transmute(panel = "Mean lifetime (years)", variable = as.character(item), region = "All regions", lo, hi, central = now),
     life_data |> dplyr::transmute(panel = "Weibull shape k", variable = as.character(item), region = "All regions", lo = k_lo, hi = k_hi, central = k_now)
