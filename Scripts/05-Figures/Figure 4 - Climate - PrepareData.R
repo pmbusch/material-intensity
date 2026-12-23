@@ -1,156 +1,158 @@
-## Figure 4 - Climate - PrepareData.R  (run for Figure 4 - Climate.R)
-## Maps each MC run to the ScenarioMIP emissions scenario whose intensity
-## trajectory is closest to the run's own intensity draws, and gives the run
-## that scenario's FIG_END median warming (used by Figure 4 - Climate.R,
-## mapped version).
+## Figure 4 - Climate - PrepareData.R  (run before Figure 4 - Climate.R)
+## Gives every MC run a 2060 warming from its cumulative fossil CO2.
 ##
-## Link: for the six flow materials, the MC draw u (intensity_<key>_global)
-## places the run's 2060/2025 intensity ratio within its SSP's min-max across
-## ScenarioMIP runs (01-Sampling.R). Each ScenarioMIP run's own World ratio is
-## put in the same u-space: u = (ratio - Min) / (Max - Min), World bounds of
-## its SSP (summary_ratio_2060_2025.csv). Distance = RMS over the six u's
-## (only scenarios reporting all six). Each run's temperature = inverse-distance
-## weighted mean of the K_NEIGHBOURS nearest scenarios of its dominant SSP
-## (weights 1/dist^IDW_POWER), so a run between scenarios gets an intermediate
-## warming instead of snapping to a single one.
+## 1. ScenarioMIP scenarios: cumulative fossil CO2 FIG_START-FIG_END = coal, oil and
+##    gas primary energy (EJ, World, trapezoid on the 5-year grid) x emission factor.
+## 2. Straight-line fit across scenarios: 2060 warming = a + b x cumulative CO2
+##    (median, 33rd and 67th percentile GSAT).
+## 3. MC runs: per fuel, ScenarioMIP median FIG_START primary energy x the run's
+##    consumption index (FIG_START = 1) summed over FIG_START-FIG_END x emission
+##    factor; "Other fossil fuels" is left out on both sides. Warming from the fit.
 ##
-## Output: Parameters/Intermediate/Figure4_RunScenarioMap.csv
-##   run_id, ssp, t_med (IDW FIG_END median GSAT, °C vs 1850-1900),
-##   model / family / dist / t_nearest of the single nearest scenario (reference)
+## Reads:  Parameters/IIASA-Trajectories/metrics_levels_raw.csv, the ScenarioMIP
+##         climate file, Results/MC/mc_results.parquet
+## Writes: Parameters/Intermediate/Figure4_CO2Emulator.csv (fit per statistic)
+##         Parameters/Intermediate/Figure4_RunCO2.csv (run_id, cum_co2_Gt, t_med)
+##         Figures/Supporting-Figures/S19_Climate_CO2Emulator.png (+ SVG, RawData)
 
 source("Scripts/00-Libraries.R", encoding = "UTF-8")
+pb_set_geom_defaults("wide")
 
-cat("=== Figure 6 - Prepare Data ===\n\n")
+cat("=== Figure 4 - Prepare Data ===\n\n")
 
 # Parameters ------------------------------------------------------------
 
-RATIO_BASE_YEAR <- 2025L # base year of the ScenarioMIP ratio bounds
+FIG_START <- 2025L
 FIG_END <- FORECAST_END # 2060
-K_NEIGHBOURS <- 3L # nearest scenarios averaged per run
-IDW_POWER <- 2 # inverse-distance weight exponent
-DIST_FLOOR <- 1e-6 # guards a zero distance (run exactly on a scenario)
 
 CLIMATE_FILE <- "Inputs/IIASA_SSP/2026-MIP-CMIP7/climate_iamc_data-0e7dfab0-46ee-486b-b50d-4faf3de27da4.csv"
-TEMP_MEDIAN_VAR <- "Climate Assessment|Surface Temperature (GSAT)|Median [MAGICC v7.6.0a3]"
-# 33rd / 67th percentile of each scenario's warming (SI: bounds instead of median)
-TEMP_P33_VAR <- "Climate Assessment|Surface Temperature (GSAT)|33rd Percentile [MAGICC v7.6.0a3]"
-TEMP_P67_VAR <- "Climate Assessment|Surface Temperature (GSAT)|67th Percentile [MAGICC v7.6.0a3]"
+TEMP_VARS <- c(
+  "Climate Assessment|Surface Temperature (GSAT)|33rd Percentile [MAGICC v7.6.0a3]" = "t_p33",
+  "Climate Assessment|Surface Temperature (GSAT)|Median [MAGICC v7.6.0a3]" = "t_med",
+  "Climate Assessment|Surface Temperature (GSAT)|67th Percentile [MAGICC v7.6.0a3]" = "t_p67"
+)
+STAT_LABELS <- c(t_p33 = "33rd percentile", t_med = "Median", t_p67 = "67th percentile")
 
-# ScenarioMIP /GDP variable -> MC flow material key (same map as 01-Sampling.R)
-FLOW_VAR_MAP <- c(
-  "coal_extraction_gdp" = "coal",
-  "oil_extraction_gdp" = "oil",
-  "gas_extraction_gdp" = "gas",
-  "forestry_production_gdp" = "wood",
-  "agri_crops_gdp" = "crops",
-  "agri_livestock_gdp" = "grazed_biomass"
+# ScenarioMIP primary energy metric, MC material and emission factor (Mt CO2 per EJ)
+FUELS <- tibble::tribble(
+  ~metric         , ~material_key , ~ef  ,
+  "pe_coal_total" , "Coal"        , 94.6 ,
+  "pe_oil_total"  , "Petroleum"   , 73.3 ,
+  "pe_gas_total"  , "Natural Gas" , 56.1
 )
 
-# Load data ---------------------------------------------------------------
+# ScenarioMIP scenarios: cumulative fossil CO2 and 2060 warming -----------------
 
-# SSP label of each run (closest world GDP/cap growth, 03-RunSimulations.R STEP 4;
-# same SSP pair and share drive the run's fossil-fuel bounds)
-run_dom <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
-  dplyr::filter(year == RATIO_BASE_YEAR) |>
-  dplyr::distinct(run_id, ssp = ssp_label) |>
-  dplyr::collect()
+scen_pe <- readr::read_csv("Parameters/IIASA-Trajectories/metrics_levels_raw.csv", show_col_types = FALSE) |>
+  dplyr::filter(region == "World", metric %in% FUELS$metric, year >= FIG_START, year <= FIG_END) |>
+  dplyr::inner_join(FUELS, by = "metric")
 
-# Run intensity draws, long (run_id, mat_key, u_run)
-run_u <- readr::read_csv("Parameters/Simulation/mc_input_matrix.csv", show_col_types = FALSE) |>
-  dplyr::select(run_id, dplyr::all_of(paste0("intensity_", FLOW_VAR_MAP, "_global"))) |>
-  tidyr::pivot_longer(-run_id, names_to = "col", values_to = "u_run") |>
-  dplyr::mutate(mat_key = stringr::str_remove_all(col, "^intensity_|_global$")) |>
-  dplyr::select(run_id, mat_key, u_run) |>
-  dplyr::inner_join(run_dom, by = "run_id")
-
-# World ratio bounds per material x SSP
-bounds_world <- readr::read_csv("Parameters/IIASA-Trajectories/summary_ratio_2060_2025.csv", show_col_types = FALSE) |>
-  dplyr::filter(Region == "World", Variable %in% names(FLOW_VAR_MAP), SSP %in% SSP_SAMPLED) |>
-  dplyr::transmute(mat_key = unname(FLOW_VAR_MAP[Variable]), ssp = SSP, r_min = Min, r_max = Max)
-
-# Scenario position in u-space --------------------------------------------
-
-# Each ScenarioMIP run's World FIG_END/RATIO_BASE_YEAR ratio, rescaled into its SSP's [min, max]
-scen_u <- readr::read_csv("Parameters/IIASA-Trajectories/metrics_levels_raw.csv", show_col_types = FALSE) |>
-  dplyr::filter(
-    region == "World", metric %in% names(FLOW_VAR_MAP), ssp %in% SSP_SAMPLED,
-    year %in% c(RATIO_BASE_YEAR, FIG_END)
+# Trapezoid on the reported years; only scenarios with the three fuels on the full grid
+scen_co2 <- scen_pe |>
+  dplyr::arrange(year) |>
+  dplyr::group_by(model, family, ssp, metric) |>
+  dplyr::summarise(
+    co2_Gt = ef[1] * sum((value + dplyr::lag(value)) / 2 * (year - dplyr::lag(year)), na.rm = TRUE) / 1e3,
+    full = min(year) == FIG_START & max(year) == FIG_END,
+    .groups = "drop"
   ) |>
-  dplyr::select(model, family, ssp, metric, year, value) |>
-  tidyr::pivot_wider(names_from = year, values_from = value, names_prefix = "v") |>
-  dplyr::filter(.data[[paste0("v", RATIO_BASE_YEAR)]] > 0) |>
-  dplyr::mutate(
-    mat_key = unname(FLOW_VAR_MAP[metric]),
-    ratio = .data[[paste0("v", FIG_END)]] / .data[[paste0("v", RATIO_BASE_YEAR)]]
-  ) |>
-  dplyr::inner_join(bounds_world, by = c("mat_key", "ssp")) |>
-  dplyr::mutate(u_scen = (ratio - r_min) / (r_max - r_min)) |>
-  dplyr::select(model, family, ssp, mat_key, u_scen)
+  dplyr::group_by(model, family, ssp) |>
+  dplyr::filter(dplyr::n() == nrow(FUELS), all(full)) |>
+  dplyr::summarise(cum_co2_Gt = sum(co2_Gt), .groups = "drop")
 
-# FIG_END median GSAT of every ScenarioMIP run
-scen_temp <- readr::read_csv(CLIMATE_FILE, col_types = readr::cols(.default = "c")) |>
+scen <- readr::read_csv(CLIMATE_FILE, col_types = readr::cols(.default = "c")) |>
   dplyr::distinct() |>
-  dplyr::filter(variable %in% c(TEMP_MEDIAN_VAR, TEMP_P33_VAR, TEMP_P67_VAR)) |>
+  dplyr::filter(variable %in% names(TEMP_VARS)) |>
   dplyr::mutate(
     scenario_clean = stringr::str_squish(stringr::str_remove(scenario, stringr::fixed("(Marker)"))),
     ssp = stringr::str_extract(scenario_clean, "SSP[1-5]"),
     family = stringr::str_squish(stringr::str_remove(scenario_clean, "-\\s*SSP[1-5]$")),
-    stat = dplyr::case_when(variable == TEMP_MEDIAN_VAR ~ "t_med", variable == TEMP_P33_VAR ~ "t_p33", TRUE ~ "t_p67"),
-    value = as.numeric(.data[[as.character(FIG_END)]])
+    stat = unname(TEMP_VARS[variable]),
+    t = as.numeric(.data[[as.character(FIG_END)]])
   ) |>
-  dplyr::select(model, family, ssp, stat, value) |>
-  tidyr::pivot_wider(names_from = stat, values_from = value) |>
-  dplyr::filter(!is.na(t_med))
+  dplyr::filter(!is.na(t)) |>
+  dplyr::select(model, family, ssp, stat, t) |>
+  dplyr::inner_join(scen_co2, by = c("model", "family", "ssp"))
 
-# Run temperature from nearest scenarios -------------------------------------
+# Fit: warming = a + b x cumulative CO2 -----------------------------------------
+# One fit per statistic; lomo_rmse = error when each model's scenarios are
+# predicted from a fit to the other models
 
-# RMS distance in u-space between the run's six draws and each scenario of its
-# dominant SSP; scenarios missing any of the six materials or without climate
-# data are dropped
-run_scen_dist <- run_u |>
-  dplyr::inner_join(scen_u, by = c("ssp", "mat_key"), relationship = "many-to-many") |>
-  dplyr::group_by(run_id, ssp, model, family) |>
-  dplyr::summarise(dist = sqrt(mean((u_run - u_scen)^2)), n_dims = dplyr::n(), .groups = "drop") |>
-  dplyr::filter(n_dims == length(FLOW_VAR_MAP)) |>
-  dplyr::inner_join(scen_temp, by = c("model", "family", "ssp"))
-
-# K nearest per run; temperature = inverse-distance weighted mean, single
-# nearest scenario kept for reference
-run_map <- run_scen_dist |>
-  dplyr::group_by(run_id) |>
-  dplyr::slice_min(dist, n = K_NEIGHBOURS, with_ties = FALSE) |>
-  dplyr::arrange(dist, .by_group = TRUE) |>
-  # (order matters: summarise() columns see the ones redefined before them)
-  dplyr::summarise(
-    ssp = ssp[1],
-    t_nearest = t_med[1],
-    t_p33 = sum(t_p33 / pmax(dist, DIST_FLOOR)^IDW_POWER) / sum(1 / pmax(dist, DIST_FLOOR)^IDW_POWER),
-    t_p67 = sum(t_p67 / pmax(dist, DIST_FLOOR)^IDW_POWER) / sum(1 / pmax(dist, DIST_FLOOR)^IDW_POWER),
-    t_med = sum(t_med / pmax(dist, DIST_FLOOR)^IDW_POWER) / sum(1 / pmax(dist, DIST_FLOOR)^IDW_POWER),
-    model = model[1], family = family[1], dist = dist[1],
-    .groups = "drop"
+emulator <- list()
+for (s in names(STAT_LABELS)) {
+  d <- scen |> dplyr::filter(stat == s)
+  fit <- lm(t ~ cum_co2_Gt, data = d)
+  err <- c()
+  for (m in unique(d$model)) {
+    err <- c(err, d$t[d$model == m] - predict(lm(t ~ cum_co2_Gt, data = d[d$model != m, ]), d[d$model == m, ]))
+  }
+  emulator[[s]] <- tibble::tibble(
+    stat = s, a = coef(fit)[[1]], b = coef(fit)[[2]], r2 = summary(fit)$r.squared, resid_sd = sigma(fit),
+    lomo_rmse = sqrt(mean(err^2)), co2_min = min(d$cum_co2_Gt), co2_max = max(d$cum_co2_Gt), n = nrow(d)
   )
+}
+emulator <- dplyr::bind_rows(emulator)
+cat("  Fit across", emulator$n[1], "scenarios (a in C, b in C per Gt CO2):\n")
+print(as.data.frame(emulator))
 
-stopifnot(nrow(run_map) == dplyr::n_distinct(run_dom$run_id))
+# MC runs: cumulative fossil CO2 and warming -------------------------------------
 
-cat("  Candidate scenarios per SSP (all six materials + climate):\n")
-print(run_scen_dist |> dplyr::distinct(ssp, model, family) |> dplyr::count(ssp, name = "n_scen"))
-cat("\n  Run temperature (IDW of", K_NEIGHBOURS, "nearest) vs single nearest, per SSP:\n")
-print(
-  run_map |>
-    dplyr::group_by(ssp) |>
-    dplyr::summarise(
-      t_idw_min = min(t_med), t_idw_med = median(t_med), t_idw_max = max(t_med),
-      t_near_min = min(t_nearest), t_near_med = median(t_nearest), t_near_max = max(t_nearest),
-      .groups = "drop"
-    ) |>
-    as.data.frame()
+pe_start <- scen_pe |>
+  dplyr::filter(year == FIG_START) |>
+  dplyr::group_by(material_key, ef) |>
+  dplyr::summarise(pe_EJ = median(value), .groups = "drop")
+
+run_co2 <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
+  dplyr::filter(material_group == "fossil_fuels", material_key %in% FUELS$material_key, year >= FIG_START, year <= FIG_END) |>
+  dplyr::group_by(run_id, material_key, year) |>
+  dplyr::summarise(M_Mt = sum(primary_consumption_Mt, na.rm = TRUE), .groups = "drop") |>
+  dplyr::collect() |>
+  dplyr::group_by(run_id, material_key) |>
+  dplyr::summarise(index_sum = sum(M_Mt / M_Mt[year == FIG_START]), .groups = "drop") |>
+  dplyr::inner_join(pe_start, by = "material_key") |>
+  dplyr::group_by(run_id) |>
+  dplyr::summarise(cum_co2_Gt = sum(pe_EJ * index_sum * ef) / 1e3, .groups = "drop") |>
+  dplyr::mutate(t_med = emulator$a[emulator$stat == "t_med"] + emulator$b[emulator$stat == "t_med"] * cum_co2_Gt)
+
+cat(
+  "\n  Runs:", nrow(run_co2), "| cumulative fossil CO2 (Gt), min / median / max:",
+  paste(round(quantile(run_co2$cum_co2_Gt, c(0, 0.5, 1))), collapse = " / "),
+  "| share of runs outside the scenarios' range:",
+  round(mean(run_co2$cum_co2_Gt < emulator$co2_min[1] | run_co2$cum_co2_Gt > emulator$co2_max[1]), 3), "\n"
 )
 
 # Save ------------------------------------------------------------------
 
-readr::write_csv(run_map, "Parameters/Intermediate/Figure4_RunScenarioMap.csv")
-cat("\n  Saved: Parameters/Intermediate/Figure4_RunScenarioMap.csv\n")
-cat("=== Figure 6 Prepare Data done ===\n")
+readr::write_csv(emulator, "Parameters/Intermediate/Figure4_CO2Emulator.csv")
+readr::write_csv(run_co2, "Parameters/Intermediate/Figure4_RunCO2.csv")
+cat("  Saved: Parameters/Intermediate/Figure4_CO2Emulator.csv, Figure4_RunCO2.csv\n")
+
+# SI figure: scenarios' 2060 warming vs cumulative fossil CO2, with the fits -----
+
+scen_plot <- scen |> dplyr::mutate(stat = factor(STAT_LABELS[stat], levels = STAT_LABELS))
+fit_plot <- emulator |>
+  dplyr::mutate(
+    stat = factor(STAT_LABELS[stat], levels = STAT_LABELS),
+    label = paste0("T = ", sprintf("%.2f", a), " + ", sprintf("%.2f", b * 1e3), " per 1,000 Gt\nR² = ", sprintf("%.2f", r2), ", s.d. = ", sprintf("%.2f", resid_sd), " °C")
+  )
+
+ggplot(scen_plot, aes(x = cum_co2_Gt, y = t)) +
+  geom_abline(data = fit_plot, aes(intercept = a, slope = b), colour = "grey30", linewidth = 0.4) +
+  geom_point(aes(colour = model), size = 1.2) +
+  geom_text(data = fit_plot, aes(x = -Inf, y = Inf, label = label), hjust = -0.05, vjust = 1.3, size = pb_annot_size("wide", 7), lineheight = 0.95) +
+  facet_wrap(~stat) +
+  scale_colour_brewer(palette = "Dark2", name = NULL) +
+  scale_x_continuous(breaks = seq(500, 1500, 500), labels = scales::comma) +
+  labs(
+    x = paste0("Cumulative fossil CO₂ ", FIG_START, "–", FIG_END, " (Gt)"),
+    y = paste0("Warming in ", FIG_END, " (°C)")
+  ) +
+  theme_pb("wide") +
+  theme(legend.position = "bottom", legend.key.height = grid::unit(0.3, "cm"))
+ggsave("Figures/Supporting-Figures/S19_Climate_CO2Emulator.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 17, height = 8.7, bg = "white")
+ggsave("Figures/SVG/Supporting-Figures/S19_Climate_CO2Emulator.svg", ggplot2::last_plot(), units = "cm", width = 17, height = 8.7, bg = "transparent")
+group_svg_layers("Figures/SVG/Supporting-Figures/S19_Climate_CO2Emulator.svg")
+readr::write_csv(scen, "Figures/Supporting-Figures/RawData/S19_scenarios.csv")
+cat("  Saved: Figures/Supporting-Figures/S19_Climate_CO2Emulator.png\n")
 
 # EoF

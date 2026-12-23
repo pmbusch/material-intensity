@@ -1,6 +1,6 @@
 material,v0,v0_Gt,v25,lo,hi,low_rate_min,high_rate_max,metric_label,unit,rate_label
-Biomass,3.3339320091659816,27.3124855378068,7.912104734144937,3.7,4.3,NA,NA,biomass consumption,t/cap,NA
-Fossil fuels,1.9886370788801608,16.29138930680516,4.71944382880201,0.93,1.5,NA,NA,primary energy intensity,MJ/$,NA
-Metal ores,1.4777368081875097,12.106088438428102,3.5069726568315662,0.18,0.2,0.75,0.75,metal stock intensity,kg/$,recycled
-Non-metallic minerals,6.153188140155223,50.40060721394753,14.602778005057639,6.3,7,0.77,0.77,mineral stock intensity,kg/$,downcycled
-All materials,12.95568356266737,NA,30.746495419955302,NA,NA,NA,NA,NA,NA,NA
+Biomass,3.3734489924761295,27.636377373841928,8.005886643874273,4,5.1,NA,NA,biomass consumption,t/cap,NA
+Fossil fuels,1.975452150135363,16.184423408029083,4.6881532875269425,0.97,1.5,NA,NA,primary energy intensity,MJ/$,NA
+Metal ores,1.46301704154697,11.985380841426759,3.472039630302553,0.18,0.2,0.76,0.76,metal stock intensity,kg/$,recycled
+Non-metallic minerals,6.741416063751653,55.21496333914422,15.998763563925662,6.1,6.7,0.77,0.77,mineral stock intensity,kg/$,downcycled
+All materials,13.535845433145552,NA,32.123338579732014,NA,NA,NA,NA,NA,NA,NA

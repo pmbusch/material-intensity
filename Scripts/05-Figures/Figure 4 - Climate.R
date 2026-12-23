@@ -1,15 +1,16 @@
 ## Figure 4 - Climate.R  -> Figures/Fig4 - Climate.png (MAIN Figure 4)
-##                         + Figures/Supporting-Figures/S19_Climate_Percentiles.png
+## Run "Figure 5 - Sensitivity - PrepareData.R" and "Figure 4 - Climate - PrepareData.R"
+## first: the script stops if their outputs are older than Results/MC/mc_results.parquet.
 ## Runs assigned to their SSP label (closest world GDP/cap growth); SSP4 is not sampled by the MC (SSP_SAMPLED).
 ##   Fig4 - Climate, one column, three panels:
 ##     a) material vs. GDP growth (Figure5_Scatter.csv), margins: material density
 ##        (top), GDP histogram (right)
 ##     (a and b: filled 33%/66% HDR contours + median run per SSP, no points)
-##     b) cumulative material use vs. 2060 warming: 33%/66% HDR contours,
-##        each run at the IDW temperature of its nearest ScenarioMIP scenarios
-##        (Figure 4 - Climate - PrepareData.R); temperature margin (right)
+##     b) cumulative material use vs. the run's cumulative fossil CO2 (bottom axis)
+##        and the 2060 median warming it implies (top axis; straight-line fit across
+##        ScenarioMIP scenarios, Figure 4 - Climate - PrepareData.R): 33%/66% HDR
+##        contours; grey = outside the scenarios' range of cumulative fossil CO2
 ##     c) cumulative material composition per SSP
-##   S19_Climate_Percentiles -- panel b's scatter at the 33rd / 67th percentile warming
 ## Dashed lines: 1.5 °C / 2 °C (Paris), and FIG_START annual use held constant.
 ## Deprecated Ridge / Histogram / Even versions: Scripts/05-Figures/Deprecated/.
 
@@ -32,13 +33,6 @@ RIDGE_ALPHA <- 0.6
 N_BINS <- 50 # histogram version, approximate (pretty breaks)
 GROWTH_RATE <- 0.02 # reference line: FIG_START annual use growing 2%/yr
 
-CLIMATE_FILE <- "Inputs/IIASA_SSP/2026-MIP-CMIP7/climate_iamc_data-0e7dfab0-46ee-486b-b50d-4faf3de27da4.csv"
-TEMP_VARS <- c(
-  "Climate Assessment|Surface Temperature (GSAT)|33rd Percentile [MAGICC v7.6.0a3]" = "t_lo",
-  "Climate Assessment|Surface Temperature (GSAT)|Median [MAGICC v7.6.0a3]" = "t_med",
-  "Climate Assessment|Surface Temperature (GSAT)|67th Percentile [MAGICC v7.6.0a3]" = "t_hi"
-)
-TEMP_MEDIAN_VAR <- "Climate Assessment|Surface Temperature (GSAT)|Median [MAGICC v7.6.0a3]"
 TEMP_TITLE <- paste0("Temperature change ", FIG_END, " (vs. 1850–1900)")
 LABEL_RIGHT <- "SSP5" # SSP label placed right of its ridge (avoids overlap with SSP3)
 
@@ -52,14 +46,6 @@ HDR_PROBS <- c(0.66, 0.33) # contours enclosing 66% / 33% of the density
 HDR_ALPHA <- c("66%" = 0.25, "33%" = 0.55) # filled contours: 66% lighter, 33% medium (median dot: full colour)
 MAP_BW <- c(1500, 0.25) # 2D-density bandwidths (Gt, °C), MASS::kde2d convention
 MAT_SHORT <- c("Non-metallic minerals" = "Minerals", "Metal ores" = "Metals", "Fossil fuels" = "Fossil", "Biomass" = "Biomass")
-
-# IIASA marker run per SSP; SSP2 has four markers -> "Medium" (middle-of-the-road forcing)
-SSP_MARKERS <- c(
-  "SSP1" = "Very Low - SSP1 (Marker)",
-  "SSP2" = "Medium - SSP2 (Marker)",
-  "SSP3" = "High - SSP3 (Marker)",
-  "SSP5" = "High-to-Low - SSP5 (Marker)"
-)
 
 MATERIAL_MAP <- c(
   "biomass" = "Biomass", "fossil_fuels" = "Fossil fuels", "metal_fe" = "Metal ores",
@@ -80,31 +66,17 @@ mc_annual <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
   dplyr::mutate(material = unname(MATERIAL_MAP[material_group]))
 stopifnot(!anyNA(mc_annual$material))
 
-clim_raw <- readr::read_csv(CLIMATE_FILE, col_types = readr::cols(.default = "c")) |>
-  dplyr::distinct()
+# Prepared inputs must be newer than the runs
+PREPARED <- paste0("Parameters/Intermediate/", c("Figure4_RunCO2.csv", "Figure4_CO2Emulator.csv", "Figure5_Scatter.csv"))
+if (any(file.mtime(PREPARED) < file.mtime("Results/MC/mc_results.parquet"))) {
+  stop("Older than Results/MC/mc_results.parquet, rerun the PrepareData scripts: ", paste(PREPARED[file.mtime(PREPARED) < file.mtime("Results/MC/mc_results.parquet")], collapse = ", "))
+}
 
-# 2060 temperature percentiles of each SSP's marker run
-temp_ssp <- clim_raw |>
-  dplyr::filter(scenario %in% SSP_MARKERS, variable %in% names(TEMP_VARS)) |>
-  dplyr::transmute(
-    ssp = names(SSP_MARKERS)[match(scenario, SSP_MARKERS)],
-    stat = unname(TEMP_VARS[variable]),
-    value = as.numeric(.data[[as.character(FIG_END)]])
-  ) |>
-  tidyr::pivot_wider(names_from = stat, values_from = value)
-stopifnot(nrow(temp_ssp) == length(SSP_MARKERS))
-
-# Full range of the 2060 median GSAT across all of each SSP's emissions scenarios
-temp_range <- clim_raw |>
-  dplyr::filter(variable == TEMP_MEDIAN_VAR) |>
-  dplyr::transmute(ssp = stringr::str_extract(scenario, "SSP[1-5]"), t = as.numeric(.data[[as.character(FIG_END)]])) |>
-  dplyr::filter(ssp %in% SSP_SAMPLED) |>
-  dplyr::group_by(ssp) |>
-  dplyr::summarise(t_min = min(t), t_max = max(t), .groups = "drop") |>
-  dplyr::mutate(x_idx = match(ssp, SSP_SAMPLED))
-
-# Each run's 2060 median GSAT, IDW of its nearest ScenarioMIP scenarios (Figure 4 - Climate - PrepareData.R)
-run_map <- readr::read_csv("Parameters/Intermediate/Figure4_RunScenarioMap.csv", show_col_types = FALSE)
+# Each run's cumulative fossil CO2 (Gt) and the 2060 median warming it implies
+# (t_med = a + b x cum_co2_Gt, Figure 4 - Climate - PrepareData.R)
+run_map <- readr::read_csv("Parameters/Intermediate/Figure4_RunCO2.csv", show_col_types = FALSE)
+co2_fit <- readr::read_csv("Parameters/Intermediate/Figure4_CO2Emulator.csv", show_col_types = FALSE) |>
+  dplyr::filter(stat == "t_med")
 
 # Cumulative use per run --------------------------------------------------
 
@@ -136,7 +108,6 @@ cat(
   "  Runs:", dplyr::n_distinct(cum_mat$run_id), "| today's use held constant:", round(today_const_Gt),
   "Gt | +2%/yr:", round(growth_Gt), "Gt\n"
 )
-print(temp_ssp)
 
 # Per-run cumulative total (mapped version below)
 totals_df <- cum_mat |>
@@ -147,7 +118,7 @@ totals_df <- cum_mat |>
 
 mapped_df <- totals_df |>
   dplyr::mutate(ssp = as.character(ssp)) |>
-  dplyr::inner_join(run_map |> dplyr::select(run_id, t_med, t_p33, t_p67), by = "run_id")
+  dplyr::inner_join(run_map, by = "run_id")
 stopifnot(nrow(mapped_df) == nrow(totals_df))
 
 X_LIM_MAP <- c(floor(min(mapped_df$total_Gt) / 500) * 500, ceiling((max(mapped_df$total_Gt) + 1300) / 500) * 500) # right room for the inset
@@ -155,13 +126,12 @@ X_LIM_MAP <- c(floor(min(mapped_df$total_Gt) / 500) * 500, ceiling((max(mapped_d
 # Single reference line: FIG_START use held constant
 VLINES_MAP <- VLINES[1, ] |> dplyr::mutate(label = paste0("Fixed ", FIG_START, " consumption"))
 
-# One scatter per run temperature statistic: median (main Fig 4) and the 33rd /
-# 67th percentile (SI); the two SI panels share one y range so they compare directly
+# Scatter at the run's 2060 median warming
 map_panels <- list()
 map_ylim <- list()
-for (yv in c("t_med", "t_p33", "t_p67")) {
+for (yv in "t_med") {
   map_df_y <- mapped_df |> dplyr::mutate(t_y = .data[[yv]])
-  y_pool <- if (yv == "t_med") mapped_df$t_med else c(mapped_df$t_p33, mapped_df$t_p67)
+  y_pool <- mapped_df$t_med
 
   # Y range: data + range bars, with a small pad (not rounded to 0.25, so the
   # axis ends just above the highest value)
@@ -312,56 +282,7 @@ comp_df <- cum_mat |>
   dplyr::mutate(x_mid = cumsum(share) - share / 2) |>
   dplyr::ungroup()
 
-# In-bar % label colour: black/white by WCAG relative luminance of the fill
-fill_hex_comp <- PALETTE_MATERIAL_GROUPS[as.character(comp_df$material)]
-rgb_comp <- grDevices::col2rgb(fill_hex_comp) / 255
-lin_comp <- ifelse(rgb_comp <= 0.04045, rgb_comp / 12.92, ((rgb_comp + 0.055) / 1.055)^2.4)
-lum_comp <- 0.2126 * lin_comp[1, ] + 0.7152 * lin_comp[2, ] + 0.0722 * lin_comp[3, ]
-comp_df$text_col <- ifelse(lum_comp < 0.25, "white", "black")
-
-# Material names below the bottom bar in two rows: Biomass/Metals, then Fossil/Minerals
 n_ssp_comp <- length(SSP_SAMPLED)
-INSET_BAR_W <- 0.85 # bar thickness; box edges sit flush on the outer bars
-INSET_ROW_GAP <- 0.6 # vertical step between the two label rows (bar units)
-mat_lab_comp <- dplyr::bind_rows(
-  comp_df |> dplyr::filter(ssp == SSP_ORDER_INSET[n_ssp_comp], material %in% c("Biomass", "Metal ores")) |> dplyr::mutate(y = 1 - INSET_BAR_W / 2 - 0.2, vj = 1),
-  comp_df |> dplyr::filter(ssp == SSP_ORDER_INSET[n_ssp_comp], material %in% c("Fossil fuels", "Non-metallic minerals")) |> dplyr::mutate(y = 1 - INSET_BAR_W / 2 - 0.2 - INSET_ROW_GAP, vj = 1)
-) |>
-  dplyr::mutate(
-    label = MAT_SHORT[as.character(material)],
-    # Biomass right-aligned to its segment's end so it clears "Metals"
-    hj = dplyr::if_else(material == "Biomass", 1, 0.5),
-    x_lab = dplyr::if_else(material == "Biomass", x_mid + share / 2, x_mid)
-  )
-
-p_comp <- ggplot(comp_df, aes(x = share, y = ssp, fill = material)) +
-  geom_col(width = INSET_BAR_W, colour = "black", linewidth = 0.1) +
-  geom_text(
-    aes(x = x_mid, label = paste0(round(share * 100), "%"), colour = text_col),
-    size = 6 / ggplot2::.pt # 6 pt, below the 7 pt floor on request: the % labels overlapped in the narrow segments
-  ) +
-  geom_text(
-    data = mat_lab_comp, aes(x = x_lab, y = y, label = label, colour = PALETTE_MATERIAL_GROUPS[as.character(material)], vjust = vj, hjust = hj),
-    inherit.aes = FALSE, fontface = "bold", size = pb_annot_size("small", 7)
-  ) +
-  geom_text(
-    data = tibble::tibble(ssp = factor(SSP_ORDER_INSET, levels = rev(SSP_ORDER_INSET))),
-    aes(x = 0, y = ssp, label = ssp, colour = SSP_COLORS[as.character(ssp)]),
-    inherit.aes = FALSE, hjust = 1.1, fontface = "bold", size = pb_annot_size("small", 7)
-  ) +
-  annotate(
-    "text", x = 0, y = n_ssp_comp + INSET_BAR_W / 2 + 0.2, label = "Material use share (%)",
-    hjust = 0, vjust = 0, fontface = "bold", size = pb_annot_size("small", 7)
-  ) +
-  scale_fill_manual(values = PALETTE_MATERIAL_GROUPS, guide = "none") +
-  scale_colour_identity() +
-  coord_cartesian(ylim = c(1 - INSET_BAR_W / 2, n_ssp_comp + INSET_BAR_W / 2), expand = FALSE, clip = "off") +
-  labs(x = NULL, y = NULL) +
-  theme_pb_small() +
-  theme(
-    axis.text = element_blank(), axis.ticks = element_blank(), axis.line = element_blank(),
-    plot.background = element_rect(fill = NA, colour = NA), plot.margin = margin(9, 3, 18, 24)
-  )
 
 # Middle panel (b): median-warming scatter + temperature margin by SSP ----------
 # (material composition, the former inset, is panel c below)
@@ -699,7 +620,14 @@ ssp_lab_v2b <- mapped_df |>
     vj = dplyr::if_else(below, 1, 0)
   )
 
+# Bottom axis: cumulative fossil CO2 (round values, placed at the warming they imply);
+# top axis: that warming. Grey: outside the ScenarioMIP range of cumulative fossil CO2
+CO2_BREAKS_V2 <- seq(0, 3000, 250)
 p4v2_b_main <- ggplot(mapped_df, aes(x = t_med, y = total_Gt, colour = ssp)) +
+  annotate(
+    "rect", xmin = c(-Inf, co2_fit$a + co2_fit$b * co2_fit$co2_max), xmax = c(co2_fit$a + co2_fit$b * co2_fit$co2_min, Inf),
+    ymin = -Inf, ymax = Inf, fill = "grey92"
+  ) +
   geom_vline(xintercept = paris_in, colour = "grey80", linewidth = 0.3) +
   geomtextpath::geom_texthline(
     data = VLINES_MAP, aes(yintercept = x, label = label), inherit.aes = FALSE,
@@ -717,17 +645,25 @@ p4v2_b_main <- ggplot(mapped_df, aes(x = t_med, y = total_Gt, colour = ssp)) +
   scale_colour_manual(values = SSP_COLORS, guide = "none") +
   scale_fill_manual(values = SSP_COLORS, guide = "none") +
   scale_alpha_manual(values = unname(HDR_ALPHA[c("66%", "33%")]), guide = "none") +
-  scale_x_continuous(breaks = T_BREAKS_V2, labels = paste0("+", sprintf("%.1f", T_BREAKS_V2), "°C")) +
+  scale_x_continuous(
+    breaks = co2_fit$a + co2_fit$b * CO2_BREAKS_V2,
+    labels = ifelse(CO2_BREAKS_V2 %% 500 == 0, scales::comma(CO2_BREAKS_V2), ""),
+    sec.axis = dup_axis(breaks = T_BREAKS_V2, labels = NULL) # ticks only; its labels are on the margin above
+  ) +
+  annotate(
+    "text", x = T_LIM_V2[2], y = X_LIM_MAP[2], hjust = 1.04, vjust = 1.6, colour = "grey30", size = pb_annot_size("small", 7),
+    label = paste0(FIG_END, " warming, fit ±", sprintf("%.2f", co2_fit$resid_sd), " °C")
+  ) +
   # Y: ticks every 1,000 Gt, labels every 2,000 Gt
   scale_y_continuous(
     breaks = scales::breaks_width(1000),
     labels = function(x) ifelse(round(x) %% 2000 == 0, scales::comma(x), "")
   ) +
   coord_cartesian(xlim = T_LIM_V2, ylim = X_LIM_MAP, expand = FALSE, clip = "off") +
-  labs(x = TEMP_TITLE, y = paste0("Cumulative material use ", FIG_START, "–", FIG_END, " (Gt)")) +
-  guides(x.sec = "axis", y.sec = "axis") +
+  labs(x = paste0("Cumulative fossil CO₂ ", FIG_START, "–", FIG_END, " (Gt)"), y = paste0("Cumulative material use ", FIG_START, "–", FIG_END, " (Gt)")) +
+  guides(y.sec = "axis") +
   theme_pb_small() +
-  theme(axis.text.x.top = element_blank(), axis.text.y.right = element_blank(), axis.ticks.length.x.top = grid::unit(-2, "pt"), axis.ticks.length.y.right = grid::unit(-2, "pt"), plot.margin = margin(t = 0, r = 0, b = 4, l = 4, unit = "pt"))
+  theme(axis.text.x.top = element_blank(), axis.title.x.top = element_blank(), axis.text.y.right = element_blank(), axis.ticks.length.x.top = grid::unit(-2, "pt"), axis.ticks.length.y.right = grid::unit(-2, "pt"), plot.margin = margin(t = 0, r = 0, b = 4, l = 4, unit = "pt"))
 
 # Top margin: temperature density per SSP (each scaled to its own peak), Paris levels
 p4v2_b_top <- ggplot(mapped_df, aes(x = t_med)) +
@@ -735,10 +671,12 @@ p4v2_b_top <- ggplot(mapped_df, aes(x = t_med)) +
   geom_vline(xintercept = paris_in, linetype = "dashed", colour = "grey20", linewidth = 0.4) +
   annotate("text", x = paris_in, y = Inf, label = paste0(sprintf("%.1f", paris_in), "°C"), hjust = -0.15, vjust = 1, size = pb_annot_size("small", 7), colour = "grey20") +
   scale_colour_manual(values = SSP_COLORS, guide = "none") +
+  # warming labels of panel b's top ticks
+  scale_x_continuous(breaks = T_BREAKS_V2, labels = paste0("+", sprintf("%.1f", T_BREAKS_V2), "°C")) +
   coord_cartesian(xlim = T_LIM_V2, ylim = c(0, 1.45), expand = FALSE, clip = "off") +
   labs(title = "Material use & Global Temperature") +
   theme_void() +
-  theme(plot.title = theme_pb_small()$plot.title, plot.margin = margin(t = 2, r = 0, b = 0, l = 4, unit = "pt"))
+  theme(plot.title = theme_pb_small()$plot.title, axis.text.x = theme_pb_small()$axis.text, plot.margin = margin(t = 2, r = 0, b = 0, l = 4, unit = "pt"))
 
 # Right margin: cumulative material use density (count-scaled, end drop lines);
 # the fixed-2025-consumption line continues from the panel
@@ -775,19 +713,7 @@ readr::write_csv(
 readr::write_csv(mapped_df, "Figures/RawData/fig4b.csv")
 
 
-# SI: same scatter at the 33rd / 67th percentile warming -------------------------
-
-# Tags set per panel (labs(tag)), not auto-tagged, so the inset gets no letter;
-# inset and contour key in panel b only
-fig4_si <- (map_panels$t_p33 + labs(title = "33rd percentile warming", tag = "a") + theme(plot.tag = element_text(face = "bold"))) |
-  (map_panels$t_p67 + labs(title = "67th percentile warming", tag = "b") + theme(plot.tag = element_text(face = "bold")) +
-    patchwork::inset_element(p_comp, left = 0.42, bottom = 0.04, right = 1, top = 0.42, align_to = "panel"))
-ggsave("Figures/Supporting-Figures/S19_Climate_Percentiles.png", fig4_si, units = "cm", dpi = 600, width = 17, height = 9, bg = "white")
-ggsave("Figures/SVG/Supporting-Figures/S19_Climate_Percentiles.svg", fig4_si, units = "cm", width = 17, height = 9, bg = "transparent")
-group_svg_layers("Figures/SVG/Supporting-Figures/S19_Climate_Percentiles.svg")
 dir.create("Figures/Ext-Data-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-readr::write_csv(mapped_df |> dplyr::select(run_id, ssp, total_Gt, t_p33, t_p67), "Figures/Supporting-Figures/RawData/S19_runs.csv")
-readr::write_csv(comp_df, "Figures/Supporting-Figures/RawData/S19_inset_composition.csv")
 
 print(comp_df |> dplyr::select(ssp, material, share) |> tidyr::pivot_wider(names_from = material, values_from = share))
 
@@ -868,7 +794,7 @@ today_mat_Gt <- mc_annual |>
 
 s39_df <- cum_mat |>
   dplyr::select(run_id, ssp, material, cum_Gt) |>
-  dplyr::inner_join(run_map |> dplyr::select(run_id, t_med), by = "run_id")
+  dplyr::inner_join(run_map, by = "run_id")
 stopifnot(nrow(s39_df) == nrow(cum_mat))
 
 s39_blocks <- list()
@@ -983,7 +909,7 @@ group_svg_layers("Figures/SVG/Ext-Data-Figures/ExtFig06_Climate_ByMaterial.svg")
 readr::write_csv(s39_df, "Figures/Ext-Data-Figures/RawData/ExtFig06_runs.csv")
 readr::write_csv(today_mat_Gt, "Figures/Ext-Data-Figures/RawData/ExtFig06_fixed_use.csv")
 
-cat("  Saved: Figures/Fig4 - Climate.png, Supporting-Figures/S19_Climate_Percentiles.png, S14_MaterialShare_SSP.png, ExtFig06_Climate_ByMaterial.png (+ SVG)\n")
+cat("  Saved: Figures/Fig4 - Climate.png, Supporting-Figures/S14_MaterialShare_SSP.png, ExtFig06_Climate_ByMaterial.png (+ SVG)\n")
 cat("=== Figure 4 done ===\n")
 
 # EoF
