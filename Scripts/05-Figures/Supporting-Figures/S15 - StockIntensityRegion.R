@@ -1,9 +1,11 @@
 ## S15 - StockIntensityRegion.R (supporting figure S15)
 ## Historical stock intensity (kg per $ GDP) by region, 1970-2024: metals and
-## non-metallic minerals x the 4 end uses, shared y axis within each row. Metals
+## non-metallic minerals x the 4 end uses, plus "All construction" (buildings +
+## civil infrastructure) per material; shared y axis within each material. Metals
 ## are metal mass. The power sector stays inside civil infrastructure (no
 ## carve-out at this level). Mineral machinery and short-lived panels (stock ~0)
-## are not drawn; regions are keyed in that space.
+## are not drawn; regions are keyed in the free cell.
+## Per-capita version: S15b - StockPerCapita_Region.R.
 ##
 ## Inputs:  Parameters/Intermediate/stock_trajectory_1970_2024.csv
 ##          Parameters/Worldbank-GDP/gdp_region.csv
@@ -16,6 +18,7 @@ pb_set_geom_defaults("small")
 ENDUSE_LABELS <- c(
   "buildings" = "Buildings",
   "civil_infrastructure" = "Civil infrastructure",
+  "all_construction" = "All construction",
   "machinery" = "Machinery",
   "short_lived" = "Short-lived products"
 )
@@ -26,7 +29,19 @@ MATERIAL_LABELS <- c("Metal ores" = "Metals (kg metal/$)", "Non-metallic mineral
 
 gdp_region <- read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE)
 
-intensity <- read_csv("Parameters/Intermediate/stock_trajectory_1970_2024.csv", show_col_types = FALSE) %>%
+stock_region <- read_csv("Parameters/Intermediate/stock_trajectory_1970_2024.csv", show_col_types = FALSE)
+
+# All construction = buildings + civil infrastructure
+stock_region <- bind_rows(
+  stock_region,
+  stock_region %>%
+    filter(end_use %in% c("buildings", "civil_infrastructure")) %>%
+    group_by(Region, material, year) %>%
+    summarise(stock_Mt = sum(stock_Mt), .groups = "drop") %>%
+    mutate(end_use = "all_construction")
+)
+
+intensity <- stock_region %>%
   left_join(gdp_region, by = c("Region", "year")) %>%
   filter(!is.na(GDP_PPP2017USD)) %>%
   mutate(
@@ -36,7 +51,8 @@ intensity <- read_csv("Parameters/Intermediate/stock_trajectory_1970_2024.csv", 
     Region = factor(Region, levels = names(PALETTE_REGIONS))
   )
 
-# Panels: metals x 4 end uses, minerals x buildings and civil infrastructure
+# Panels: metals x 5 (4 end uses + all construction), minerals x buildings,
+# civil infrastructure and all construction
 # (mineral machinery and short-lived stock is ~0, not drawn)
 # (markdown, drawn with ggtext: material name bold in its material-group colour, "stock" bold)
 Y_TITLES <- setNames(
@@ -51,7 +67,7 @@ panels <- intensity %>%
   filter(!(material == MATERIAL_LABELS[["Non-metallic minerals"]] & end_use %in% c("Machinery", "Short-lived products"))) %>%
   arrange(material, end_use)
 
-# Region key, drawn in the empty space right of the two mineral panels
+# Region key, drawn in the free cell right of the metal short-lived panel
 region_key <- tibble::tibble(
   Region = factor(names(PALETTE_REGIONS), levels = names(PALETTE_REGIONS)),
   y = rev(seq_along(PALETTE_REGIONS))
@@ -85,12 +101,14 @@ plots_region[[nrow(panels) + 1]] <- ggplot(region_key, aes(x = 0, y = y, label =
   scale_colour_manual(values = PALETTE_REGIONS, guide = "none") +
   coord_cartesian(xlim = c(0, 1), ylim = c(-1, length(PALETTE_REGIONS) + 1)) +
   theme_void()
-fig_region <- patchwork::wrap_plots(plots_region, design = "ABCD\nEFGG")
+# Rows: metals (buildings, civil, all construction); metals (machinery,
+# short-lived) + region key; minerals (buildings, civil, all construction)
+fig_region <- patchwork::wrap_plots(plots_region, design = "ABC\nDEI\nFGH")
 
 dir.create("Figures/Supporting-Figures/RawData", showWarnings = FALSE, recursive = TRUE)
 dir.create("Figures/SVG/Supporting-Figures", showWarnings = FALSE, recursive = TRUE)
-ggsave("Figures/Supporting-Figures/S15_StockIntensity_Region.png", fig_region, units = "cm", dpi = 600, width = 17.4, height = 10.5)
-ggsave("Figures/SVG/Supporting-Figures/S15_StockIntensity_Region.svg", fig_region, units = "cm", width = 17.4, height = 10.5)
+ggsave("Figures/Supporting-Figures/S15_StockIntensity_Region.png", fig_region, units = "cm", dpi = 600, width = 17.4, height = 15.5)
+ggsave("Figures/SVG/Supporting-Figures/S15_StockIntensity_Region.svg", fig_region, units = "cm", width = 17.4, height = 15.5)
 clean_svg("Figures/SVG/Supporting-Figures/S15_StockIntensity_Region.svg")
 write_csv(
   intensity %>% dplyr::select(Region, material, end_use, year, stock_Mt, mg),
