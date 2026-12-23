@@ -655,19 +655,19 @@ DOWNCYC_LAB <- "Downcycling rate (%)"
 # Historical star -- GDP growth (last 5 yr) + 2024 model inputs -------------
 ## GDP growth: 2019->2024 CAGR of TOTAL world GDP (regions summed, not
 ## per-capita -- matches the contour panels' total-GDP x-axis), the shared
-## x-value for all six panels' stars. Panel y-values use world 2024 DMC per
-## capita or per GDP (biomass/fossil) or the 2024 "now" recycling/
-## downcycling rate (metals/minerals) -- the calibrated "today" inputs the MC
-## trajectories start from (BASE_YEAR), not a simulated draw. No source here
-## extends past 2024, so "2020-2025" collapses to the single year 2024.
+## x-value for all six panels' stars. Intensity stars (biomass per capita,
+## fossil energy per GDP, stock per GDP): mean over 2019-2024 of the annual
+## world value (value_t / population_t or GDP_t), same window as the GDP
+## growth. Recycling / downcycling stars: the 2024 "now" rate.
+## The names *_2024 of the intensity stars are kept.
 
 gdp_percap_world_hist <- gdp_region_hist |>
-  dplyr::filter(year %in% c(2019, 2024)) |>
+  dplyr::filter(year %in% 2019:2024) |>
   dplyr::group_by(year) |>
   dplyr::summarise(gdp = sum(GDP_PPP2021USD), .groups = "drop") |>
   dplyr::left_join(
     pop_region_hist |>
-      dplyr::filter(year %in% c(2019, 2024)) |>
+      dplyr::filter(year %in% 2019:2024) |>
       dplyr::group_by(year) |>
       dplyr::summarise(pop = sum(population), .groups = "drop"),
     by = "year"
@@ -680,21 +680,26 @@ gdp_cagr_hist <- (gdp_percap_world_hist$gdp[gdp_percap_world_hist$year == 2024] 
 
 gdp_percap_2024 <- gdp_percap_world_hist$gdp_percap[gdp_percap_world_hist$year == 2024]
 
-# Star, panel a: biomass kg/person = world 2024 DMC (all biomass, same scope
-# as x_biomass) / world population 2024
+# Star, panel a: biomass kg/person = mean over 2019-2024 of the annual world DMC
+# (all biomass, same scope as x_biomass) / world population
 biomass_kgpc_2024 <- dmc_region_hist |>
-  dplyr::filter(year == 2024, material_category %in% BIOMASS_HIST_CATEGORIES) |>
-  dplyr::summarise(x = sum(DMC_Mt, na.rm = TRUE) * 1e9) |>
-  dplyr::pull(x) /
-  gdp_percap_world_hist$pop[gdp_percap_world_hist$year == 2024]
+  dplyr::filter(year %in% 2019:2024, material_category %in% BIOMASS_HIST_CATEGORIES) |>
+  dplyr::group_by(year) |>
+  dplyr::summarise(DMC_Mt = sum(DMC_Mt, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(gdp_percap_world_hist, by = "year") |>
+  dplyr::summarise(x = mean(DMC_Mt * 1e9 / pop)) |>
+  dplyr::pull(x)
 
-# Star, panel b: fossil MJ/$ = world 2024 DMC per fuel x energy density, summed / world GDP 2024
+# Star, panel b: fossil MJ/$ = mean over 2019-2024 of the annual world DMC per fuel
+# x energy density, summed / world GDP
 fossil_2024_mj_usd <- dmc_region_hist |>
-  dplyr::filter(year == 2024, material_category %in% names(FOSSIL_MC_KEYS)) |>
+  dplyr::filter(year %in% 2019:2024, material_category %in% names(FOSSIL_MC_KEYS)) |>
   dplyr::mutate(mj = DMC_Mt * 1e9 * ENERGY_DENSITY_MJ_PER_KG[FOSSIL_MC_KEYS[material_category]]) |>
-  dplyr::summarise(x = sum(mj, na.rm = TRUE)) |>
-  dplyr::pull(x) /
-  gdp_percap_world_hist$gdp[gdp_percap_world_hist$year == 2024]
+  dplyr::group_by(year) |>
+  dplyr::summarise(mj = sum(mj, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(gdp_percap_world_hist, by = "year") |>
+  dplyr::summarise(x = mean(mj / gdp)) |>
+  dplyr::pull(x)
 
 # Star + region points, panels c/d: current (2024) recycling/downcycling rate,
 # computed directly as recovered outflow mass / total outflow mass -- NOT a
@@ -728,30 +733,40 @@ downcycling_world_2024 <- secondary_flows_2024 |>
   dplyr::summarise(rate = sum(recovered_Mt, na.rm = TRUE) / sum(waste_Mt, na.rm = TRUE)) |>
   dplyr::pull(rate)
 
-# Star, panels c/d (metal/mineral STOCK intensity): real 2024 in-use stock
-# (stock_2024_total.csv, loaded above -- full scope, every super_category/
+# Star, panels c/d (metal/mineral STOCK intensity): mean over 2019-2024 of the
+# annual world in-use stock (stock_trajectory_subenduse.csv: the historical
+# series behind stock_2024_total.csv -- full scope, every super_category/
 # sub_use, matching x_metals_intensity/x_minerals_intensity's own scope) /
-# real 2024 world GDP (gdp_region_hist, same source used everywhere else in
-# this figure for a GDP anchor).
-metal_stock_2024_Mt <- stock_2024_total |>
-  dplyr::filter(material %in% names(METAL_KEYS)) |>
-  dplyr::summarise(stock_Mt = sum(stock_Mt, na.rm = TRUE)) |>
-  dplyr::pull(stock_Mt)
-nonmet_stock_2024_Mt <- stock_2024_total |>
-  dplyr::filter(material == "Non-metallic minerals") |>
-  dplyr::summarise(stock_Mt = sum(stock_Mt, na.rm = TRUE)) |>
-  dplyr::pull(stock_Mt)
-gdp_world_2024 <- sum(gdp_2024_region$gdp_2024)
+# world GDP of the same year (gdp_region_hist).
+stock_world_hist <- readr::read_csv("Parameters/Intermediate/stock_trajectory_subenduse.csv", show_col_types = FALSE) |>
+  dplyr::filter(year %in% 2019:2024, material %in% c(names(METAL_KEYS), "Non-metallic minerals")) |>
+  dplyr::mutate(material = dplyr::if_else(material == "Non-metallic minerals", "nonmet", "metal")) |>
+  dplyr::group_by(material, year) |>
+  dplyr::summarise(stock_Mt = sum(stock_Mt, na.rm = TRUE), .groups = "drop") |>
+  dplyr::left_join(gdp_percap_world_hist, by = "year") |>
+  dplyr::mutate(kg_usd = stock_Mt * 1e9 / gdp)
+# The 2024 value of the series must equal the 2024 stock the model starts from
+stopifnot(
+  abs(
+    sum(stock_world_hist$stock_Mt[stock_world_hist$year == 2024]) /
+      sum(stock_2024_total$stock_Mt[stock_2024_total$material %in% c(names(METAL_KEYS), "Non-metallic minerals")]) -
+      1
+  ) < 1e-6
+)
 
-metal_int_2024 <- metal_stock_2024_Mt * 1e9 / gdp_world_2024
-nonmet_int_2024 <- nonmet_stock_2024_Mt * 1e9 / gdp_world_2024
+metal_int_2024 <- mean(stock_world_hist$kg_usd[stock_world_hist$material == "metal"])
+nonmet_int_2024 <- mean(stock_world_hist$kg_usd[stock_world_hist$material == "nonmet"])
+cat(sprintf(
+  "  Star, mean of 2019-2024: biomass %.0f kg/person, fossil %.2f MJ/$, metal stock %.3f kg/$, mineral stock %.2f kg/$\n",
+  biomass_kgpc_2024, fossil_2024_mj_usd, metal_int_2024, nonmet_int_2024
+))
 
 # star_df (all 6 panels, keyed by `panel` a-f) is assembled further below --
 # panels e/f's "star" is an assumption-range midpoint, not a measured 2024
 # value (no empirical anchor exists for ore grade/lifetime; see below).
 
 # Region-level historical points (panels a-d only) -- same GDP-growth
-# (2019-2024) x panel-variable (2024) construction as star_df, per region
+# (2019-2024) x panel-variable (a/b: 2019-2024 mean, c/d: 2024) construction as star_df, per region
 # instead of world total; same 8 regions/palette as Figure 1 (PALETTE_REGIONS,
 # Scripts/00-CommonParameters.R). Direct region-name labels are drawn on panel
 # c only (see Plot section); East Asia/South Asia (the region points furthest
@@ -773,17 +788,21 @@ gdp_percap_region_hist <- gdp_region_hist |>
   dplyr::mutate(x_var = (y2024 / y2019)^(1 / 5) - 1) |>
   dplyr::select(region, x_var)
 
+# Panels a/b: mean over 2019-2024 of the region's annual value, as the world star
+# (names *_region_2024 kept); panels c/d: 2024 rate
 biomass_region_2024 <- dmc_region_hist |>
-  dplyr::filter(year == 2024, material_category %in% BIOMASS_HIST_CATEGORIES) |>
+  dplyr::filter(year %in% 2019:2024, material_category %in% BIOMASS_HIST_CATEGORIES) |>
   dplyr::rename(region = Region) |>
-  dplyr::group_by(region) |>
+  dplyr::group_by(region, year) |>
   dplyr::summarise(DMC_Mt = sum(DMC_Mt, na.rm = TRUE), .groups = "drop") |>
-  dplyr::left_join(pop_region_hist |> dplyr::filter(year == 2024) |> dplyr::rename(region = Region), by = "region") |>
-  dplyr::mutate(y_var = DMC_Mt * 1e9 / population, panel = "a") |>
+  dplyr::left_join(pop_region_hist |> dplyr::rename(region = Region), by = c("region", "year")) |>
+  dplyr::group_by(region) |>
+  dplyr::summarise(y_var = mean(DMC_Mt * 1e9 / population), .groups = "drop") |>
+  dplyr::mutate(panel = "a") |>
   dplyr::select(region, panel, y_var)
 
 fossil_region_2024 <- dmc_region_hist |>
-  dplyr::filter(year == 2024, material_category %in% c("Coal", "Natural Gas", "Petroleum")) |>
+  dplyr::filter(year %in% 2019:2024, material_category %in% c("Coal", "Natural Gas", "Petroleum")) |>
   dplyr::mutate(
     mat_key = dplyr::case_when(
       material_category == "Coal" ~ "coal",
@@ -792,11 +811,13 @@ fossil_region_2024 <- dmc_region_hist |>
     )
   ) |>
   dplyr::rename(region = Region) |>
-  dplyr::left_join(gdp_region_hist |> dplyr::filter(year == 2024) |> dplyr::rename(region = Region), by = "region") |>
+  dplyr::left_join(gdp_region_hist |> dplyr::rename(region = Region), by = c("region", "year")) |>
   dplyr::mutate(mj = DMC_Mt * 1e9 * ENERGY_DENSITY_MJ_PER_KG[mat_key]) |>
-  dplyr::group_by(region) |>
+  dplyr::group_by(region, year) |>
   dplyr::summarise(mj_total = sum(mj, na.rm = TRUE), gdp = dplyr::first(GDP_PPP2021USD), .groups = "drop") |>
-  dplyr::mutate(y_var = mj_total / gdp, panel = "b") |>
+  dplyr::group_by(region) |>
+  dplyr::summarise(y_var = mean(mj_total / gdp), .groups = "drop") |>
+  dplyr::mutate(panel = "b") |>
   dplyr::select(region, panel, y_var)
 
 secondary_flows_region_2024 <- secondary_flows_2024 |> dplyr::mutate(rate = recovered_Mt / waste_Mt)
@@ -1337,6 +1358,12 @@ x_disp_rng_a <- GDP_X_LIM
 y_disp_rng_a <- range(c(y_rng_a, star_df$y_var[star_df$panel == "a"]))
 x_disp_rng_b <- GDP_X_LIM
 y_disp_rng_b <- range(c(y_rng_b, star_df$y_var[star_df$panel == "b"]))
+# Star above the MC range (2019-2024 mean intensity is higher than any run's
+# 2060 value): 5% of headroom so the glyph is whole, and its label goes below it
+if (star_df$y_var[star_df$panel == "b"] >= y_rng_b[2]) {
+  y_disp_rng_b[2] <- y_disp_rng_b[2] + 0.05 * diff(y_disp_rng_b)
+}
+STAR_B_LABEL_DIR <- if (star_df$y_var[star_df$panel == "b"] > y_disp_rng_b[2] - 0.25 * diff(y_disp_rng_b)) -1 else 1
 x_disp_rng_c <- GDP_X_LIM
 y_disp_rng_c <- range(c(y_rng_c, star_df$y_var[star_df$panel == "c"]))
 x_disp_rng_d <- GDP_X_LIM
@@ -1881,12 +1908,13 @@ p_b2 <- ggplot(panel_b_contour_df, aes(x = x_var, y = y_var)) +
   scale_colour_identity() +
   scale_linewidth_identity() +
   region_layer_b +
-  # "Historical" label up-left of the star, rotated, with a thin leader to the
+  # "Historical" label up-left of the star (down-left when the star is at the
+  # top of the panel, STAR_B_LABEL_DIR = -1), rotated, with a thin leader to the
   # star (offsets as fractions of the panel ranges, from the hand-edited SVG)
   geom_segment(
     data = dplyr::filter(star_df, panel == "b"),
     aes(
-      x = x_var - 0.11 * diff(x_disp_rng_b), y = y_var + 0.07 * diff(y_disp_rng_b),
+      x = x_var - 0.11 * diff(x_disp_rng_b), y = y_var + STAR_B_LABEL_DIR * 0.07 * diff(y_disp_rng_b),
       xend = x_var, yend = y_var
     ),
     colour = STAR_FILL, linewidth = 0.2, inherit.aes = FALSE
@@ -1901,8 +1929,8 @@ p_b2 <- ggplot(panel_b_contour_df, aes(x = x_var, y = y_var)) +
   ) +
   geom_text(
     data = dplyr::filter(star_df, panel == "b"),
-    aes(x = x_var - 0.32 * diff(x_disp_rng_b), y = y_var + 0.12 * diff(y_disp_rng_b), label = "Historical\n(2019-2024)"),
-    colour = "black", fontface = "bold", size = pb_annot_size("largeFont", pt = 11), angle = -17, hjust = 0.5, vjust = 0.5,
+    aes(x = x_var - 0.32 * diff(x_disp_rng_b), y = y_var + STAR_B_LABEL_DIR * 0.12 * diff(y_disp_rng_b), label = "Historical\n(2019-2024)"),
+    colour = "black", fontface = "bold", size = pb_annot_size("largeFont", pt = 11), angle = -17 * STAR_B_LABEL_DIR, hjust = 0.5, vjust = 0.5,
     lineheight = 0.85, inherit.aes = FALSE
   ) +
   FILL_SCALE_B +
