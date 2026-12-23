@@ -49,6 +49,12 @@
 ## Intensity endpoints (biomass: per-capita endpoints) are region-specific: endpoint = int_2024 * ratio, with
 ## ratio = min + u * (max - min) from each region's own bounds (01-Sampling.R),
 ## u shared by all regions; reached at target_year (smoothstep, log-linear).
+## Sampled flow intensities (crops, grazed biomass, wood, coal, gas, oil) leave
+## 2024 with the slope that continues the region's 2014-2024 growth of the flow,
+## lm(log(DMC_Mt) ~ year), net of the run's 2025 driver growth (Hermite start,
+## as stocks); the endpoint is unchanged. "Other biomass" (per capita) and
+## "Other fossil fuels" (per GDP) keep their 2024 value, also where the region's
+## 2024 DMC is negative (net exporter).
 ## Target-stock growth blends from the historical 2024 rate into the Kaya rate
 ## over STOCK_GROWTH_BLEND_YRS (00-Parameters.R) to avoid a seam jump in flows.
 ## Per-capita ceiling on construction stock (STOCK_PC_CAP_CONSTRUCTION, sampled,
@@ -237,6 +243,37 @@ m_2024_fossil <- unep_dmc |>
   filter(year == anchor_year, material_category %in% unname(FOSSIL_LABEL)) |>
   mutate(mat_key = names(FOSSIL_LABEL)[match(material_category, FOSSIL_LABEL)]) |>
   dplyr::select(region = Region, mat_key, M_2024_Mt = DMC_Mt)
+
+# Historical growth of each sampled flow, per region: slope of
+# lm(log(DMC_Mt) ~ year) over 2014-2024. In STEP 5 the flow-intensity path
+# leaves 2024 with the slope that continues this growth (Hermite start, as
+# stocks): g_flow = historical log-growth of the flow - the run's 2025
+# log-growth of its driver (population for biomass, GDP for fossil).
+# Not for "Other biomass" / "Other fossil fuels" (fixed index); crop residues
+# follow the crops index.
+flow_growth_hist <- unep_dmc |>
+  filter(year %in% 2014:2024, material_category %in% c(unname(BIOMASS_LABEL), unname(FOSSIL_LABEL))) |>
+  mutate(
+    mat_key = if_else(
+      Material_group == "Biomass",
+      names(BIOMASS_LABEL)[match(material_category, BIOMASS_LABEL)],
+      names(FOSSIL_LABEL)[match(material_category, FOSSIL_LABEL)]
+    )
+  ) |>
+  filter(!mat_key %in% c("other_biomass", "other_fossil")) |>
+  group_by(region = Region, mat_key) |>
+  summarise(
+    n_pos = sum(DMC_Mt > 0, na.rm = TRUE),
+    g_hist = if (n_pos[1] == 11L) unname(coef(lm(log(DMC_Mt) ~ year))[2]) else NA_real_,
+    .groups = "drop"
+  )
+cat("  Flow growth 2014-2024 (log per year), region x material:\n")
+print(flow_growth_hist |> mutate(g_hist = round(g_hist, 4)) |> dplyr::select(-n_pos) |> tidyr::pivot_wider(names_from = mat_key, values_from = g_hist) |> as.data.frame())
+if (anyNA(flow_growth_hist$g_hist)) {
+  cat("  Note: no historical growth (a year of 2014-2024 without positive consumption), start slope set to 0 for:",
+    paste(paste(flow_growth_hist$region, flow_growth_hist$mat_key)[is.na(flow_growth_hist$g_hist)], collapse = ", "), "\n")
+}
+flow_growth_vec <- setNames(flow_growth_hist$g_hist, paste(flow_growth_hist$region, flow_growth_hist$mat_key))
 
 # Gold ore: a flow with fixed 2024 world intensity per world GDP, regional 2024
 # shares held (no stock, recycling or grade); 2024 gold ore DMC from the non-Fe split (01-PrepareData/07)
@@ -1160,11 +1197,16 @@ run_one <- function(i) {
 
   for (j in seq_len(nrow(bio))) {
     rg <- bio$region[j]
-    # log-linear ramp: geometric interpolation from 2024 intensity to endpoint
+    # log-linear ramp: geometric interpolation from 2024 intensity to endpoint.
+    # Start slope continues the region's 2014-2024 growth of the flow (Hermite term):
+    # g_flow = historical log-growth - this run's 2025 population log-growth (0 for other biomass)
     int_2024_j <- max(bio$int_2024[j], 1e-12)
     endpoint_j <- max(bio$endpoint[j], 1e-12)
-    mg_ratio <- int_2024_j * (endpoint_j / int_2024_j)^alpha
-    mg_index <- mg_ratio / max(abs(bio$int_2024[j]), 1e-12)
+    g_h <- unname(flow_growth_vec[paste(rg, bio$mat_key[j])])
+    g_flow <- if (!is.na(g_h)) g_h - log(pop_i[rg, 1]) else 0
+    mg_ratio <- int_2024_j * (endpoint_j / int_2024_j)^alpha * exp(h10 * g_flow * span_yrs)
+    # Other biomass: index 1 also where the region's 2024 DMC is negative (net exporter), so it stays negative
+    mg_index <- if (bio$mat_key[j] == "other_biomass") rep(1.0, N_YR) else mg_ratio / max(abs(bio$int_2024[j]), 1e-12)
     M_Mt <- bio$M_2024_Mt[j] * pop_i[rg, ] * mg_index
     if (any(is.na(M_Mt))) {
       next
@@ -1183,7 +1225,9 @@ run_one <- function(i) {
     }
     int_2024_j <- max(crops_rows$int_2024[j], 1e-12)
     endpoint_j <- max(crops_rows$endpoint[j], 1e-12)
-    mg_ratio <- int_2024_j * (endpoint_j / int_2024_j)^alpha
+    g_h <- unname(flow_growth_vec[paste(rg, "crops")])
+    g_flow <- if (!is.na(g_h)) g_h - log(pop_i[rg, 1]) else 0
+    mg_ratio <- int_2024_j * (endpoint_j / int_2024_j)^alpha * exp(h10 * g_flow * span_yrs)
     mg_index <- mg_ratio / max(abs(crops_rows$int_2024[j]), 1e-12)
     M_Mt <- cr * pop_i[rg, ] * mg_index
     out_list[[length(out_list) + 1L]] <- emit_flow(rg, "biomass", "Crop Residues", M_Mt)
@@ -1199,8 +1243,13 @@ run_one <- function(i) {
     int_base <- fos$int_2024[j]
     int_base_j <- max(int_base, 1e-12)
     endpoint_j <- max(fos$endpoint[j], 1e-12)
-    mg_ratio <- int_base_j * (endpoint_j / int_base_j)^alpha
-    mg_index <- if (abs(int_base) < 1e-12) rep(1.0, N_YR) else mg_ratio / int_base
+    # Start slope continues the region's 2014-2024 growth of the flow (Hermite term):
+    # g_flow = historical log-growth - this run's 2025 GDP log-growth (0 for other fossil fuels)
+    g_h <- unname(flow_growth_vec[paste(rg, fos$mat_key[j])])
+    g_flow <- if (!is.na(g_h)) g_h - log(pop_i[rg, 1] * gdppc_i[rg, 1]) else 0
+    mg_ratio <- int_base_j * (endpoint_j / int_base_j)^alpha * exp(h10 * g_flow * span_yrs)
+    # Other fossil fuels: index 1 also where the region's 2024 DMC is negative (net exporter), so it stays negative
+    mg_index <- if (abs(int_base) < 1e-12 || fos$mat_key[j] == "other_fossil") rep(1.0, N_YR) else mg_ratio / int_base
     M_Mt <- fos$M_2024_Mt[j] * pop_i[rg, ] * gdppc_i[rg, ] * mg_index
     out_list[[length(out_list) + 1L]] <- emit_flow(rg, "fossil_fuels", FOSSIL_LABEL[fos$mat_key[j]], M_Mt)
   }
