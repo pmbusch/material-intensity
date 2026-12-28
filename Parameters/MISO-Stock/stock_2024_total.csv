@@ -1,66 +1,66 @@
 Region,material,super_category,sub_use,stock_Mt
-East Asia,Metal_Fe,buildings,non_residential,1238.2988166359328
-East Asia,Metal_Fe,buildings,residential,1709.013032628329
+East Asia,Metal_Fe,buildings,non_residential,1275.6760035577238
+East Asia,Metal_Fe,buildings,residential,1666.3373986628098
 East Asia,Metal_Fe,civil_infrastructure,civil_engineering,8502.157242724523
 East Asia,Metal_Fe,machinery,machinery_group,2803.1744990208076
 East Asia,Metal_Fe,machinery,vehicles_group,1283.0039720060067
 East Asia,Metal_Fe,short_lived,durables,449.5367715982854
 East Asia,Metal_Fe,short_lived,packaging,30.283479819160803
-Europe & Russia,Metal_Fe,buildings,non_residential,974.7324336141659
-Europe & Russia,Metal_Fe,buildings,residential,1418.6141355795407
+Europe & Russia,Metal_Fe,buildings,non_residential,1053.7619528884145
+Europe & Russia,Metal_Fe,buildings,residential,1334.2818620811292
 Europe & Russia,Metal_Fe,civil_infrastructure,civil_engineering,4085.6582090618053
 Europe & Russia,Metal_Fe,machinery,machinery_group,1585.7482870099004
 Europe & Russia,Metal_Fe,machinery,vehicles_group,601.5739597154004
 Europe & Russia,Metal_Fe,short_lived,durables,171.92794468789123
 Europe & Russia,Metal_Fe,short_lived,packaging,10.734002937994319
-Latin America,Metal_Fe,buildings,non_residential,158.55550405253095
-Latin America,Metal_Fe,buildings,residential,214.03143844553077
+Latin America,Metal_Fe,buildings,non_residential,165.03842089081633
+Latin America,Metal_Fe,buildings,residential,205.58585846683556
 Latin America,Metal_Fe,civil_infrastructure,civil_engineering,681.8327378034387
 Latin America,Metal_Fe,machinery,machinery_group,185.68028762552078
 Latin America,Metal_Fe,machinery,vehicles_group,66.96354769252908
 Latin America,Metal_Fe,short_lived,durables,29.30614177781201
 Latin America,Metal_Fe,short_lived,packaging,1.3991140310970351
-Middle East & North Africa,Metal_Fe,buildings,non_residential,299.3725692748875
-Middle East & North Africa,Metal_Fe,buildings,residential,410.1079960763029
+Middle East & North Africa,Metal_Fe,buildings,non_residential,306.2294254046342
+Middle East & North Africa,Metal_Fe,buildings,residential,403.0153905173986
 Middle East & North Africa,Metal_Fe,civil_infrastructure,civil_engineering,947.9117274165623
 Middle East & North Africa,Metal_Fe,machinery,machinery_group,393.27371656632016
 Middle East & North Africa,Metal_Fe,machinery,vehicles_group,183.10015231181987
 Middle East & North Africa,Metal_Fe,short_lived,durables,64.8425197025036
 Middle East & North Africa,Metal_Fe,short_lived,packaging,4.852173656835218
-North America,Metal_Fe,buildings,non_residential,754.3911319649428
-North America,Metal_Fe,buildings,residential,1063.8874133626796
+North America,Metal_Fe,buildings,non_residential,821.3897660874628
+North America,Metal_Fe,buildings,residential,1046.2705819227278
 North America,Metal_Fe,civil_infrastructure,civil_engineering,1218.609865963249
 North America,Metal_Fe,machinery,machinery_group,605.472414783575
 North America,Metal_Fe,machinery,vehicles_group,221.21193216944445
 North America,Metal_Fe,short_lived,durables,72.03372800177992
 North America,Metal_Fe,short_lived,packaging,4.402787963914486
-Oceania,Metal_Fe,buildings,non_residential,42.53618094406922
-Oceania,Metal_Fe,buildings,residential,57.12321867835959
+Oceania,Metal_Fe,buildings,non_residential,44.48442854489249
+Oceania,Metal_Fe,buildings,residential,55.32164469034705
 Oceania,Metal_Fe,civil_infrastructure,civil_engineering,56.84354306304275
 Oceania,Metal_Fe,machinery,machinery_group,32.31685413866034
 Oceania,Metal_Fe,machinery,vehicles_group,10.539533579394654
 Oceania,Metal_Fe,short_lived,durables,4.1449090971712925
 Oceania,Metal_Fe,short_lived,packaging,0.18985266548022325
-South Asia,Metal_Fe,buildings,non_residential,111.82325521483337
-South Asia,Metal_Fe,buildings,residential,157.77704551957942
+South Asia,Metal_Fe,buildings,non_residential,115.84045926656378
+South Asia,Metal_Fe,buildings,residential,155.65857515896175
 South Asia,Metal_Fe,civil_infrastructure,civil_engineering,708.4105604701588
 South Asia,Metal_Fe,machinery,machinery_group,523.8669541296732
 South Asia,Metal_Fe,machinery,vehicles_group,257.25692509236325
 South Asia,Metal_Fe,short_lived,durables,82.97951857121775
 South Asia,Metal_Fe,short_lived,packaging,6.5445775744203685
-Sub-Saharan Africa,Metal_Fe,buildings,non_residential,52.13707620527952
-Sub-Saharan Africa,Metal_Fe,buildings,residential,70.70035944077556
+Sub-Saharan Africa,Metal_Fe,buildings,non_residential,54.49954497784064
+Sub-Saharan Africa,Metal_Fe,buildings,residential,67.47254806958976
 Sub-Saharan Africa,Metal_Fe,civil_infrastructure,civil_engineering,170.73268491920334
 Sub-Saharan Africa,Metal_Fe,machinery,machinery_group,60.018701725594845
 Sub-Saharan Africa,Metal_Fe,machinery,vehicles_group,20.65734115302181
 Sub-Saharan Africa,Metal_Fe,short_lived,durables,7.890357962018051
 Sub-Saharan Africa,Metal_Fe,short_lived,packaging,6.043128798763383e-13
-East Asia,Metal_Cu,buildings,non_residential,10.474995958531489
-East Asia,Metal_Al,buildings,non_residential,23.612028139668123
-East Asia,Metal_OtherNonFe,buildings,non_residential,25.88254951623647
-East Asia,Metal_Cu,buildings,residential,17.238894593304504
-East Asia,Metal_Al,buildings,residential,37.6087081327196
-East Asia,Metal_OtherNonFe,buildings,residential,44.05497275432394
+East Asia,Metal_Cu,buildings,non_residential,10.791176412463185
+East Asia,Metal_Al,buildings,non_residential,24.32474075597876
+East Asia,Metal_OtherNonFe,buildings,non_residential,26.66379623817798
+East Asia,Metal_Cu,buildings,residential,14.850922836675501
+East Asia,Metal_Al,buildings,residential,33.45003927178586
+East Asia,Metal_OtherNonFe,buildings,residential,37.043671309024546
 East Asia,Metal_Cu,civil_infrastructure,civil_engineering,66.44340597100353
 East Asia,Metal_Al,civil_infrastructure,civil_engineering,158.17511080461387
 East Asia,Metal_OtherNonFe,civil_infrastructure,civil_engineering,159.64284904396433
@@ -76,12 +76,12 @@ East Asia,Metal_OtherNonFe,short_lived,durables,6.633288637923463
 East Asia,Metal_Cu,short_lived,packaging,0.21543847999528698
 East Asia,Metal_Al,short_lived,packaging,0.6821324578157408
 East Asia,Metal_OtherNonFe,short_lived,packaging,0.47094960037432715
-Europe & Russia,Metal_Cu,buildings,non_residential,14.876552692285632
-Europe & Russia,Metal_Al,buildings,non_residential,30.07281061657336
-Europe & Russia,Metal_OtherNonFe,buildings,non_residential,39.893262310551265
-Europe & Russia,Metal_Cu,buildings,residential,32.866422907551474
-Europe & Russia,Metal_Al,buildings,residential,63.305650844573506
-Europe & Russia,Metal_OtherNonFe,buildings,residential,91.66153438854133
+Europe & Russia,Metal_Cu,buildings,non_residential,16.082716319538793
+Europe & Russia,Metal_Al,buildings,non_residential,32.51105898534989
+Europe & Russia,Metal_OtherNonFe,buildings,non_residential,43.12773490421931
+Europe & Russia,Metal_Cu,buildings,residential,24.05669044506194
+Europe & Russia,Metal_Al,buildings,residential,47.96277532118364
+Europe & Russia,Metal_OtherNonFe,buildings,residential,65.4793843447699
 Europe & Russia,Metal_Cu,civil_infrastructure,civil_engineering,101.98499758883067
 Europe & Russia,Metal_Al,civil_infrastructure,civil_engineering,198.23166213660687
 Europe & Russia,Metal_OtherNonFe,civil_infrastructure,civil_engineering,283.5384298764776
@@ -97,12 +97,12 @@ Europe & Russia,Metal_OtherNonFe,short_lived,durables,4.279357107657118
 Europe & Russia,Metal_Cu,short_lived,packaging,0.13058180705432465
 Europe & Russia,Metal_Al,short_lived,packaging,0.4134527121864289
 Europe & Russia,Metal_OtherNonFe,short_lived,packaging,0.28545162656136464
-Latin America,Metal_Cu,buildings,non_residential,14.49933154602942
-Latin America,Metal_Al,buildings,non_residential,34.51079150359683
-Latin America,Metal_OtherNonFe,buildings,non_residential,34.09012363201526
-Latin America,Metal_Cu,buildings,residential,21.692112229200323
-Latin America,Metal_Al,buildings,residential,50.82500889187114
-Latin America,Metal_OtherNonFe,buildings,residential,52.206462634553986
+Latin America,Metal_Cu,buildings,non_residential,15.092171013730862
+Latin America,Metal_Al,buildings,non_residential,35.92184684776892
+Latin America,Metal_OtherNonFe,buildings,non_residential,35.48397897518898
+Latin America,Metal_Cu,buildings,residential,20.382389751410475
+Latin America,Metal_Al,buildings,residential,48.822151315127805
+Latin America,Metal_OtherNonFe,buildings,residential,48.193383682418116
 Latin America,Metal_Cu,civil_infrastructure,civil_engineering,77.50947833256524
 Latin America,Metal_Al,civil_infrastructure,civil_engineering,188.93841619277984
 Latin America,Metal_OtherNonFe,civil_infrastructure,civil_engineering,180.0578303663802
@@ -118,12 +118,12 @@ Latin America,Metal_OtherNonFe,short_lived,durables,11.141114741816295
 Latin America,Metal_Cu,short_lived,packaging,0.34765535894810673
 Latin America,Metal_Al,short_lived,packaging,1.1007583664576843
 Latin America,Metal_OtherNonFe,short_lived,packaging,0.7599739597399832
-Middle East & North Africa,Metal_Cu,buildings,non_residential,2.258534894055183
-Middle East & North Africa,Metal_Al,buildings,non_residential,5.52785828160867
-Middle East & North Africa,Metal_OtherNonFe,buildings,non_residential,5.3324933355088975
-Middle East & North Africa,Metal_Cu,buildings,residential,3.582337718135457
-Middle East & North Africa,Metal_Al,buildings,residential,8.501966947146434
-Middle East & North Africa,Metal_OtherNonFe,buildings,residential,8.749151966785014
+Middle East & North Africa,Metal_Cu,buildings,non_residential,2.3102645794771273
+Middle East & North Africa,Metal_Al,buildings,non_residential,5.654468842604375
+Middle East & North Africa,Metal_OtherNonFe,buildings,non_residential,5.4546292402879475
+Middle East & North Africa,Metal_Cu,buildings,residential,3.230120574356655
+Middle East & North Africa,Metal_Al,buildings,residential,7.91290737515937
+Middle East & North Africa,Metal_OtherNonFe,buildings,residential,7.693177260463662
 Middle East & North Africa,Metal_Cu,civil_infrastructure,civil_engineering,8.458775412439321
 Middle East & North Africa,Metal_Al,civil_infrastructure,civil_engineering,20.318156276036852
 Middle East & North Africa,Metal_OtherNonFe,civil_infrastructure,civil_engineering,20.581864001759172
@@ -139,12 +139,12 @@ Middle East & North Africa,Metal_OtherNonFe,short_lived,durables,1.1862768412033
 Middle East & North Africa,Metal_Cu,short_lived,packaging,0.04029656300482308
 Middle East & North Africa,Metal_Al,short_lived,packaging,0.12758866288377893
 Middle East & North Africa,Metal_OtherNonFe,short_lived,packaging,0.08808833366723483
-North America,Metal_Cu,buildings,non_residential,45.49715010027043
-North America,Metal_Al,buildings,non_residential,98.76024249286398
-North America,Metal_OtherNonFe,buildings,non_residential,113.64419354370766
-North America,Metal_Cu,buildings,residential,88.26201382088885
-North America,Metal_Al,buildings,residential,181.34601516241761
-North America,Metal_OtherNonFe,buildings,residential,233.1788296663028
+North America,Metal_Cu,buildings,non_residential,49.537821820848194
+North America,Metal_Al,buildings,non_residential,107.53129118665778
+North America,Metal_OtherNonFe,buildings,non_residential,123.73710877131873
+North America,Metal_Cu,buildings,residential,71.24316463626856
+North America,Metal_Al,buildings,residential,152.90015731172346
+North America,Metal_OtherNonFe,buildings,residential,181.49360656952143
 North America,Metal_Cu,civil_infrastructure,civil_engineering,133.41956750198517
 North America,Metal_Al,civil_infrastructure,civil_engineering,261.06250465010186
 North America,Metal_OtherNonFe,civil_infrastructure,civil_engineering,366.5797934742368
@@ -160,12 +160,12 @@ North America,Metal_OtherNonFe,short_lived,durables,9.518321743088254
 North America,Metal_Cu,short_lived,packaging,0.26842031224831087
 North America,Metal_Al,short_lived,packaging,0.8498796804659744
 North America,Metal_OtherNonFe,short_lived,packaging,0.5867655109656759
-Oceania,Metal_Cu,buildings,non_residential,6.192408811443183
-Oceania,Metal_Al,buildings,non_residential,14.82015521097532
-Oceania,Metal_OtherNonFe,buildings,non_residential,14.756663968351248
-Oceania,Metal_Cu,buildings,residential,9.416894928992955
-Oceania,Metal_Al,buildings,residential,22.102791506020335
-Oceania,Metal_OtherNonFe,buildings,residential,22.9808656298936
+Oceania,Metal_Cu,buildings,non_residential,6.476034311957073
+Oceania,Metal_Al,buildings,non_residential,15.498949855740834
+Oceania,Metal_OtherNonFe,buildings,non_residential,15.432550579100301
+Oceania,Metal_Cu,buildings,residential,8.813731032242337
+Oceania,Metal_Al,buildings,residential,21.20324007941139
+Oceania,Metal_OtherNonFe,buildings,residential,21.11041025066139
 Oceania,Metal_Cu,civil_infrastructure,civil_engineering,9.121668665841263
 Oceania,Metal_Al,civil_infrastructure,civil_engineering,20.708579804755427
 Oceania,Metal_OtherNonFe,civil_infrastructure,civil_engineering,22.547398407123996
@@ -181,12 +181,12 @@ Oceania,Metal_OtherNonFe,short_lived,durables,2.539716446973987
 Oceania,Metal_Cu,short_lived,packaging,0.08281534645800766
 Oceania,Metal_Al,short_lived,packaging,0.2622120167143122
 Oceania,Metal_OtherNonFe,short_lived,packaging,0.1810338791550891
-South Asia,Metal_Cu,buildings,non_residential,0.4784249362700549
-South Asia,Metal_Al,buildings,non_residential,1.1018776775412733
-South Asia,Metal_OtherNonFe,buildings,non_residential,1.2008185005795573
-South Asia,Metal_Cu,buildings,residential,0.8929703591596378
-South Asia,Metal_Al,buildings,residential,1.940764068706613
-South Asia,Metal_OtherNonFe,buildings,residential,2.344731136561675
+South Asia,Metal_Cu,buildings,non_residential,0.495612153622479
+South Asia,Metal_Al,buildings,non_residential,1.141462175973429
+South Asia,Metal_OtherNonFe,buildings,non_residential,1.2439574070320065
+South Asia,Metal_Cu,buildings,residential,0.7230130021329745
+South Asia,Metal_Al,buildings,residential,1.6490956701292723
+South Asia,Metal_OtherNonFe,buildings,residential,1.8375862266839529
 South Asia,Metal_Cu,civil_infrastructure,civil_engineering,3.31926062610285
 South Asia,Metal_Al,civil_infrastructure,civil_engineering,7.577999416162314
 South Asia,Metal_OtherNonFe,civil_infrastructure,civil_engineering,8.427046043351957
@@ -202,12 +202,12 @@ South Asia,Metal_OtherNonFe,short_lived,durables,0.5763138365323156
 South Asia,Metal_Cu,short_lived,packaging,0.0198528438740302
 South Asia,Metal_Al,short_lived,packaging,0.0628596771923259
 South Asia,Metal_OtherNonFe,short_lived,packaging,0.04339864541804244
-Sub-Saharan Africa,Metal_Cu,buildings,non_residential,7.20721727027311
-Sub-Saharan Africa,Metal_Al,buildings,non_residential,17.4466637364658
-Sub-Saharan Africa,Metal_OtherNonFe,buildings,non_residential,17.00376260798938
-Sub-Saharan Africa,Metal_Cu,buildings,residential,10.855600894902057
-Sub-Saharan Africa,Metal_Al,buildings,residential,25.839356094998998
-Sub-Saharan Africa,Metal_OtherNonFe,buildings,residential,26.181217733980695
+Sub-Saharan Africa,Metal_Cu,buildings,non_residential,7.5337953405707925
+Sub-Saharan Africa,Metal_Al,buildings,non_residential,18.237218199099843
+Sub-Saharan Africa,Metal_OtherNonFe,buildings,non_residential,17.77424804946777
+Sub-Saharan Africa,Metal_Cu,buildings,residential,10.256411122642234
+Sub-Saharan Africa,Metal_Al,buildings,residential,24.983605313377492
+Sub-Saharan Africa,Metal_OtherNonFe,buildings,residential,24.311015190744474
 Sub-Saharan Africa,Metal_Cu,civil_infrastructure,civil_engineering,32.0288834172686
 Sub-Saharan Africa,Metal_Al,civil_infrastructure,civil_engineering,79.14649119302302
 Sub-Saharan Africa,Metal_OtherNonFe,civil_infrastructure,civil_engineering,75.67349097364917
@@ -223,59 +223,59 @@ Sub-Saharan Africa,Metal_OtherNonFe,short_lived,durables,6.004930743658506
 Sub-Saharan Africa,Metal_Cu,short_lived,packaging,0.20355517434727402
 Sub-Saharan Africa,Metal_Al,short_lived,packaging,0.6445110236461892
 Sub-Saharan Africa,Metal_OtherNonFe,short_lived,packaging,0.44497427008179963
-East Asia,Non-metallic minerals,buildings,non_residential,179445.68207195928
-East Asia,Non-metallic minerals,buildings,residential,236016.15837833568
-East Asia,Non-metallic minerals,civil_infrastructure,civil_engineering,76476.54532015015
-East Asia,Non-metallic minerals,civil_infrastructure,roads,102126.3065900565
+East Asia,Non-metallic minerals,buildings,non_residential,181779.03210290792
+East Asia,Non-metallic minerals,buildings,residential,232793.12494075086
+East Asia,Non-metallic minerals,civil_infrastructure,civil_engineering,70915.66851591606
+East Asia,Non-metallic minerals,civil_infrastructure,roads,108120.27573703739
 East Asia,Non-metallic minerals,machinery,machinery_group,10.363339056658946
 East Asia,Non-metallic minerals,machinery,vehicles_group,39.516268343093444
 East Asia,Non-metallic minerals,short_lived,packaging,21.156649729907
-Europe & Russia,Non-metallic minerals,buildings,non_residential,38599.47801506748
-Europe & Russia,Non-metallic minerals,buildings,residential,54019.39348076579
-Europe & Russia,Non-metallic minerals,civil_infrastructure,civil_engineering,94184.42362892027
-Europe & Russia,Non-metallic minerals,civil_infrastructure,roads,107215.36224053934
+Europe & Russia,Non-metallic minerals,buildings,non_residential,41002.585377744464
+Europe & Russia,Non-metallic minerals,buildings,residential,50992.79332900702
+Europe & Russia,Non-metallic minerals,civil_infrastructure,civil_engineering,77959.62763986806
+Europe & Russia,Non-metallic minerals,civil_infrastructure,roads,125188.26293077954
 Europe & Russia,Non-metallic minerals,machinery,machinery_group,5.1096034664807055
 Europe & Russia,Non-metallic minerals,machinery,vehicles_group,20.55599950055835
 Europe & Russia,Non-metallic minerals,short_lived,packaging,44.89779219435974
-Latin America,Non-metallic minerals,buildings,non_residential,13014.462974998469
-Latin America,Non-metallic minerals,buildings,residential,17254.83516684488
-Latin America,Non-metallic minerals,civil_infrastructure,civil_engineering,18389.45533685573
-Latin America,Non-metallic minerals,civil_infrastructure,roads,23171.06534435989
+Latin America,Non-metallic minerals,buildings,non_residential,13314.726186927006
+Latin America,Non-metallic minerals,buildings,residential,16859.48520655817
+Latin America,Non-metallic minerals,civil_infrastructure,civil_engineering,16204.67405048027
+Latin America,Non-metallic minerals,civil_infrastructure,roads,25596.638372012265
 Latin America,Non-metallic minerals,machinery,machinery_group,1.4595296465146448
 Latin America,Non-metallic minerals,machinery,vehicles_group,5.349098953729695
 Latin America,Non-metallic minerals,short_lived,packaging,10.569099048156472
-Middle East & North Africa,Non-metallic minerals,buildings,non_residential,19592.85390975943
-Middle East & North Africa,Non-metallic minerals,buildings,residential,25756.126476846955
-Middle East & North Africa,Non-metallic minerals,civil_infrastructure,civil_engineering,21703.86682479829
-Middle East & North Africa,Non-metallic minerals,civil_infrastructure,roads,28637.25209432757
+Middle East & North Africa,Non-metallic minerals,buildings,non_residential,19968.435521522566
+Middle East & North Africa,Non-metallic minerals,buildings,residential,25261.655594433905
+Middle East & North Africa,Non-metallic minerals,civil_infrastructure,civil_engineering,19700.410534602444
+Middle East & North Africa,Non-metallic minerals,civil_infrastructure,roads,31108.714534508275
 Middle East & North Africa,Non-metallic minerals,machinery,machinery_group,0.32714333839108556
 Middle East & North Africa,Non-metallic minerals,machinery,vehicles_group,1.138062500777986
 Middle East & North Africa,Non-metallic minerals,short_lived,packaging,6.220614694834957
-North America,Non-metallic minerals,buildings,non_residential,11013.636022990711
-North America,Non-metallic minerals,buildings,residential,15191.724579936696
-North America,Non-metallic minerals,civil_infrastructure,civil_engineering,62584.93060315905
-North America,Non-metallic minerals,civil_infrastructure,roads,70703.08663865206
+North America,Non-metallic minerals,buildings,non_residential,11670.449023641228
+North America,Non-metallic minerals,buildings,residential,14243.014107328623
+North America,Non-metallic minerals,civil_infrastructure,civil_engineering,52087.32546534287
+North America,Non-metallic minerals,civil_infrastructure,roads,83048.23125073513
 North America,Non-metallic minerals,machinery,machinery_group,2.497405588379747
 North America,Non-metallic minerals,machinery,vehicles_group,9.265958565092768
 North America,Non-metallic minerals,short_lived,packaging,10.5552176901226
-Oceania,Non-metallic minerals,buildings,non_residential,1251.7817673000056
-Oceania,Non-metallic minerals,buildings,residential,1679.4135241104352
-Oceania,Non-metallic minerals,civil_infrastructure,civil_engineering,2045.2735519191963
-Oceania,Non-metallic minerals,civil_infrastructure,roads,2503.395351408487
+Oceania,Non-metallic minerals,buildings,non_residential,1297.8659998976404
+Oceania,Non-metallic minerals,buildings,residential,1618.8389861935088
+Oceania,Non-metallic minerals,civil_infrastructure,civil_engineering,1757.547455097401
+Oceania,Non-metallic minerals,civil_infrastructure,roads,2820.8114860567557
 Oceania,Non-metallic minerals,machinery,machinery_group,0.0478797175327664
 Oceania,Non-metallic minerals,machinery,vehicles_group,0.15359137673034068
 Oceania,Non-metallic minerals,short_lived,packaging,2.146857075204651
-South Asia,Non-metallic minerals,buildings,non_residential,25737.850316926284
-South Asia,Non-metallic minerals,buildings,residential,34785.56597617885
-South Asia,Non-metallic minerals,civil_infrastructure,civil_engineering,15605.039135989458
-South Asia,Non-metallic minerals,civil_infrastructure,roads,20905.87894051719
+South Asia,Non-metallic minerals,buildings,non_residential,26691.042759509084
+South Asia,Non-metallic minerals,buildings,residential,34087.55064372104
+South Asia,Non-metallic minerals,civil_infrastructure,civil_engineering,14511.97988503446
+South Asia,Non-metallic minerals,civil_infrastructure,roads,22071.723534740147
 South Asia,Non-metallic minerals,machinery,machinery_group,0.268931941948946
 South Asia,Non-metallic minerals,machinery,vehicles_group,1.1811482430458993
 South Asia,Non-metallic minerals,short_lived,packaging,5.906534487050923
-Sub-Saharan Africa,Non-metallic minerals,buildings,non_residential,7643.905289142983
-Sub-Saharan Africa,Non-metallic minerals,buildings,residential,10168.630727655194
-Sub-Saharan Africa,Non-metallic minerals,civil_infrastructure,civil_engineering,5367.108573745717
-Sub-Saharan Africa,Non-metallic minerals,civil_infrastructure,roads,6734.276976305093
+Sub-Saharan Africa,Non-metallic minerals,buildings,non_residential,7828.705209731229
+Sub-Saharan Africa,Non-metallic minerals,buildings,residential,9953.04666878076
+Sub-Saharan Africa,Non-metallic minerals,civil_infrastructure,civil_engineering,4731.143202812929
+Sub-Saharan Africa,Non-metallic minerals,civil_infrastructure,roads,7293.971385057668
 Sub-Saharan Africa,Non-metallic minerals,machinery,machinery_group,0.19385082006591423
 Sub-Saharan Africa,Non-metallic minerals,machinery,vehicles_group,0.7088009879923214
 Sub-Saharan Africa,Non-metallic minerals,short_lived,packaging,3.191107061690277

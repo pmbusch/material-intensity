@@ -63,67 +63,67 @@ Sub-Saharan Africa,fossil_fuels,coal,0.0280562588258216,NA
 Sub-Saharan Africa,fossil_fuels,gas,0.0037730408785440358,NA
 Sub-Saharan Africa,fossil_fuels,oil,0.007893547181007548,NA
 Sub-Saharan Africa,fossil_fuels,other_fossil,0.012857687176546225,NA
-East Asia,metal_ores,buildings,0.054484451993635385,NA
+East Asia,metal_ores,buildings,0.05418544988914544,NA
 East Asia,metal_ores,civil,0.15587346027419838,NA
 East Asia,metal_ores,machinery,0.07439883768532943,NA
 East Asia,metal_ores,sl_products,0.008753646628022511,NA
-East Asia,nonmetallic_minerals,buildings,7.287466136313848,NA
-East Asia,nonmetallic_minerals,civil,3.1328081388510207,NA
+East Asia,nonmetallic_minerals,buildings,7.271860520907932,NA
+East Asia,nonmetallic_minerals,civil,3.1404048552624326,NA
 East Asia,nonmetallic_minerals,machinery,8.749201838232675e-4,NA
 East Asia,nonmetallic_minerals,sl_products,3.7110115407337e-4,NA
-Europe & Russia,metal_ores,buildings,0.06657773454724848,NA
+Europe & Russia,metal_ores,buildings,0.065360100937396,NA
 Europe & Russia,metal_ores,civil,0.11660776447425394,NA
 Europe & Russia,metal_ores,machinery,0.057893878796090724,NA
 Europe & Russia,metal_ores,sl_products,0.0048689132074064894,NA
-Europe & Russia,nonmetallic_minerals,buildings,2.312941447343728,NA
-Europe & Russia,nonmetallic_minerals,civil,5.029492420932611,NA
+Europe & Russia,nonmetallic_minerals,buildings,2.2973711613890773,NA
+Europe & Russia,nonmetallic_minerals,civil,5.073147280383754,NA
 Europe & Russia,nonmetallic_minerals,machinery,6.409388919859968e-4,NA
 Europe & Russia,nonmetallic_minerals,sl_products,0.0011212182008202528,NA
-Latin America,metal_ores,buildings,0.04392608504703316,NA
+Latin America,metal_ores,buildings,0.04348028049211584,NA
 Latin America,metal_ores,civil,0.08539381690578814,NA
 Latin America,metal_ores,machinery,0.03483487441485739,NA
 Latin America,metal_ores,sl_products,0.004757312289493868,NA
-Latin America,nonmetallic_minerals,buildings,2.290811657006862,NA
-Latin America,nonmetallic_minerals,civil,3.145343007348817,NA
+Latin America,nonmetallic_minerals,buildings,2.2836153939635286,NA
+Latin America,nonmetallic_minerals,civil,3.163566374314356,NA
 Latin America,nonmetallic_minerals,machinery,5.152840245115838e-4,NA
 Latin America,nonmetallic_minerals,sl_products,7.998803008288885e-4,NA
-Middle East & North Africa,metal_ores,buildings,0.07027244349052791,NA
+Middle East & North Africa,metal_ores,buildings,0.07008977302863889,NA
 Middle East & North Africa,metal_ores,civil,0.09426625547383434,NA
 Middle East & North Africa,metal_ores,machinery,0.057024549012149275,NA
 Middle East & North Africa,metal_ores,sl_products,0.0069155137752864955,NA
-Middle East & North Africa,nonmetallic_minerals,buildings,4.286578688081754,NA
-Middle East & North Africa,nonmetallic_minerals,civil,4.758456874956487,NA
+Middle East & North Africa,nonmetallic_minerals,buildings,4.2753407680785935,NA
+Middle East & North Africa,nonmetallic_minerals,civil,4.8026948086721655,NA
 Middle East & North Africa,nonmetallic_minerals,machinery,1.384974936655922e-4,NA
 Middle East & North Africa,nonmetallic_minerals,sl_products,5.879989836667449e-4,NA
-North America,metal_ores,buildings,0.09171812772312554,NA
+North America,metal_ores,buildings,0.09083388495228402,NA
 North America,metal_ores,civil,0.07040485024578085,NA
 North America,metal_ores,machinery,0.03874592677572689,NA
 North America,metal_ores,sl_products,0.003680094302485716,NA
-North America,nonmetallic_minerals,buildings,0.9319648603581179,NA
-North America,nonmetallic_minerals,civil,4.740241901586284,NA
+North America,nonmetallic_minerals,buildings,0.9215838474495825,NA
+North America,nonmetallic_minerals,civil,4.805947613262271,NA
 North America,nonmetallic_minerals,machinery,4.183511227625701e-4,NA
 North America,nonmetallic_minerals,sl_products,3.753847210759519e-4,NA
-Oceania,metal_ores,buildings,0.09914708522404504,NA
+Oceania,metal_ores,buildings,0.09831801597497312,NA
 Oceania,metal_ores,civil,0.05701579212673669,NA
 Oceania,metal_ores,machinery,0.0500291367217509,NA
 Oceania,metal_ores,sl_products,0.006115884337307212,NA
-Oceania,nonmetallic_minerals,buildings,1.5301464991231801,NA
-Oceania,nonmetallic_minerals,civil,2.3745022443551465,NA
+Oceania,nonmetallic_minerals,buildings,1.5225822504971969,NA
+Oceania,nonmetallic_minerals,civil,2.3900010777396505,NA
 Oceania,nonmetallic_minerals,machinery,1.0517221096274017e-4,NA
 Oceania,nonmetallic_minerals,sl_products,0.0011207052110681914,NA
-South Asia,metal_ores,buildings,0.01625266137489164,NA
+South Asia,metal_ores,buildings,0.016312966153848422,NA
 South Asia,metal_ores,civil,0.04261288786021156,NA
 South Asia,metal_ores,machinery,0.046578641044466323,NA
 South Asia,metal_ores,sl_products,0.00534071589082184,NA
-South Asia,nonmetallic_minerals,buildings,3.543979641406011,NA
-South Asia,nonmetallic_minerals,civil,2.137915509024611,NA
+South Asia,nonmetallic_minerals,buildings,3.558921667792232,NA
+South Asia,nonmetallic_minerals,civil,2.142177492080643,NA
 South Asia,nonmetallic_minerals,machinery,8.491018796989881e-5,NA
 South Asia,nonmetallic_minerals,sl_products,3.458601522425235e-4,NA
-Sub-Saharan Africa,metal_ores,buildings,0.03617249046756265,NA
+Sub-Saharan Africa,metal_ores,buildings,0.03580612726536312,NA
 Sub-Saharan Africa,metal_ores,civil,0.05688764520700412,NA
 Sub-Saharan Africa,metal_ores,machinery,0.03217018884258551,NA
 Sub-Saharan Africa,metal_ores,sl_products,0.004032974265937398,NA
-Sub-Saharan Africa,nonmetallic_minerals,buildings,2.833796172466922,NA
-Sub-Saharan Africa,nonmetallic_minerals,civil,1.9252093032087343,NA
+Sub-Saharan Africa,nonmetallic_minerals,buildings,2.8288987242222796,NA
+Sub-Saharan Africa,nonmetallic_minerals,civil,1.9130753566166923,NA
 Sub-Saharan Africa,nonmetallic_minerals,machinery,1.4360286689854316e-4,NA
 Sub-Saharan Africa,nonmetallic_minerals,sl_products,5.076731897592846e-4,NA

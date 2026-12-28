@@ -1,11 +1,11 @@
 panel,term,hist,year_a,year_b
-All materials,Population,1.4953193326673926,1970,2024
-All materials,GDP per capita,1.757549574341491,1970,2024
-All materials,Biomass,-0.6301305827799911,1970,2024
-All materials,Fossil fuels,-0.20674419670660865,1970,2024
-All materials,Metal ores,-0.02635820125843729,1970,2024
-All materials,Non-metallic minerals,-0.18953558576986415,1970,2024
-All materials,Total,2.2001003404939823,1970,2024
+All materials,Population,1.4956294752826784,1970,2024
+All materials,GDP per capita,1.7579141058563141,1970,2024
+All materials,Biomass,-0.6459704895787252,1970,2024
+All materials,Fossil fuels,-0.21194122871315582,1970,2024
+All materials,Metal ores,-0.028260262241352866,1970,2024
+All materials,Non-metallic minerals,-0.12502714067861007,1970,2024
+All materials,Total,2.242344459927148,1970,2024
 Biomass,M/G: Crop Residues,-0.25518904465125714,1970,2024
 Biomass,M/G: Crops,-0.3540475960951465,1970,2024
 Biomass,M/G: Grazed biomass and fodder crops,-0.898076135623634,1970,2024
@@ -17,24 +17,24 @@ Fossil fuels,M/G: Natural Gas,-0.07546391184632163,1970,2024
 Fossil fuels,M/G: Other fossil fuels,0.058856800014912065,1970,2024
 Fossil fuels,M/G: Petroleum,-0.442512075005509,1970,2024
 Fossil fuels,Total,-1.2038035191319296,1970,2024
-Metal ores,Cu ore grade,0.17225440818483437,1970,2024
-Metal ores,Cu recycling,0.23073383868245667,1970,2024
-Metal ores,Ferrous ore grade,0.298197910021944,1970,2024
-Metal ores,Ferrous recycling,-0.17023871120766743,1970,2024
-Metal ores,Lifetime retirement rate,0.3762028993885821,1970,2024
-Metal ores,Other non-Fe ore grade,0.17112666388724562,1970,2024
-Metal ores,Other non-Fe recycling,-0.13469235056638498,1970,2024
-Metal ores,S/G: Buildings,-0.6738451415625459,1970,2024
-Metal ores,S/G: Civil infrastructure,-0.2891713135217033,1970,2024
-Metal ores,S/G: Machinery & short-lived,-0.24799168802666127,1970,2024
-Metal ores,Stock growth,-0.0985765692370938,1970,2024
-Metal ores,Total,-0.3660000539569941,1970,2024
+Metal ores,Cu ore grade,0.16905922098213533,1970,2024
+Metal ores,Cu recycling,0.25139208418918924,1970,2024
+Metal ores,Ferrous ore grade,0.29956419896682124,1970,2024
+Metal ores,Ferrous recycling,-0.17802800229981547,1970,2024
+Metal ores,Lifetime retirement rate,0.39415301879324716,1970,2024
+Metal ores,Other non-Fe ore grade,0.17218903677691078,1970,2024
+Metal ores,Other non-Fe recycling,-0.14140471078944844,1970,2024
+Metal ores,S/G: Buildings,-0.7123710833985204,1970,2024
+Metal ores,S/G: Civil infrastructure,-0.2934249152170306,1970,2024
+Metal ores,S/G: Machinery & short-lived,-0.2503697244749048,1970,2024
+Metal ores,Stock growth,-0.0922180120795515,1970,2024
+Metal ores,Total,-0.3814588885509673,1970,2024
 Non-metallic minerals,"Absorption cap, buildings",0,1970,2024
 Non-metallic minerals,"Absorption cap, civil",0,1970,2024
-Non-metallic minerals,Downcycling rate,-0.27042182009558824,1970,2024
-Non-metallic minerals,Lifetime retirement rate,-0.1478878079970622,1970,2024
-Non-metallic minerals,S/G: Buildings,0.5941364163634542,1970,2024
-Non-metallic minerals,S/G: Civil infrastructure,0.06838539641570815,1970,2024
-Non-metallic minerals,S/G: Machinery & short-lived,5.6587666585560016e-5,1970,2024
-Non-metallic minerals,Stock growth,-0.70120675357831,1970,2024
-Non-metallic minerals,Total,-0.4569379812252139,1970,2024
+Non-metallic minerals,Downcycling rate,-0.2343848172502396,1970,2024
+Non-metallic minerals,Lifetime retirement rate,-0.18523757966164114,1970,2024
+Non-metallic minerals,S/G: Buildings,0.6330676244070785,1970,2024
+Non-metallic minerals,S/G: Civil infrastructure,0.16335611490699148,1970,2024
+Non-metallic minerals,S/G: Machinery & short-lived,5.856842207633323e-5,1970,2024
+Non-metallic minerals,Stock growth,-0.6910848696181064,1970,2024
+Non-metallic minerals,Total,-0.3142249587938406,1970,2024
