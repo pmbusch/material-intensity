@@ -322,6 +322,7 @@ dens_q_rows <- list()
 for (m in MAT_LEVELS) {
   for (s in names(SSP_ROWS)) {
     for (g in c("Low", "High")) {
+      if (sum(q_df$material == m & q_df$ssp == s & q_df$q == g) < 2) next # fewer than 2 runs: no curve (warned above)
       d <- stats::density(q_df$percap_t[q_df$material == m & q_df$ssp == s & q_df$q == g], n = 512)
       dens_q_rows[[paste(m, s, g)]] <- tibble::tibble(material = m, ssp = s, q = g, x = d$x, dens = d$y)
     }
