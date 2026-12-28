@@ -6,7 +6,7 @@
 ##    values of FIG_START to FIG_END (linear between the reported years) -- the
 ##    same method as for the MC runs in 3.
 ## 2. Straight-line fit across scenarios: 2060 warming = a + b x cumulative CO2
-##    (median, 33rd and 67th percentile GSAT).
+##    (median GSAT).
 ## 3. MC runs: per fuel, ScenarioMIP median FIG_START primary energy x the run's
 ##    consumption index (FIG_START = 1) summed over FIG_START-FIG_END x emission
 ##    factor; "Other fossil fuels" is left out on both sides. Warming from the fit.
@@ -28,12 +28,8 @@ FIG_START <- 2025L
 FIG_END <- FORECAST_END # 2060
 
 CLIMATE_FILE <- "Inputs/IIASA_SSP/2026-MIP-CMIP7/climate_iamc_data-0e7dfab0-46ee-486b-b50d-4faf3de27da4.csv"
-TEMP_VARS <- c(
-  "Climate Assessment|Surface Temperature (GSAT)|33rd Percentile [MAGICC v7.6.0a3]" = "t_p33",
-  "Climate Assessment|Surface Temperature (GSAT)|Median [MAGICC v7.6.0a3]" = "t_med",
-  "Climate Assessment|Surface Temperature (GSAT)|67th Percentile [MAGICC v7.6.0a3]" = "t_p67"
-)
-STAT_LABELS <- c(t_p33 = "33rd percentile", t_med = "Median", t_p67 = "67th percentile")
+TEMP_VARS <- c("Climate Assessment|Surface Temperature (GSAT)|Median [MAGICC v7.6.0a3]" = "t_med")
+STAT_LABELS <- c(t_med = "Median")
 
 # ScenarioMIP primary energy metric, MC material and emission factor (Mt CO2 per EJ)
 FUELS <- tibble::tribble(
