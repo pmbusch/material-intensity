@@ -168,8 +168,27 @@ legend_df_a <- seg_pos_a |>
   dplyr::left_join(plot_df_a |> dplyr::group_by(display_label) |> dplyr::summarise(imp = sum(pct), .groups = "drop"), by = "display_label") |>
   dplyr::mutate(half_w = nchar(as.character(display_label)) * CHAR_PCT_A / 2, y = NA_real_) |>
   dplyr::arrange(dplyr::desc(imp))
-placed_a <- tibble::tibble(y = TOP_Y_A[2], lo = -Inf, hi = 4) # top row starts after the "a" tag
-for (i in seq_len(nrow(legend_df_a))) {
+# Manual placement from the hand-edited SVG (x in %, y = label slot). These
+# positions are taken first; the labels not listed are placed around them
+LABEL_OVERRIDE_A <- tibble::tribble(
+  ~display_label, ~x_ovr, ~y_ovr,
+  "Population", 6.9, TOP_Y_A[1],
+  "M/G: Oil", 83.2, TOP_Y_A[1],
+  "S/G: Buildings minerals", 34.0, 3.5,
+  "Downcycling %", 63.1, 3.5,
+  "Lifetime Buildings", 81.5, 3.5,
+  "S/G: Infrastructure minerals", 59.1, 2.5,
+  "M/G: Grazed biomass", 87.7, 2.5,
+  "M/G: Coal", 84.1, 1.5
+)
+legend_df_a <- legend_df_a |>
+  dplyr::mutate(display_label_chr = as.character(display_label)) |>
+  dplyr::left_join(LABEL_OVERRIDE_A, by = c("display_label_chr" = "display_label"))
+placed_a <- dplyr::bind_rows(
+  tibble::tibble(y = TOP_Y_A[2], lo = -Inf, hi = 4), # top row starts after the "a" tag
+  legend_df_a |> dplyr::filter(!is.na(x_ovr)) |> dplyr::transmute(y = y_ovr, lo = x_ovr - half_w, hi = x_ovr + half_w)
+)
+for (i in which(is.na(legend_df_a$x_ovr))) {
   lbl <- legend_df_a$display_label[i]
   hw <- legend_df_a$half_w[i]
   best_k <- NA_integer_
@@ -177,6 +196,7 @@ for (i in seq_len(nrow(legend_df_a))) {
   best_x <- NA_real_
   for (k in seq_len(nrow(SLOT_CAND_A))) {
     x_k <- stack_pos_a$mid_x[stack_pos_a$display_label == lbl & stack_pos_a$growth_bin == SLOT_CAND_A$bin[k]]
+    if (length(x_k) == 0) x_k <- legend_df_a$x[i] # no runs in that growth bin: the label's mean position
     x_k <- min(max(x_k, hw), 100 - hw) # keep within 0-100%
     in_slot <- placed_a[placed_a$y == SLOT_CAND_A$y[k], ]
     ov <- sum(pmax(0, pmin(in_slot$hi, x_k + hw) - pmax(in_slot$lo, x_k - hw) + GAP_PCT_A))
@@ -192,22 +212,7 @@ for (i in seq_len(nrow(legend_df_a))) {
   placed_a <- dplyr::bind_rows(placed_a, tibble::tibble(y = SLOT_CAND_A$y[best_k], lo = best_x - hw, hi = best_x + hw))
 }
 
-# Manual placement from the hand-edited SVG (x in %, y = label slot); labels
-# not listed keep the greedy position above
-LABEL_OVERRIDE_A <- tibble::tribble(
-  ~display_label, ~x_ovr, ~y_ovr,
-  "Population", 6.9, TOP_Y_A[1],
-  "M/G: Oil", 83.2, TOP_Y_A[1],
-  "S/G: Buildings minerals", 34.0, 3.5,
-  "Downcycling %", 63.1, 3.5,
-  "Lifetime Buildings", 81.5, 3.5,
-  "S/G: Infrastructure minerals", 59.1, 2.5,
-  "M/G: Grazed biomass", 87.7, 2.5,
-  "M/G: Coal", 84.1, 1.5
-)
 legend_df_a <- legend_df_a |>
-  dplyr::mutate(display_label_chr = as.character(display_label)) |>
-  dplyr::left_join(LABEL_OVERRIDE_A, by = c("display_label_chr" = "display_label")) |>
   dplyr::mutate(x = dplyr::coalesce(x_ovr, x), y = dplyr::coalesce(y_ovr, y)) |>
   dplyr::select(-display_label_chr, -x_ovr, -y_ovr)
 

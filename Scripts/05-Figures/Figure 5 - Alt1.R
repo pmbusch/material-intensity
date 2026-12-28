@@ -245,10 +245,10 @@ for (ver in c("v1", "v2", "jit")) {
 GDP_SPLIT <- 0.02 # total GDP annual growth splitting the two rows
 SSP_ROWS <- c("<2%" = 0, ">2%" = 1.15) # row baselines (name kept: row key used below)
 ROW_H <- 0.75 # tallest curve per facet, in row units
-PANEL_C_MM <- 62 # approx. rendered panel width (label clamping)
+PANEL_C_MM <- 74 # approx. rendered panel width (label clamping)
 LABEL_LINE_U <- 0.23 # approx. height of one 8 pt label line, in y units
 Y_TOP_V2 <- c("Biomass" = 2.4, "Fossil fuels" = 2.4, "Metal ores" = 3.0, "Non-metallic minerals" = 3.0) # panel top: headroom for the 2-3 line labels of the bottom pair
-CHAR_MM <- 1.3 # approx. width of one 8 pt bold character
+CHAR_MM <- 1.5 # approx. width of one 8 pt bold character
 # Favourable = material colour, unfavourable = dark shade (as dens_pal "High")
 pal_v2 <- dens_pal
 pal_v2[paste(MAT_LEVELS, "Low")] <- unname(PALETTE_MATERIAL_GROUPS[MAT_LEVELS])
@@ -373,8 +373,14 @@ q_lab <- dens_q |>
   dplyr::slice_max(h, n = 1, with_ties = FALSE) |>
   dplyr::ungroup() |>
   dplyr::left_join(q_val |> dplyr::select(material, q, label), by = c("material", "q")) |>
+  # x range of the panel: the curves and the +2%/yr reference line
   dplyr::left_join(
-    dens_q |> dplyr::group_by(material) |> dplyr::summarise(x_min = min(x), x_max = max(x), .groups = "drop"),
+    dens_q |>
+      dplyr::group_by(material) |>
+      dplyr::summarise(x_min = min(x), x_max = max(x), .groups = "drop") |>
+      dplyr::left_join(density_lines |> dplyr::transmute(material, v2 = v0 * (1 + GROWTH_REF)^(FORECAST_END - 2025L)), by = "material") |>
+      dplyr::mutate(x_max = pmax(x_max, v2)) |>
+      dplyr::select(-v2),
     by = "material"
   ) |>
   dplyr::mutate(
@@ -403,7 +409,7 @@ q_lab <- dens_q |>
     # staggered labels (minerals) and metal ores: left-aligned text
     hj = dplyr::if_else(stagger | metal, 0, hj),
     x_lab = dplyr::case_when(
-      metal & q == "High" ~ x_end + 0.02 * (x_max - x_min),
+      metal & q == "High" ~ pmin(x_end + 0.02 * (x_max - x_min), x_max - w),
       stagger | metal ~ pmin(x, x_max - w),
       TRUE ~ x_lab
     ),
@@ -442,8 +448,9 @@ for (m in MAT_LEVELS) {
     geom_ribbon(data = dens_m |> dplyr::filter(x <= REF_X[1]), aes(ymin = base, ymax = base + h, fill = col, group = interaction(ssp, q)), alpha = 0.3) +
     geom_ribbon(data = dens_m |> dplyr::filter(x >= REF_X[2]), aes(ymin = base, ymax = base + h, fill = col, group = interaction(ssp, q)), alpha = 0.75) +
     geom_vline(xintercept = REF_X, linetype = "dashed", colour = "grey40", linewidth = 0.35) +
-    # growth-line labels above the panel, each starting at its line: +2% on the first text line, 0% on the second (it is long)
-    annotate("text", x = REF_X, y = Inf, label = REF_LAB, hjust = 0, vjust = c(-1.9, -0.5), colour = "grey40", size = pb_annot_size("largeFont", 8)) +
+    # growth-line labels above the panel, each starting at its line (ending at it when the line is in the
+    # right half of the panel, so the text stays inside): +2% on the first text line, 0% on the second (it is long)
+    annotate("text", x = REF_X, y = Inf, label = REF_LAB, hjust = as.numeric(REF_X > mean(range(c(dens_m$x, REF_X)))), vjust = c(-1.9, -0.5), colour = "grey40", size = pb_annot_size("largeFont", 8)) +
     geom_line(aes(y = base + h, colour = col, group = interaction(ssp, q)), linewidth = 0.5) +
     geom_text(data = q_lab |> dplyr::filter(material == m), aes(x = x_lab, y = y_lab, label = label, colour = col, hjust = hj), vjust = 0, lineheight = 0.9, fontface = "bold", size = pb_annot_size("largeFont", 6)) +
     geom_text(data = row_lab, aes(x = -Inf, y = base + 0.4, label = label), colour = "grey20", hjust = 1.15, lineheight = 0.9, fontface = "bold", size = pb_annot_size("largeFont", 6.5)) +

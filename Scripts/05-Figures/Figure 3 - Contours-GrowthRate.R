@@ -1398,9 +1398,9 @@ x_disp_rng_a <- GDP_X_LIM
 y_disp_rng_a <- range(c(y_rng_a, star_df$y_var[star_df$panel == "a"]))
 x_disp_rng_b <- GDP_X_LIM
 y_disp_rng_b <- range(c(y_rng_b, star_df$y_var[star_df$panel == "b"]))
-# Star above the MC range (2019-2024 mean intensity is higher than any run's
-# 2060 value): 5% of headroom so the glyph is whole, and its label goes below it
-if (star_df$y_var[star_df$panel == "b"] >= y_rng_b[2]) {
+# Star at or above the top of the MC range (2019-2024 mean intensity is as high as
+# any run's 2060 value): 5% of headroom so the glyph is whole, and its label goes below it
+if (star_df$y_var[star_df$panel == "b"] >= y_rng_b[2] - 0.05 * diff(y_rng_b)) {
   y_disp_rng_b[2] <- y_disp_rng_b[2] + 0.05 * diff(y_disp_rng_b)
 }
 STAR_B_LABEL_DIR <- if (star_df$y_var[star_df$panel == "b"] > y_disp_rng_b[2] - 0.25 * diff(y_disp_rng_b)) -1 else 1
@@ -1873,14 +1873,15 @@ p_a2 <- ggplot(panel_a_contour_df, aes(x = x_var, y = y_var)) +
         paste0("−", sprintf("%.1f%%", abs(level * 100))),
         paste0("+", sprintf("%.1f%%", level * 100))
       )),
-      linewidth = after_stat(ifelse(level == 0, CONTOUR_LINEWIDTH_ZERO, CONTOUR_LINEWIDTH))
+      linewidth = after_stat(ifelse(level == 0, CONTOUR_LINEWIDTH_ZERO, CONTOUR_LINEWIDTH)),
+      # the +0.5% label moves off-centre to 0.4, clear of the star
+      hjust = after_stat(ifelse(signif(level, 8) == signif(0.005, 8), 0.4, 0.5))
     ),
     breaks = brks_a,
     straight = TRUE,
     colour = "black",
     size = CONTOUR_LABEL_SIZE,
     fontface = "bold",
-    hjust = 0.5,
     show.legend = FALSE
   ) +
   scale_linewidth_identity() +
@@ -1945,9 +1946,17 @@ p_b2 <- ggplot(panel_b_contour_df, aes(x = x_var, y = y_var)) +
       )),
       linewidth = after_stat(ifelse(level == 0, CONTOUR_LINEWIDTH_ZERO, CONTOUR_LINEWIDTH)),
       # Manual label-position override (per user request) -- the +2.0% line's
-      # label moves off-centre to 0.7; every other line stays at the default
-      # 0.5 (middle).
-      hjust = after_stat(ifelse(signif(level, 8) == signif(0.02, 8), 0.7, 0.5))
+      # label moves off-centre to 0.7 and the +1.0% line's to 0.25 (clear of the
+      # "Historical" label); the -3.0% and -4.0% lines are too close for stacked
+      # labels, so they go to opposite sides (0.25 and 0.75); every other line
+      # stays at the default 0.5 (middle).
+      hjust = after_stat(dplyr::case_when(
+        signif(level, 8) == signif(0.02, 8) ~ 0.7,
+        signif(level, 8) == signif(0.01, 8) ~ 0.25,
+        signif(level, 8) == signif(-0.03, 8) ~ 0.25,
+        signif(level, 8) == signif(-0.04, 8) ~ 0.75,
+        TRUE ~ 0.5
+      ))
     ),
     breaks = brks_b,
     straight = TRUE,
@@ -1958,13 +1967,14 @@ p_b2 <- ggplot(panel_b_contour_df, aes(x = x_var, y = y_var)) +
   scale_colour_identity() +
   scale_linewidth_identity() +
   region_layer_b +
-  # "Historical" label up-left of the star (down-left when the star is at the
-  # top of the panel, STAR_B_LABEL_DIR = -1), rotated, with a thin leader to the
-  # star (offsets as fractions of the panel ranges, from the hand-edited SVG)
+  # "Historical" label up-left of the star, rotated, with a thin leader to the
+  # star (offsets as fractions of the panel ranges, from the hand-edited SVG).
+  # Star at the top of the panel (STAR_B_LABEL_DIR = -1): the label goes down-left,
+  # between the +2% and +1% lines and along them, so it covers no contour label
   geom_segment(
     data = dplyr::filter(star_df, panel == "b"),
     aes(
-      x = x_var - 0.11 * diff(x_disp_rng_b), y = y_var + STAR_B_LABEL_DIR * 0.07 * diff(y_disp_rng_b),
+      x = x_var - 0.11 * diff(x_disp_rng_b), y = y_var + ifelse(STAR_B_LABEL_DIR == 1, 0.07, -0.20) * diff(y_disp_rng_b),
       xend = x_var, yend = y_var
     ),
     colour = STAR_FILL, linewidth = 0.2, inherit.aes = FALSE
@@ -1979,8 +1989,8 @@ p_b2 <- ggplot(panel_b_contour_df, aes(x = x_var, y = y_var)) +
   ) +
   geom_text(
     data = dplyr::filter(star_df, panel == "b"),
-    aes(x = x_var - 0.32 * diff(x_disp_rng_b), y = y_var + STAR_B_LABEL_DIR * 0.12 * diff(y_disp_rng_b), label = "Historical\n(2019-2024)"),
-    colour = "black", fontface = "bold", size = pb_annot_size("largeFont", pt = 11), angle = -17 * STAR_B_LABEL_DIR, hjust = 0.5, vjust = 0.5,
+    aes(x = x_var - 0.32 * diff(x_disp_rng_b), y = y_var + ifelse(STAR_B_LABEL_DIR == 1, 0.12, -0.28) * diff(y_disp_rng_b), label = "Historical\n(2019-2024)"),
+    colour = "black", fontface = "bold", size = pb_annot_size("largeFont", pt = 11), angle = -17, hjust = 0.5, vjust = 0.5,
     lineheight = 0.85, inherit.aes = FALSE
   ) +
   FILL_SCALE_B +
@@ -2502,14 +2512,21 @@ p_nonmet_int <- ggplot(panel_nonmet_int_contour_df, aes(x = x_var, y = y_var)) +
         paste0("−", sprintf("%.1f%%", abs(level * 100))),
         paste0("+", sprintf("%.1f%%", level * 100))
       )),
-      linewidth = after_stat(ifelse(level == 0, CONTOUR_LINEWIDTH_ZERO, CONTOUR_LINEWIDTH))
+      linewidth = after_stat(ifelse(level == 0, CONTOUR_LINEWIDTH_ZERO, CONTOUR_LINEWIDTH)),
+      # the +1.0% line passes under the star: its label moves off-centre to 0.8
+      # (only on its longest stretch; a short stretch at the panel edge stays centred)
+      hjust = after_stat(ifelse(
+        signif(level, 8) == signif(0.01, 8) &
+          ave(x, piece, FUN = length) == max(ave(x, piece, FUN = length)[signif(level, 8) == signif(0.01, 8)]),
+        0.8,
+        0.5
+      ))
     ),
     breaks = brks_nonmet_int,
     straight = TRUE,
     colour = "black",
     size = CONTOUR_LABEL_SIZE,
     fontface = "bold",
-    hjust = 0.5,
     show.legend = FALSE
   ) +
   scale_linewidth_identity() +

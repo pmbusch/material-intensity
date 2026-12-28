@@ -220,10 +220,10 @@ for (lay in c("natural", "aligned")) {
       tibble::tibble(term = "Total", med = mean(dm$pct_yr[dm$term == "Total"])) |> dplyr::mutate(start = 0, end = med, sign = "total")
     ) |>
       dplyr::mutate(y = row_y_m[term], next_y = dplyr::lead(y)) |>
-      # Value labels: left of bars that end at or below zero (clear of the zero line),
-      # right otherwise
+      # Value labels: left of bars that end at or below zero (clear of the zero line)
+      # when the label fits inside the x window, right otherwise
       dplyr::mutate(
-        lab_left = pmax(start, end) <= 0.05,
+        lab_left = pmax(start, end) <= 0.05 & pmin(start, end) - LAB_GAP_INT - LAB_W_INT >= X_LIM_INT[1],
         lab_x = dplyr::if_else(lab_left, pmin(start, end) - LAB_GAP_INT, pmax(start, end) + LAB_GAP_INT)
       )
     # Historical diamonds: drawn like the box, shifted to the bar's start; rows without
