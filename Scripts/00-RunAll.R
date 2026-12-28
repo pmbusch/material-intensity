@@ -91,7 +91,8 @@ scripts <- c(
   "Scripts/05-Figures/Supporting-Figures/S04 - GradeCurves.R",
   "Scripts/05-Figures/Supporting-Figures/S16 - MetalStockIntensity.R",
   "Scripts/05-Figures/Supporting-Figures/S15 - StockIntensityRegion.R",
-  "Scripts/05-Figures/Supporting-Figures/S18 - RecoveredSurplus.R"
+  "Scripts/05-Figures/Supporting-Figures/S18 - RecoveredSurplus.R",
+  "Scripts/05-Figures/Supporting-Figures/S20 - CeilingLifetime_Minerals.R"
 )
 
 start_from <- if (length(commandArgs(TRUE)) > 0) as.integer(commandArgs(TRUE)[1]) else 1L
