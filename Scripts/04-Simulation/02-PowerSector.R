@@ -38,8 +38,8 @@
 ##   power_capacity_anchor.csv    region, tech, cap_2025_gw
 ##   power_capacity_check_2025.csv tech, file_world_median/min/max, anchor_world
 ##   power_material_intensity.csv unit_key, material_group, t_per_unit, unit
-##   power_carveout_2025.csv      material, region, sub_use, carve_Mt, carve_prev_Mt (one year earlier: EIA
-##                                capacity 2023 / 2024, IEA EV stock minus 2024 sales), stock_Mt, remaining_Mt
+##   power_carveout_2025.csv      material, region, sub_use, carve_Mt, carve_prev_Mt (2014: EIA
+##                                capacity 2014 / 2024, IEA EV stock of 2014), stock_Mt, remaining_Mt
 ##   power_ev_age_2024.csv        region, unit_key, cohort_year, share
 ## =============================================================================
 
@@ -603,14 +603,14 @@ print(as.data.frame(power_mi |> dplyr::mutate(t_per_unit = round(t_per_unit)) |>
 
 cat("\nStep 7: 2025 power-sector stock and carve-out\n")
 
-# Units one year earlier (BASE_YEAR - 1), cap_prev_gw: generation capacity scaled
-# back with the EIA installed capacity of that year over BASE_YEAR, by region and
-# EIA technology group (POWER_TECHS$eia_tech; no EIA capacity in the region = no
-# change); EV stock = IEA stock minus the sales of BASE_YEAR. 03-RunSimulations.R
-# uses it to take the power sector out of the historical stock growth of civil
-# engineering and vehicles (the power-sector build is modelled on its own).
+# Units in 2014, cap_prev_gw: generation capacity scaled back with the EIA
+# installed capacity of 2014 over BASE_YEAR, by region and EIA technology group
+# (POWER_TECHS$eia_tech; no EIA capacity in the region = no change); EV stock =
+# IEA stock of 2014. 03-RunSimulations.R uses it to take the power sector out of
+# the historical stock growth (2014-2024 average) of civil engineering and
+# vehicles (the power-sector build is modelled on its own).
 eia_back <- readr::read_csv("Parameters/EIA-Capacity/capacity_region_historical.csv", show_col_types = FALSE) |>
-  dplyr::filter(year %in% c(BASE_YEAR - 1L, BASE_YEAR)) |>
+  dplyr::filter(year %in% c(2014L, BASE_YEAR)) |>
   dplyr::mutate(yr = dplyr::if_else(year == BASE_YEAR, "gw_now", "gw_prev")) |>
   dplyr::select(-year) |>
   tidyr::pivot_wider(names_from = yr, values_from = gw) |>
@@ -618,8 +618,11 @@ eia_back <- readr::read_csv("Parameters/EIA-Capacity/capacity_region_historical.
 cap_anchor_prev <- cap_anchor |>
   dplyr::mutate(eia_tech = POWER_TECHS$eia_tech[match(tech, POWER_TECHS$tech)]) |>
   dplyr::left_join(eia_back, by = c("region", "eia_tech")) |>
-  dplyr::left_join(ev_sales_last, by = c("region", "tech")) |>
-  dplyr::mutate(cap_prev_gw = dplyr::if_else(tech %in% VEHICLE_TECHS$tech, cap_2025_gw - sales_last, cap_2025_gw * back))
+  dplyr::left_join(
+    ev_region |> dplyr::filter(parameter == "EV stock", year == 2014L) |> dplyr::select(region, tech, stock_prev = veh_million),
+    by = c("region", "tech")
+  ) |>
+  dplyr::mutate(cap_prev_gw = dplyr::if_else(tech %in% VEHICLE_TECHS$tech, stock_prev, cap_2025_gw * back))
 stopifnot(!anyNA(cap_anchor_prev$cap_prev_gw), all(cap_anchor_prev$cap_prev_gw >= 0))
 
 # Generation + stationary battery -> civil engineering; EV batteries
@@ -665,7 +668,7 @@ power_carveout <- power_stock_2025 |>
   dplyr::select(material, region, sub_use, carve_Mt, carve_prev_Mt, stock_Mt, remaining_Mt, carve_share)
 stopifnot(nrow(power_carveout) == nrow(power_stock_2025))
 
-cat("  2025 power-sector stock vs", POWER_CARVEOUT_SUB_USE, "/", EV_CARVEOUT_SUB_USE, "2024 stock (carve_prev_Mt: one year earlier):\n")
+cat("  2025 power-sector stock vs", POWER_CARVEOUT_SUB_USE, "/", EV_CARVEOUT_SUB_USE, "2024 stock (carve_prev_Mt: 2014):\n")
 print(power_carveout |> dplyr::mutate(dplyr::across(c(carve_Mt, carve_prev_Mt, stock_Mt, remaining_Mt), ~ round(.x, 1)), carve_share = round(carve_share, 4)) |> as.data.frame())
 if (any(power_carveout$remaining_Mt < 0)) {
   stop("Carve-out makes ", POWER_CARVEOUT_SUB_USE, " or ", EV_CARVEOUT_SUB_USE, " stock negative -- see table above")

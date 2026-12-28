@@ -63,11 +63,11 @@
 ## shared by all regions. Biomass bounds are the change in use per person,
 ## divided here by the run's GDP-per-capita index of the region in FORECAST_END;
 ## "Other biomass" stays constant per person in FORECAST_END.
-## Target-stock growth blends from the historical 2024 rate into the model rate
-## over STOCK_GROWTH_BLEND_YRS (00-Parameters.R): without it the first-year
-## inflow jumps.
+## Target-stock growth moves linearly from the historical rate (2014-2024 average)
+## to the model rate over STOCK_GROWTH_BLEND_YRS (00-Parameters.R): without it
+## the first-year inflow jumps.
 ## Per-capita ceiling on construction stock (STOCK_PC_CAP_CONSTRUCTION, sampled,
-## t per person): per run x region, the stock of non-metallic minerals in the
+## t per person), applied after the growth transition: per run x region, the stock of non-metallic minerals in the
 ## four construction sub_uses per person follows a saturation curve that starts
 ## at the region's 2024 value and flattens towards max(ceiling, the region's
 ## 2024 value) (saturate_to_ceiling()). The same yearly factor scales the
@@ -75,7 +75,8 @@
 ## Output: <output folder>/cap_binding.csv (run_id, region, cap_draw, pc_2024,
 ##   pc_2060_uncapped, pc_2060_capped, f = factor in FORECAST_END)
 ## UNEP 2024 anchor: primary_consumption_Mt of each stock material is multiplied
-## by one constant world factor, UNEP 2024 DMC / 2024 primary on the model basis
+## by one constant factor, UNEP 2024 DMC / 2024 primary on the model basis (world
+## factor for the four metals, by region for non-metallic minerals)
 ## (STEP 4b) -> Parameters/Simulation/base_year_anchor.csv
 ## Also: <output folder>/hist_flows_model_basis.csv (history on the model basis)
 ## Also: <output folder>/mc_state_2024.csv (2024 state, the same in every run:
@@ -292,23 +293,25 @@ stock_2024_raw <- stock_2024_raw |>
   mutate(stock_Mt = stock_Mt - dplyr::coalesce(carve_Mt, 0)) |>
   dplyr::select(-carve_Mt)
 
-# Historical 2024 stock log-growth, log(S_2024 / S_2023), from the historical DSM;
-# anchors the seam blend (STEP 5). Civil engineering and vehicles: without the
-# power-sector stock of each year (carve_Mt, carve_prev_Mt), whose build is
-# modelled on its own -- with it, that build would be counted twice in 2025
+# Historical stock log-growth per year, 2014-2024 average, log(S_2024 / S_2014) / 10,
+# from the historical DSM; start rate of the growth transition (STEP 5). Civil
+# engineering and vehicles: without the power-sector stock of each year (carve_Mt,
+# carve_prev_Mt = 2014), whose build is modelled on its own -- with it, that
+# build would be counted twice
 stock_growth_hist <- readr::read_csv(
   "Parameters/Intermediate/stock_trajectory_subenduse.csv",
   show_col_types = FALSE
 ) |>
-  filter(year %in% c(2023L, 2024L)) |>
+  filter(year %in% c(2014L, 2024L)) |>
   dplyr::select(material, region = Region, sub_use, year, stock_Mt) |>
   tidyr::pivot_wider(names_from = year, values_from = stock_Mt, names_prefix = "S_") |>
   left_join(power_carveout |> dplyr::select(material, region, sub_use, carve_Mt, carve_prev_Mt), by = c("material", "region", "sub_use")) |>
-  mutate(g_hist = log((S_2024 - dplyr::coalesce(carve_Mt, 0)) / (S_2023 - dplyr::coalesce(carve_prev_Mt, 0)))) |>
+  mutate(g_hist = log((S_2024 - dplyr::coalesce(carve_Mt, 0)) / (S_2014 - dplyr::coalesce(carve_prev_Mt, 0))) / (2024L - 2014L)) |>
   filter(is.finite(g_hist))
 
-# Weight on model (Kaya) stock growth per YEARS_DSM: linear over STOCK_GROWTH_BLEND_YRS
-w_growth_model <- pmin(1, (YEARS_DSM - 2024L) / (STOCK_GROWTH_BLEND_YRS + 1L))
+# Weight on model (Kaya) stock growth per YEARS_DSM: 0 in 2024, linear to 1
+# after STOCK_GROWTH_BLEND_YRS years
+w_growth_model <- pmin(1, (YEARS_DSM - 2024L) / STOCK_GROWTH_BLEND_YRS)
 
 # Age profiles: cohorts are annual; any cohort following a gap (and the first,
 # 1900 cohort, which holds all pre-1900 stock) is spread evenly over its
@@ -1005,7 +1008,8 @@ hist_flows_model_basis <- hist_flows |>
 readr::write_csv(hist_flows_model_basis, file.path(MC_OUT_DIR, "hist_flows_model_basis.csv"))
 cat("  Saved:", file.path(MC_OUT_DIR, "hist_flows_model_basis.csv"), "(", nrow(hist_flows_model_basis), "rows )\n")
 
-# UNEP 2024 anchor: one constant factor per stock material, world level
+# UNEP 2024 anchor: one constant factor per stock material, world level for the
+# four metals (region = "World"), by region for non-metallic minerals
 #   k = UNEP 2024 DMC / 2024 primary on the model basis
 # applied to primary_consumption_Mt of every region and year in STEP 5 (the
 # unscaled value is kept in primary_consumption_Mt_raw). Flows start from UNEP
@@ -1019,27 +1023,35 @@ ANCHOR_UNEP_ITEM <- c(
   nonmetallic_minerals = "Non-metallic minerals"
 )
 base_year_anchor <- bind_rows(
-  unep_dmc |> filter(year == anchor_year) |> transmute(unep_item = material_category, DMC_Mt),
-  unep_dmc |> filter(year == anchor_year) |> transmute(unep_item = Material_group, DMC_Mt),
-  nonfe_split |> filter(year == anchor_year) |> transmute(unep_item = nonfe_sub, DMC_Mt)
+  unep_dmc |> filter(year == anchor_year) |> transmute(unep_item = material_category, region = "World", DMC_Mt),
+  unep_dmc |> filter(year == anchor_year) |> transmute(unep_item = Material_group, region = Region, DMC_Mt),
+  nonfe_split |> filter(year == anchor_year) |> transmute(unep_item = nonfe_sub, region = "World", DMC_Mt)
 ) |>
-  group_by(unep_item) |>
+  group_by(unep_item, region) |>
   summarise(unep_2024_Mt = sum(DMC_Mt, na.rm = TRUE), .groups = "drop") |>
   inner_join(tibble::enframe(ANCHOR_UNEP_ITEM, "material_group", "unep_item"), by = "unep_item") |>
   inner_join(
     hist_flows_model_basis |>
       filter(year == anchor_year) |>
-      mutate(material_group = dplyr::coalesce(unname(METAL_KEYS[material]), "nonmetallic_minerals")) |>
-      group_by(material_group) |>
+      mutate(
+        material_group = dplyr::coalesce(unname(METAL_KEYS[material]), "nonmetallic_minerals"),
+        region = if_else(material_group == "nonmetallic_minerals", region, "World")
+      ) |>
+      group_by(material_group, region) |>
       summarise(model_2024_Mt = sum(primary_Mt, na.rm = TRUE), .groups = "drop"),
-    by = "material_group"
+    by = c("material_group", "region")
   ) |>
   mutate(k = unep_2024_Mt / model_2024_Mt)
-stopifnot(nrow(base_year_anchor) == length(ANCHOR_UNEP_ITEM))
-cat("  UNEP 2024 anchor (world, Mt; k outside 0.8-1.25 marked):\n")
+stopifnot(nrow(base_year_anchor) == length(ANCHOR_UNEP_ITEM) - 1L + length(regions_vec))
+cat("  UNEP 2024 anchor (Mt; k outside 0.8-1.25 marked):\n")
 print(as.data.frame(base_year_anchor |> mutate(outside = k < 0.8 | k > 1.25)))
 readr::write_csv(base_year_anchor, "Parameters/Simulation/base_year_anchor.csv")
-anchor_k <- setNames(base_year_anchor$k, base_year_anchor$material_group)
+# Factor per material group x region (metals: the world factor in every region)
+anchor_k <- base_year_anchor |>
+  dplyr::select(material_group, anchor_region = region, k) |>
+  tidyr::crossing(region = regions_vec) |>
+  filter(anchor_region == "World" | anchor_region == region)
+anchor_k <- setNames(anchor_k$k, paste(anchor_k$material_group, anchor_k$region))
 
 # 2024 state, the same in every run -> <output folder>/mc_state_2024.csv
 # Base year of every change, growth rate and decoupling window (05-Decoupling.R,
@@ -1097,7 +1109,7 @@ state_2024 <- bind_rows(
       material_key = unname(SUB_USE_LABELS[sub_use]),
       total_inflow_Mt = demand,
       in_use_stock_Mt,
-      primary_consumption_Mt = primary / grade * unname(anchor_k[material_group]),
+      primary_consumption_Mt = primary / grade * unname(anchor_k[paste(material_group, region)]),
       primary_consumption_Mt_raw = primary / grade,
       secondary_supply_Mt = secondary / grade,
       primary_consumption_Mt_pure = primary,
@@ -1294,7 +1306,14 @@ run_one <- function(i) {
   stock_ratio <- ie_i$ratio[match(stock_rows$ie_key, ie_i$ie_key)]
   target <- stock_rows$s2024 * driver[stock_rows$region, ] * outer(stock_ratio, yr_vec, \(r, y) path_constant_rate(1, r, y, TARGET_YEAR))
 
-  # Per-capita ceiling on construction stock (saturation). Per region and year:
+  # Growth transition (STOCK_GROWTH_BLEND_YRS): log stock growth = w x model + (1 - w) x
+  # historical 2014-2024 rate, for the rows that have a historical rate
+  g_model <- t(apply(log(cbind(stock_rows$s2024, target)), 1, diff))
+  g_blend <- sweep(g_model, 2, w_growth_model, "*") + outer(stock_rows$g_hist, 1 - w_growth_model)
+  has_hist <- !is.na(stock_rows$g_hist)
+  target[has_hist, ] <- (stock_rows$s2024 * exp(t(apply(g_blend, 1, cumsum))))[has_hist, ]
+
+  # Per-capita ceiling on construction stock (saturation), after the transition. Per region and year:
   # non-metallic minerals in buildings + civil, per person (t), without ceiling
   # (pc_free). Ceiling = max(the run's draw, the region's 2024 value). Above the
   # region's 2024 value the stock per person approaches the ceiling and flattens
@@ -1310,13 +1329,6 @@ run_one <- function(i) {
   cap_f <- saturate_to_ceiling(pc_free, ceiling_pc, pc_2024) / pc_free
   cap_f[is.na(ceiling_pc), ] <- 1 # input matrix without a ceiling column
   target[in_cap, ] <- target[in_cap, ] * cap_f[stock_rows$region[in_cap], ]
-
-  # Seam blend (STOCK_GROWTH_BLEND_YRS): log stock growth = w x model + (1 - w) x
-  # historical 2024 rate, for the rows that have a historical rate
-  g_model <- t(apply(log(cbind(stock_rows$s2024, target)), 1, diff))
-  g_blend <- sweep(g_model, 2, w_growth_model, "*") + outer(stock_rows$g_hist, 1 - w_growth_model)
-  has_hist <- !is.na(stock_rows$g_hist)
-  target[has_hist, ] <- (stock_rows$s2024 * exp(t(apply(g_blend, 1, cumsum))))[has_hist, ]
 
   # -- DSM per stock row ------------------------------------------------------------
   sr_rows <- vector("list", nrow(stock_rows))
@@ -1459,7 +1471,7 @@ run_one <- function(i) {
 
   # UNEP 2024 anchor (STEP 4b): constant factor per stock material; 1 for the flows
   out$primary_consumption_Mt_raw <- out$primary_consumption_Mt
-  out$primary_consumption_Mt <- out$primary_consumption_Mt * dplyr::coalesce(unname(anchor_k[out$material_group]), 1)
+  out$primary_consumption_Mt <- out$primary_consumption_Mt * dplyr::coalesce(unname(anchor_k[paste(out$material_group, out$region)]), 1)
 
   # SSP blend used by this run -- exact reconstruction of pop_i/gdppc_i
   # requires only the first three values; ssp_label = closest SSP (STEP 4)

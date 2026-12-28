@@ -151,7 +151,9 @@ c3 <- dec |>
     # gold (a flow) only changes its world intensity through the regional mix;
     # that small term is counted with metal stock per GDP
     `Metal stock per GDP` = sum((k * d_sg)[grp %in% met]) + sum((k * d_int)[grp == "au"]),
-    `Mineral stock per GDP` = sum((k * d_sg)[grp == "min"]),
+    # minerals: the UNEP 2024 factor is regional, so the world consumption per t of
+    # primary only changes through the regional mix; counted with mineral stock per GDP
+    `Mineral stock per GDP` = sum((k * d_sg)[grp == "min"]) + sum((k * d_ore)[grp == "min"]),
     `Metal lifetime retirement rate` = sum((k * d_ret)[grp %in% met]),
     `Metal stock growth` = sum((k * d_sgr)[grp %in% met]),
     `Mineral lifetime retirement rate` = sum((k * d_ret)[grp == "min"]),
@@ -369,14 +371,19 @@ stock_terms <- stock_t |>
       TRUE ~ term
     )
   ) |>
-  # metals have no caps term; minerals have no ore-grade term (both identically 0);
-  # minerals' caps term is replaced by its end-use split (caps_terms below)
+  # metals have no caps term (identically 0); minerals' caps term is replaced by its
+  # end-use split (caps_terms below); minerals' "grade" (regional mix of the UNEP 2024
+  # factors) is counted with the S/G rows (sg_terms below)
   dplyr::filter(term != "Absorption caps", term != "grade") |>
   dplyr::select(run_id, material, term, v)
 
 sg_terms <- stock_te |>
   dplyr::inner_join(
-    stock_t |> dplyr::select(run_id, material, comp, St_a = S_a, St_b = S_b, gdp_a, gdp_b),
+    stock_t |>
+      dplyr::transmute(
+        run_id, material, comp, St_a = S_a, St_b = S_b, gdp_a, gdp_b,
+        d_mix = dplyr::if_else(material == "Non-metallic minerals", log((M_b / Prim_b) / (M_a / Prim_a)), 0)
+      ),
     by = c("run_id", "material", "comp")
   ) |>
   dplyr::inner_join(mat_comp |> dplyr::select(run_id, material, comp, k), by = c("run_id", "material", "comp")) |>
@@ -385,12 +392,13 @@ sg_terms <- stock_te |>
     L_t = dplyr::if_else(abs(St_b - St_a) < 1e-12, St_a, (St_b - St_a) / (log(St_b) - log(St_a)))
   ) |>
   # Stock part: sum_e L(S_e)/L(S_t) dln(S_e) = dln(S_t) exactly; GDP part allocated with
-  # normalised weights L(S_e) / sum_e L(S_e) (the L(S_e)/L(S_t) weights do not sum to 1)
+  # normalised weights L(S_e) / sum_e L(S_e) (the L(S_e)/L(S_t) weights do not sum to 1);
+  # minerals' regional-mix term (d_mix) allocated with the same weights
   dplyr::group_by(run_id, material, comp) |>
   dplyr::mutate(L_sum = sum(L_e)) |>
   dplyr::ungroup() |>
   dplyr::mutate(
-    v = k * (L_e / L_t * log(S_b / S_a) - L_e / L_sum * log(gdp_b / gdp_a)),
+    v = k * (L_e / L_t * log(S_b / S_a) - L_e / L_sum * (log(gdp_b / gdp_a) - d_mix)),
     term = paste0("S/G: ", end_use)
   ) |>
   dplyr::select(run_id, material, term, v)

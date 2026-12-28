@@ -80,11 +80,11 @@ for (i in seq_len(nrow(MC_PARAMS))) {
   assign(paste0(MC_PARAMS$parameter_name[i], "_MAX"), MC_PARAMS$max[i])
 }
 
-# -- Stock-growth seam blend ----------------------------------------------------
-# Years over which target-stock growth blends linearly from the historical 2024
-# rate (per region x material x sub_use) into the Kaya-driven rate:
-# weight on model growth = (year - 2024) / (N + 1) -> 0.25, 0.5, 0.75, then 1.
-STOCK_GROWTH_BLEND_YRS <- 3L
+# -- Stock-growth transition ----------------------------------------------------
+# Years over which target-stock growth moves linearly from the historical rate
+# (2014-2024 average, per region x material x sub_use) to the Kaya-driven rate:
+# weight on model growth = (year - 2024) / N -> 0 in 2024, 1 in 2034.
+STOCK_GROWTH_BLEND_YRS <- 10L
 
 # -- MC: lifetime sampling ranges (±20% around deterministic anchor) ----------
 # One row per sub_use (8): mean lifetime and Weibull shape are each drawn
