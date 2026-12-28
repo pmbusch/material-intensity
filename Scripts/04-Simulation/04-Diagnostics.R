@@ -78,7 +78,7 @@ ggplot(conv_long, aes(n, Mt, colour = percentile)) +
   scale_x_continuous(labels = scales::comma) +
   scale_y_continuous(labels = scales::comma) +
   labs(
-    title = "MC convergence: global total primary consumption at 2050",
+    title = paste0("MC convergence: global total primary consumption at ", TARGET_YEAR),
     x = "Cumulative runs (N)",
     y = "Primary consumption (Gt/yr)"
   ) +
@@ -118,9 +118,9 @@ srrc <- tibble(parameter = rownames(coef_sum), srrc = coef_sum[, "Estimate"], p_
     # Classify parameter family for colour
     family = dplyr::case_when(
       parameter %in% c("x_rnkssp_u") ~ "SSP choice",
-      stringr::str_detect(parameter, "rho") ~ "Variance split (rho)",
-      stringr::str_detect(parameter, "target_year|intensity|g_int|delta_int|stock_pc_cap") ~ "Intensity", # incl. per-capita ceiling on construction stock
-      stringr::str_detect(parameter, "circ|conv_year") ~ "Circularity",
+      stringr::str_detect(parameter, "intensity|stock_pc_cap") ~ "Intensity", # incl. per-capita ceiling on construction stock
+      stringr::str_detect(parameter, "recyc|downcycling|max_secondary|share_") ~ "Circularity",
+      stringr::str_detect(parameter, "grade_ore") ~ "Mining",
       stringr::str_detect(parameter, "lifetime") ~ "Lifetime",
       TRUE ~ "Other"
     ),
@@ -135,9 +135,9 @@ top_srrc <- head(srrc, 20) |> mutate(label = factor(label, levels = rev(label)))
 
 srrc_colours <- c(
   "SSP choice" = "#1f78b4",
-  "Variance split (rho)" = "#6a3d9a",
   "Intensity" = "#e31a1c",
   "Circularity" = "#33a02c",
+  "Mining" = "#8c510a",
   "Lifetime" = "#ff7f00",
   "Other" = "#999999"
 )
@@ -148,7 +148,7 @@ ggplot(top_srrc, aes(srrc, label, fill = family)) +
   scale_fill_manual(values = srrc_colours, name = "Parameter family") +
   scale_x_continuous(limits = c(-1, 1)) +
   labs(
-    title = "SRRC sensitivity: global total primary consumption at 2050",
+    title = paste0("SRRC sensitivity: global total primary consumption at ", TARGET_YEAR),
     x = "Standardised Rank Regression Coefficient",
     y = NULL
   ) +

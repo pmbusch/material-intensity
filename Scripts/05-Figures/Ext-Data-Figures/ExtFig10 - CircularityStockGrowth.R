@@ -33,7 +33,7 @@ source("Scripts/04-Simulation/00-Parameters.R", encoding = "UTF-8") # LIFETIME_S
 
 pb_set_geom_defaults("wide")
 
-cat("=== S29 - Circularity vs stock growth ===\n\n")
+cat("=== ExtFig10 - Circularity vs stock growth ===\n\n")
 
 # Parameters ------------------------------------------------------------
 
@@ -328,7 +328,7 @@ for (k in seq_len(nrow(panel_key))) {
 
 patchwork::wrap_plots(p_list, ncol = 2)
 
-# Main Figure 4 (was SI S29)
+# Extended Data Figure 10
 ggsave("Figures/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 18, height = 15.5, bg = "white")
 ggsave("Figures/SVG/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.svg", ggplot2::last_plot(), units = "cm", width = 18, height = 15.5, bg = "transparent")
 group_svg_layers("Figures/SVG/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.svg") # fast now: no per-run points
@@ -351,6 +351,6 @@ readr::write_csv(
 )
 
 cat("  Saved: Figures/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.png (+ SVG, RawData/ExtFig10_*.csv)\n")
-cat("=== S29 done ===\n")
+cat("=== ExtFig10 done ===\n")
 
 # EoF

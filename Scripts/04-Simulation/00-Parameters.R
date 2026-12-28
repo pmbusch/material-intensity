@@ -192,7 +192,8 @@ EV_RESIDUAL_MAX <- 0.1 # stop if World minus matched countries exceeds this shar
 
 # Reference models (pattern in the ScenarioMIP model name). Each run brackets
 # its index among ALL scenarios of one model (any SSP), clamped at the ends:
-# power capacity + 2060 warming by the fossil index, EV stocks by the oil index.
+# power capacity by the fossil index, EV stocks by the oil index (the run's
+# warming comes from its cumulative fossil CO2: Figure 4 - Climate - PrepareData.R).
 # Mixing models in the bracket predicts worse than no index (98-Exploratory/25-BracketQuality.R)
 # Power model chosen from Parameters/Simulation/power_reference_model_table.csv (02-PowerSector.R),
 # fossil index = primary energy per GDP: REMIND has the widest world index range (0.02-0.86;

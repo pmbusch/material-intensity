@@ -20,7 +20,7 @@
 ##         Parameters/IIASA-Trajectories/ssp_drivers.csv,
 ##         Parameters/Worldbank-GDP/gdp_region.csv and Parameters/UN-Population/population_region_historical.csv
 ##         (2024 GDP per capita in constant 2021 $; the SSP GDP per capita enters as an index)
-## Output: Figures/Simulation/SamplingBounds/sampling_bounds.png (+ SVG mirror)
+## Output: Figures/Ext-Data-Figures/ExtFig02_SamplingBounds.png (+ SVG mirror)
 ## =============================================================================
 
 source("Scripts/00-Libraries.R", encoding = "UTF-8")

@@ -18,8 +18,8 @@
 # Single source of truth for how far every projected simulation (MC + the
 # deterministic DSM forecast scripts) and every projected figure runs.
 # Change this ONE number to extend/shorten the horizon everywhere downstream.
-# BASE_YEAR and TARGET_YEAR (intensity convergence, held at 2050 as a modelling
-# choice independent of the horizon) live in Scripts/04-Simulation/00-Parameters.R.
+# BASE_YEAR and TARGET_YEAR (intensity convergence, = FORECAST_END) live in
+# Scripts/04-Simulation/00-Parameters.R.
 FORECAST_END <- 2060L
 
 # ── Ore grade 2024 baseline (ore -> metal conversion factor g) ─────────────────

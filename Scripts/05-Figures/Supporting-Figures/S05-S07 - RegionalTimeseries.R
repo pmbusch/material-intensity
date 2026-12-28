@@ -1,13 +1,14 @@
 ## =============================================================================
 ## S05-S07 - RegionalTimeseries.R
 ## SI companions to Figure 1a/1b (historical DMC, UNEP, 1970-2024):
-##   S27: one panel per region, DMC stacked by material group (free y per region:
+##   S06 (fig_s27): one panel per region, DMC stacked by material group (free y per region:
 ##        compares composition and trend, not level). Same material-group mapping,
 ##        colours and stacked-area style as Figure 1b.
-##   S27b: S27 extended to FORECAST_END: MC median line + 95% band of total consumption
+##   S07 (fig_s27b): S06 extended to FORECAST_END: MC median line + 95% band of total consumption
 ##        (Results/MC/mc_results.parquet); stacked area for historical years only.
-##   S28: 10-year moving-average growth of DMC, (DMC_t / DMC_t-10)^(1/10) - 1,
+##   S05 (fig_s28): 10-year moving-average growth of DMC, (DMC_t / DMC_t-10)^(1/10) - 1,
 ##        (a) by region + world, (b) by material group (world).
+## Object names and section titles below keep the old numbers (S27, S27b, S28).
 ## Reads Parameters/UNEP-Materials/materials_region_DMC.csv; saves to
 ## Figures/Supporting-Figures/ (+ SVG).
 ## =============================================================================
