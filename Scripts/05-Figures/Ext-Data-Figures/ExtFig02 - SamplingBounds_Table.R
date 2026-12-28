@@ -1,5 +1,6 @@
 ## ExtFig02 - SamplingBounds_Table.R (table version of Extended Data Figure 2)
-## One row per sampled parameter x region (x SSP for flow intensity): 2024 value, min, central, max.
+## One row per sampled parameter x region (x SSP for fossil fuel flow intensity): 2024 value, min, central, max.
+## Biomass rows: bounds of the 2060/2025 ratio of use per person, pooled over SSPs.
 ## Run after ExtFig02 - SamplingBounds.R.
 ##
 ## Inputs:  Figures/Ext-Data-Figures/RawData/ExtFig02_SamplingBounds.csv
@@ -23,14 +24,24 @@ tab_ssp <- s10 |>
     Detail = "2060; set by one SSP draw"
   )
 
-# Flow intensity (central = midpoint, uniform draw); biomass per capita, fossil fuels per GDP -------------------
+# Fossil fuel flow intensity per GDP, by SSP (central = midpoint, uniform draw) -------------------
 tab_flow <- s10 |>
-  filter(grepl("^Flow intensity", panel)) |>
+  filter(panel == "Flow intensity (kg/$)") |>
   transmute(
     Group = "Flow intensity",
     Parameter = variable, Region = region, SSP = ssp,
     Value_2024 = now, Min = lo, Central = (lo + hi) / 2, Max = hi,
-    Unit = if_else(grepl("kg/person", panel), "kg/person", "kg/$"), Detail = "2060; one draw, all regions"
+    Unit = "kg/$", Detail = "2060; one draw, all regions"
+  )
+
+# Biomass: bounds of the 2060/2025 change in use per person, pooled over SSPs (ratio = endpoint / 2024 value) -------------------
+tab_bio <- s10 |>
+  filter(panel == "Flow intensity (kg/person)") |>
+  transmute(
+    Group = "Biomass use per person",
+    Parameter = variable, Region = region, SSP = "Pooled",
+    Value_2024 = NA_real_, Min = lo / now, Central = (lo + hi) / (2 * now), Max = hi / now,
+    Unit = "ratio 2060/2025", Detail = "Change in kg per person; one draw, all regions"
   )
 
 # Stock intensity -------------------
@@ -93,9 +104,9 @@ tab_life <- s10 |>
   )
 
 # Combine, order and round -------------------
-tab <- bind_rows(tab_ssp, tab_flow, tab_stock, tab_rec, tab_conv, tab_grade, tab_room, tab_life) |>
+tab <- bind_rows(tab_ssp, tab_flow, tab_bio, tab_stock, tab_rec, tab_conv, tab_grade, tab_room, tab_life) |>
   mutate(
-    group_order = match(Group, c("SSP drivers", "Flow intensity", "Stock intensity", "Recovery rates", "Ore grade", "Secondary room", "Mean lifetime", "Weibull shape k")),
+    group_order = match(Group, c("SSP drivers", "Flow intensity", "Biomass use per person", "Stock intensity", "Recovery rates", "Ore grade", "Secondary room", "Mean lifetime", "Weibull shape k")),
     region_order = match(Region, c(region_order, "Global", "All")),
     param_order = match(Parameter, unique(Parameter))
   ) |>

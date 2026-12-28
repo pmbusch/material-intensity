@@ -7,8 +7,8 @@
 ## Values are ABSOLUTE endpoints (2024 value x ratio bounds), not ratios.
 ## Rows (top to bottom):
 ##   Population / GDP per capita (range across SSPs in FORECAST_END)
-##   Biomass consumption per capita (kg per person): per SSP cluster x region (SSP_SAMPLED; SSP4 excluded)
-##   Fossil fuel flow intensities (kg/$)
+##   Biomass consumption per capita (kg per person): one bar per region (bounds pooled over SSPs)
+##   Fossil fuel flow intensities (kg/$): per SSP cluster x region (SSP_SAMPLED; SSP4 excluded)
 ##   Metal ore stock intensities (4 panels, 2 rows)
 ##   Non-metallic mineral stock intensities
 ##   Recycling / downcycling endpoint rates (one bar per region, starting at its 2024 rate) +
@@ -116,7 +116,7 @@ flow_data <- flow_ratio_bounds |>
     y = s + (r - (length(REGION_ORDER) + 1) / 2) * REGION_STEP
   )
 
-p_bio <- ggplot(flow_data |> dplyr::filter(mat_key %in% c("crops", "grazed_biomass", "wood"))) +
+p_fossil <- ggplot(flow_data |> dplyr::filter(mat_key %in% c("coal", "oil", "gas"))) +
   geom_segment(aes(x = lo, xend = hi, y = y, yend = y, colour = region), linewidth = 0.6) +
   geom_point(aes(x = int_2024, y = y, colour = region), shape = 21, fill = "white", stroke = 0.4, size = 0.9) +
   scale_colour_manual(values = PALETTE_FIG, guide = "none") +
@@ -124,12 +124,8 @@ p_bio <- ggplot(flow_data |> dplyr::filter(mat_key %in% c("crops", "grazed_bioma
   scale_y_reverse(breaks = seq_along(SSP_LEVELS), labels = SSP_LEVELS) +
   facet_wrap(~var_label, ncol = 3, scales = "free_x", labeller = label_wrap_gen(width = 30)) +
   coord_cartesian(clip = "off") +
-  labs(x = "kg per person", y = NULL, title = "Biomass consumption per capita in the target year") +
+  labs(x = "kg/$ of GDP", y = NULL, title = "Fossil fuel flow intensity in the target year") +
   THEME_ROW
-
-p_fossil <- p_bio +
-  (flow_data |> dplyr::filter(mat_key %in% c("coal", "oil", "gas"))) +
-  labs(x = "kg/$ of GDP", title = "Fossil fuel flow intensity in the target year")
 
 
 # Step 4: Region-level variables -- one bar per region -------------------------
@@ -174,6 +170,12 @@ p_metal <- ggplot(stock_data |> dplyr::filter(material_group == "metal_ores")) +
 p_mineral <- p_metal +
   (stock_data |> dplyr::filter(material_group == "nonmetallic_minerals")) +
   labs(title = "Non-metallic mineral stock intensity in the target year")
+
+# Biomass: bounds pooled over SSPs (ssp = NA) -> one bar per region, as the stock panels
+p_bio <- p_metal +
+  (flow_data |> dplyr::filter(material_group == "biomass") |> dplyr::mutate(region = factor(region, levels = rev(REGION_ORDER)), now = int_2024)) +
+  facet_wrap(~var_label, ncol = 3, scales = "free_x", labeller = label_wrap_gen(width = 30)) +
+  labs(x = "kg per person", title = "Biomass consumption per capita in the target year")
 
 # SSP drivers: range across the sampled SSPs in FORECAST_END; point = 2024 value.
 # GDP per capita = World Bank 2024 level (constant 2021 $) x SSP index, as the model
@@ -432,8 +434,9 @@ wrap_plots(
       "region's own bounds); black = one range for all regions. Open circles: current 2024 value (scalars and target years:\n",
       "central value; lifetimes: historical central value). Recovery rates: bar from the region's 2024 rate to the largest\n",
       "endpoint, black tick = central endpoint (neither below the 2024 rate). Global scalars are sampled with half of the\n",
-      "draws on each side of the central value. Biomass per capita and fossil fuel intensities: ScenarioMIP R10 2060/2025\n",
-      "ratios, GDP-weighted to model regions; SSP4 excluded (single ScenarioMIP run)."
+      "draws on each side of the central value. Fossil fuel intensities: ScenarioMIP R10 2060/2025 ratios by SSP,\n",
+      "GDP-weighted to model regions; SSP4 excluded (single ScenarioMIP run). Biomass per capita: 2060/2025 ratios of\n",
+      "use per person pooled over SSPs, population-weighted to model regions."
     ),
     theme = theme(plot.caption = element_text(size = 7, hjust = 0, colour = "#666666"))
   )
