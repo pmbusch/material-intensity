@@ -158,23 +158,29 @@ proj_4mat <- proj_4mat |>
 
 
 # Rescale MC input draws to physical units --------
-# value = bound_min + u*(bound_max-bound_min), same formula 03-RunSimulations.R
-# and Figure 4 - PrepareData.R use to turn [0,1] LHS draws into real units.
+# Same rule 03-RunSimulations.R uses to turn [0,1] LHS draws into real units.
+# Flows: semi-uniform around the central value (u < 0.5: min..central, else
+# central..max). Stocks: central = midpoint, so value = min + u*(max-min).
 
 # World kg/$ bounds (2024-GDP-weighted regional endpoint bounds, flows averaged
 # across SSPs) -- written by 01-Sampling.R; display only.
 intensity_bounds <- readr::read_csv("Parameters/Simulation/intensity_world_bounds.csv", show_col_types = FALSE) |>
-  dplyr::select(param, bound_min, bound_max)
+  dplyr::select(param, bound_min, bound_central, bound_max)
 
 crops_min <- intensity_bounds$bound_min[intensity_bounds$param == "intensity_crops_global"]
+crops_cen <- intensity_bounds$bound_central[intensity_bounds$param == "intensity_crops_global"]
 crops_max <- intensity_bounds$bound_max[intensity_bounds$param == "intensity_crops_global"]
 grazed_min <- intensity_bounds$bound_min[intensity_bounds$param == "intensity_grazed_biomass_global"]
+grazed_cen <- intensity_bounds$bound_central[intensity_bounds$param == "intensity_grazed_biomass_global"]
 grazed_max <- intensity_bounds$bound_max[intensity_bounds$param == "intensity_grazed_biomass_global"]
 coal_min <- intensity_bounds$bound_min[intensity_bounds$param == "intensity_coal_global"]
+coal_cen <- intensity_bounds$bound_central[intensity_bounds$param == "intensity_coal_global"]
 coal_max <- intensity_bounds$bound_max[intensity_bounds$param == "intensity_coal_global"]
 gas_min <- intensity_bounds$bound_min[intensity_bounds$param == "intensity_gas_global"]
+gas_cen <- intensity_bounds$bound_central[intensity_bounds$param == "intensity_gas_global"]
 gas_max <- intensity_bounds$bound_max[intensity_bounds$param == "intensity_gas_global"]
 oil_min <- intensity_bounds$bound_min[intensity_bounds$param == "intensity_oil_global"]
+oil_cen <- intensity_bounds$bound_central[intensity_bounds$param == "intensity_oil_global"]
 oil_max <- intensity_bounds$bound_max[intensity_bounds$param == "intensity_oil_global"]
 
 # Stock (S/G) intensity bounds, per end-use, for the metal-ores & minerals
@@ -244,11 +250,11 @@ gdp_growth <- mc_decoupling |>
 run_vars <- mc_input_matrix |>
   dplyr::transmute(
     run_id,
-    crop_intensity = crops_min + intensity_crops_global * (crops_max - crops_min),
-    grazed_intensity = grazed_min + intensity_grazed_biomass_global * (grazed_max - grazed_min),
-    coal_intensity = coal_min + intensity_coal_global * (coal_max - coal_min),
-    gas_intensity = gas_min + intensity_gas_global * (gas_max - gas_min),
-    oil_intensity = oil_min + intensity_oil_global * (oil_max - oil_min),
+    crop_intensity = dplyr::if_else(intensity_crops_global < 0.5, crops_min + 2 * intensity_crops_global * (crops_cen - crops_min), crops_cen + 2 * (intensity_crops_global - 0.5) * (crops_max - crops_cen)),
+    grazed_intensity = dplyr::if_else(intensity_grazed_biomass_global < 0.5, grazed_min + 2 * intensity_grazed_biomass_global * (grazed_cen - grazed_min), grazed_cen + 2 * (intensity_grazed_biomass_global - 0.5) * (grazed_max - grazed_cen)),
+    coal_intensity = dplyr::if_else(intensity_coal_global < 0.5, coal_min + 2 * intensity_coal_global * (coal_cen - coal_min), coal_cen + 2 * (intensity_coal_global - 0.5) * (coal_max - coal_cen)),
+    gas_intensity = dplyr::if_else(intensity_gas_global < 0.5, gas_min + 2 * intensity_gas_global * (gas_cen - gas_min), gas_cen + 2 * (intensity_gas_global - 0.5) * (gas_max - gas_cen)),
+    oil_intensity = dplyr::if_else(intensity_oil_global < 0.5, oil_min + 2 * intensity_oil_global * (oil_cen - oil_min), oil_cen + 2 * (intensity_oil_global - 0.5) * (oil_max - oil_cen)),
     intensity_bldg_metal = bldg_metal_min + intensity_buildings_metalOres_global * (bldg_metal_max - bldg_metal_min),
     intensity_civil_metal = civil_metal_min + intensity_civil_metalOres_global * (civil_metal_max - civil_metal_min),
     intensity_machinery_metal = machinery_metal_min +

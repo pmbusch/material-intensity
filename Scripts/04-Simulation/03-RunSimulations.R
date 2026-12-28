@@ -591,9 +591,11 @@ if (any(abs(ssp_share_check$rel_dev) > SSP_SHARE_TOL)) {
 }
 
 # -- Intensity ratios (endpoint / 2024) per run x region x material ---------------
-# ratio = min + u * (max - min): u = the run's draw for the material (one column
-# of the input matrix, shared by all regions), [min, max] = the region's own
-# bounds (01-Sampling.R).
+# Semi-uniform rule, as for the global scalars: u < 0.5 -> between min and
+# central, else between central and max. u = the run's draw for the material
+# (one column of the input matrix, shared by all regions); min, central, max =
+# the region's own bounds (01-Sampling.R; central = median of the scenarios for
+# flows, midpoint for stocks).
 #   bounds by SSP (fossil fuels): the ratio under each of the run's two SSPs
 #     (ratio_side), blended with the run's SSP weights
 #   bounds without SSP (stocks, biomass): the ratio itself
@@ -614,7 +616,13 @@ ratio_side <- bind_rows(flow_ratio_bounds, stock_ratio_bounds) |>
     by = "col",
     relationship = "many-to-many"
   ) |>
-  mutate(ratio = ratio_min + u_global * (ratio_max - ratio_min)) |>
+  mutate(
+    ratio = if_else(
+      u_global < 0.5,
+      ratio_min + 2 * u_global * (ratio_central - ratio_min),
+      ratio_central + 2 * (u_global - 0.5) * (ratio_max - ratio_central)
+    )
+  ) |>
   left_join(ssp_side, by = c("run_id", "ssp")) |>
   filter(is.na(ssp) | !is.na(side)) # bounds by SSP: only the run's two SSPs
 

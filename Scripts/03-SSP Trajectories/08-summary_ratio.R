@@ -4,7 +4,7 @@
 ## every GDP-intensity ("_gdp") metric and of the per-capita biomass metrics
 ## (PC_METRICS: crops, livestock, roundwood -- sampled per capita in
 ## 04-Simulation/01-Sampling.R), per (Variable, Region, SSP), across
-## every individual run -- literal min/max + 90% CI (5th/95th percentile).
+## every individual run -- literal min/median/max + 90% CI (5th/95th percentile).
 ## Moved out of 04-trajectory_figures.R: same input (metrics_levels_raw.csv),
 ## same years and same ratio definition (runs with value_base <= 0 dropped),
 ## so it stays consistent with the per-panel tables in 04-07 (those
@@ -14,10 +14,10 @@
 ## touched cell marked in the Fix column):
 ##   1. Tiny-base blow-ups: a regional cell whose Max ratio > THRESHOLD (5)
 ##      -- typically a near-zero 2025 value (e.g. Pacific OECD coal) -- has
-##      its Min/Max/CI90 replaced by the World cell of the same Variable x SSP
+##      its Min/Median/Max/CI90 replaced by the World cell of the same Variable x SSP
 ##      ("world_substituted"). A World cell itself > THRESHOLD is only flagged
 ##      ("world_above_threshold") and reported in the console.
-##   2. SSP4 has a single run (one model, one scenario): its Min/Max/CI90 are
+##   2. SSP4 has a single run (one model, one scenario): its Min/Median/Max/CI90 are
 ##      borrowed from the SSP2 cell of the same Variable x Region, AFTER fix 1
 ##      ("ssp2_bounds"). N keeps SSP4's own run count.
 ##
@@ -27,7 +27,7 @@
 ## thin coloured bars). Regions labelled directly in the roundwood SSP3 cluster.
 ##
 ## The per-capita biomass metrics are also summarised pooled over all SSPs, by
-## region (N, Min, Max, P05, P95; fix 1 applied): the bounds 01-Sampling.R uses
+## region (N, Min, Median, Max, P05, P95; fix 1 applied): the bounds 01-Sampling.R uses
 ## for biomass. Runs with a negative end value are dropped everywhere.
 ##
 ## Input:  Parameters/IIASA-Trajectories/metrics_levels_raw.csv, metric_units.csv (from 03)
@@ -86,7 +86,7 @@ summary_raw <- ratio_runs %>%
   group_by(metric, region, ssp) %>%
   summarise(
     N = n(),
-    Min = min(rel), Max = max(rel),
+    Min = min(rel), Median = median(rel), Max = max(rel),
     CI90_Lo = quantile(rel, 0.05, names = FALSE), CI90_Hi = quantile(rel, 0.95, names = FALSE),
     .groups = "drop"
   ) %>%
@@ -102,7 +102,7 @@ cat("\nSTEP 3: Replace regional cells with Max ratio >", THRESHOLD, "by the Worl
 
 world_cells <- summary_raw %>%
   filter(region == "World") %>%
-  dplyr::select(metric, ssp, W_Min = Min, W_Max = Max, W_CI90_Lo = CI90_Lo, W_CI90_Hi = CI90_Hi)
+  dplyr::select(metric, ssp, W_Min = Min, W_Median = Median, W_Max = Max, W_CI90_Lo = CI90_Lo, W_CI90_Hi = CI90_Hi)
 
 summary_fix <- summary_raw %>%
   left_join(world_cells, by = c("metric", "ssp")) %>%
@@ -116,6 +116,7 @@ summary_fix <- summary_raw %>%
       TRUE ~ NA_character_
     ),
     Min = if_else(sub_world, W_Min, Min),
+    Median = if_else(sub_world, W_Median, Median),
     Max = if_else(sub_world, W_Max, Max),
     CI90_Lo = if_else(sub_world, W_CI90_Lo, CI90_Lo),
     CI90_Hi = if_else(sub_world, W_CI90_Hi, CI90_Hi)
@@ -143,7 +144,7 @@ cat("\nSTEP 4: SSP4 <- SSP2 bounds\n")
 
 ssp2_cells <- summary_fix %>%
   filter(ssp == "SSP2") %>%
-  dplyr::select(metric, region, S2_Min = Min, S2_Max = Max, S2_CI90_Lo = CI90_Lo, S2_CI90_Hi = CI90_Hi, S2_Fix = Fix)
+  dplyr::select(metric, region, S2_Min = Min, S2_Median = Median, S2_Max = Max, S2_CI90_Lo = CI90_Lo, S2_CI90_Hi = CI90_Hi, S2_Fix = Fix)
 
 summary_fix <- summary_fix %>%
   left_join(ssp2_cells, by = c("metric", "region")) %>%
@@ -155,6 +156,7 @@ summary_fix <- summary_fix %>%
       TRUE ~ Fix
     ),
     Min = if_else(borrow, S2_Min, Min),
+    Median = if_else(borrow, S2_Median, Median),
     Max = if_else(borrow, S2_Max, Max),
     CI90_Lo = if_else(borrow, S2_CI90_Lo, CI90_Lo),
     CI90_Hi = if_else(borrow, S2_CI90_Hi, CI90_Hi)
@@ -163,7 +165,7 @@ summary_fix <- summary_fix %>%
 cat("  SSP4 cells borrowing SSP2 bounds:", sum(summary_fix$borrow), "of", sum(summary_fix$ssp == "SSP4"), "\n")
 
 summary_ratio <- summary_fix %>%
-  transmute(Variable = metric, Region = region, SSP = ssp, N, Min, Max, CI90_Lo, CI90_Hi, Min_raw, Max_raw, Fix) %>%
+  transmute(Variable = metric, Region = region, SSP = ssp, N, Min, Median, Max, CI90_Lo, CI90_Hi, Min_raw, Max_raw, Fix) %>%
   arrange(Variable, Region, SSP)
 
 summary_file <- file.path(OUT_DIR, paste0("summary_ratio_", END_YEAR, "_", RATIO_BASE_YEAR, ".csv"))
@@ -183,7 +185,7 @@ summary_pc_pooled <- ratio_runs %>%
   group_by(metric, region) %>%
   summarise(
     N = n(),
-    Min = min(rel), Max = max(rel),
+    Min = min(rel), Median = median(rel), Max = max(rel),
     P05 = quantile(rel, 0.05, names = FALSE), P95 = quantile(rel, 0.95, names = FALSE),
     .groups = "drop"
   ) %>%
@@ -191,18 +193,19 @@ summary_pc_pooled <- ratio_runs %>%
 
 summary_pc_pooled <- summary_pc_pooled %>%
   left_join(
-    summary_pc_pooled %>% filter(region == "World") %>% dplyr::select(metric, W_Min = Min, W_Max = Max, W_P05 = P05, W_P95 = P95),
+    summary_pc_pooled %>% filter(region == "World") %>% dplyr::select(metric, W_Min = Min, W_Median = Median, W_Max = Max, W_P05 = P05, W_P95 = P95),
     by = "metric"
   ) %>%
   mutate(
     sub_world = region != "World" & Max > THRESHOLD,
     Fix = if_else(sub_world, "world_substituted", NA_character_),
     Min = if_else(sub_world, W_Min, Min),
+    Median = if_else(sub_world, W_Median, Median),
     Max = if_else(sub_world, W_Max, Max),
     P05 = if_else(sub_world, W_P05, P05),
     P95 = if_else(sub_world, W_P95, P95)
   ) %>%
-  transmute(Variable = metric, Region = region, N, Min, Max, P05, P95, Min_raw, Max_raw, Fix) %>%
+  transmute(Variable = metric, Region = region, N, Min, Median, Max, P05, P95, Min_raw, Max_raw, Fix) %>%
   arrange(Variable, Region)
 
 print(summary_pc_pooled %>% mutate(across(c(Min, Max, P05, P95, Min_raw, Max_raw), \(x) round(x, 2))) %>% as.data.frame())

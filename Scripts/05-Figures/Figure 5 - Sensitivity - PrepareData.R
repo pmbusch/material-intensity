@@ -158,7 +158,7 @@ cat("STEP 3: Real-value bounds & units per parameter\n")
 # Intensity bounds (world kg/$ = 2024-GDP-weighted regional endpoint bounds,
 # flows averaged across SSPs) -- written by 01-Sampling.R; display only.
 bound_lkp_intensity <- readr::read_csv("Parameters/Simulation/intensity_world_bounds.csv", show_col_types = FALSE) |>
-  dplyr::select(param, bound_min, bound_max) |>
+  dplyr::select(param, bound_min, bound_max, bound_central) |>
   dplyr::mutate(unit = "kg_usd")
 
 # SSP position (population / GDP-per-capita) real-unit range: the [0,1] draw

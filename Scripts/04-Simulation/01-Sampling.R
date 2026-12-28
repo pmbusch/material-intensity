@@ -12,19 +12,21 @@
 ##   Parameters/Simulation/mc_input_matrix.csv
 ##     columns: run_id, ssp_u, <one column per sampled parameter, all in [0,1]>;
 ##     lifetimes: lifetime_mean_<sub_use> and lifetime_k_<sub_use>, one draw per sub_use (8 each)
-##   Parameters/Simulation/flow_ratio_bounds.csv   (region, material_group, mat_key, ssp, ratio_min, ratio_max,
-##     ratio_p05, ratio_p95; fossil fuels: intensity ratio by SSP; biomass: change in use per person,
-##     pooled over SSPs, ssp = NA)
-##   Parameters/Simulation/stock_ratio_bounds.csv  (region, material_group, mat_key, ratio_min, ratio_max)
+##   Parameters/Simulation/flow_ratio_bounds.csv   (region, material_group, mat_key, ssp, ratio_min, ratio_central,
+##     ratio_max, ratio_p05, ratio_p95; fossil fuels: intensity ratio by SSP; biomass: change in use per person,
+##     pooled over SSPs, ssp = NA; ratio_central = median of the scenarios)
+##   Parameters/Simulation/stock_ratio_bounds.csv  (region, material_group, mat_key, ratio_min, ratio_central, ratio_max;
+##     ratio_central = midpoint)
 ##   Parameters/Simulation/r10_region_weights.csv  (region, r10, weight = share of region's 2024 GDP in r10, gdp,
 ##     weight_pop = share of the region's 2024 population in r10)
-##   Parameters/Simulation/intensity_world_bounds.csv (param, bound_min, bound_max, int_2024, unit; world kg/$,
+##   Parameters/Simulation/intensity_world_bounds.csv (param, bound_min, bound_central, bound_max, int_2024, unit; world kg/$,
 ##     2024-GDP-weighted; biomass: world kg per person, 2024-population-weighted -- display only,
 ##     for figures that express a draw u in real units)
 ##
 ## 03-RunSimulations.R reads this matrix + the bounds tables + intensity_2024.csv
 ## to reconstruct trajectories on the fly. Each [0,1] draw is shared by
-## all regions and mapped into each region's own [ratio_min, ratio_max].
+## all regions and mapped into each region's own [ratio_min, ratio_central, ratio_max]
+## (semi-uniform: u < 0.5 between min and central, else between central and max).
 ## =============================================================================
 
 source("Scripts/00-Libraries.R", encoding = "UTF-8")
@@ -152,7 +154,7 @@ ratio_r10 <- dplyr::bind_rows(
 ) |>
   dplyr::mutate(mat_key = unname(FLOW_VAR_MAP[Variable]), material_group = unname(FLOW_GROUP[mat_key])) |>
   dplyr::filter(!is.na(mat_key), Region != "World", (material_group == "biomass") == is.na(ssp)) |>
-  dplyr::select(material_group, mat_key, r10 = Region, ssp, ratio_min = Min, ratio_max = Max, ratio_p05 = P05, ratio_p95 = P95)
+  dplyr::select(material_group, mat_key, r10 = Region, ssp, ratio_min = Min, ratio_central = Median, ratio_max = Max, ratio_p05 = P05, ratio_p95 = P95)
 
 # Country 2024 GDP (World Bank PPP, constant 2021 intl $ -- same source as gdp_region.csv;
 # weights are shares, so the price base does not matter);
@@ -227,7 +229,7 @@ flow_ratio_bounds <- r10_weights |>
   dplyr::mutate(weight = dplyr::if_else(material_group == "biomass", weight_pop, weight)) |>
   dplyr::group_by(region, material_group, mat_key, ssp) |>
   dplyr::summarise(
-    dplyr::across(c(ratio_min, ratio_max, ratio_p05, ratio_p95), \(x) sum(weight * x) / sum(weight)),
+    dplyr::across(c(ratio_min, ratio_central, ratio_max, ratio_p05, ratio_p95), \(x) sum(weight * x) / sum(weight)),
     weight_covered = sum(weight),
     .groups = "drop"
   )
@@ -260,14 +262,16 @@ stock_ratio_bounds <- readxl::read_excel("Inputs/MC_Assumptions.xlsx", sheet = "
       TRUE ~ NA_character_
     ),
     ratio_min = min,
+    ratio_central = (min + max) / 2, # the sheet has no central value: midpoint = uniform between min and max
     ratio_max = max
   ) |>
   dplyr::filter(!is.na(mat_key))
 
 # Step 2b: World display bounds (kg/$) for downstream figures -------------------
-# World endpoint = sum_r w_r * int_2024_r * (min_r + u * (max_r - min_r)) with
-# w_r = region's 2024 GDP share -- linear in u, so each LHS intensity column
-# gets a single world [bound_min, bound_max] in kg/$ (flows: mean across SSPs).
+# World endpoint = sum_r w_r * int_2024_r * ratio_r(u) with w_r = region's 2024
+# GDP share and ratio_r(u) the semi-uniform rule (u < 0.5: min..central, else
+# central..max) -- linear in u on each half, so each LHS intensity column gets a
+# single world [bound_min, bound_central, bound_max] in kg/$ (flows: mean across SSPs).
 # Biomass: same rule in kg per person (int_2024_pc), w_r = 2024 population share.
 # Display only: the simulation itself always uses the regional bounds.
 
@@ -297,12 +301,13 @@ intensity_world_bounds <- dplyr::bind_rows(
     dplyr::group_by(mat_key, ssp) |>
     dplyr::summarise(
       bound_min = sum(w * int_2024 * ratio_min),
+      bound_central = sum(w * int_2024 * ratio_central),
       bound_max = sum(w * int_2024 * ratio_max),
       int_2024 = sum(w * int_2024),
       .groups = "drop"
     ) |>
     dplyr::group_by(mat_key) |>
-    dplyr::summarise(dplyr::across(c(bound_min, bound_max, int_2024), mean), .groups = "drop") |>
+    dplyr::summarise(dplyr::across(c(bound_min, bound_central, bound_max, int_2024), mean), .groups = "drop") |>
     dplyr::mutate(param = paste0("intensity_", mat_key, "_global")),
   stock_ratio_bounds |>
     dplyr::inner_join(int_2024_stock |> dplyr::select(region, material_group, mat_key, int_2024), by = c("region", "material_group", "mat_key")) |>
@@ -310,6 +315,7 @@ intensity_world_bounds <- dplyr::bind_rows(
     dplyr::group_by(material_group, mat_key) |>
     dplyr::summarise(
       bound_min = sum(w * int_2024 * ratio_min),
+      bound_central = sum(w * int_2024 * ratio_central),
       bound_max = sum(w * int_2024 * ratio_max),
       int_2024 = sum(w * int_2024),
       .groups = "drop"
@@ -325,7 +331,7 @@ intensity_world_bounds <- dplyr::bind_rows(
       "kg/$"
     )
   ) |>
-  dplyr::select(param, bound_min, bound_max, int_2024, unit)
+  dplyr::select(param, bound_min, bound_central, bound_max, int_2024, unit)
 
 write_csv(intensity_world_bounds, "Parameters/Simulation/intensity_world_bounds.csv")
 
