@@ -39,7 +39,8 @@
 ##   power_capacity_anchor.csv    region, tech, cap_2025_gw
 ##   power_capacity_check_2025.csv tech, file_world_median/min/max, anchor_world
 ##   power_material_intensity.csv unit_key, material_group, t_per_unit, unit
-##   power_carveout_2025.csv      material, region, sub_use, carve_Mt, stock_Mt, remaining_Mt
+##   power_carveout_2025.csv      material, region, sub_use, carve_Mt, carve_prev_Mt (one year earlier: EIA
+##                                capacity 2023 / 2024, IEA EV stock minus 2024 sales), stock_Mt, remaining_Mt
 ##   power_ev_age_2024.csv        region, unit_key, cohort_year, share
 ## =============================================================================
 
@@ -611,24 +612,43 @@ print(as.data.frame(power_mi |> dplyr::mutate(t_per_unit = round(t_per_unit)) |>
 
 cat("\nStep 7: 2025 power-sector stock and carve-out\n")
 
+# Units one year earlier (BASE_YEAR - 1), cap_prev_gw: generation capacity scaled
+# back with the EIA installed capacity of that year over BASE_YEAR, by region and
+# EIA technology group (POWER_TECHS$eia_tech; no EIA capacity in the region = no
+# change); EV stock = IEA stock minus the sales of BASE_YEAR. 03-RunSimulations.R
+# uses it to take the power sector out of the historical stock growth of civil
+# engineering and vehicles (the power-sector build is modelled on its own).
+eia_back <- readr::read_csv("Parameters/EIA-Capacity/capacity_region_historical.csv", show_col_types = FALSE) |>
+  dplyr::filter(year %in% c(BASE_YEAR - 1L, BASE_YEAR)) |>
+  dplyr::mutate(yr = dplyr::if_else(year == BASE_YEAR, "gw_now", "gw_prev")) |>
+  dplyr::select(-year) |>
+  tidyr::pivot_wider(names_from = yr, values_from = gw) |>
+  dplyr::transmute(region, eia_tech, back = dplyr::if_else(gw_now > 0, gw_prev / gw_now, 1))
+cap_anchor_prev <- cap_anchor |>
+  dplyr::mutate(eia_tech = POWER_TECHS$eia_tech[match(tech, POWER_TECHS$tech)]) |>
+  dplyr::left_join(eia_back, by = c("region", "eia_tech")) |>
+  dplyr::left_join(ev_sales_last, by = c("region", "tech")) |>
+  dplyr::mutate(cap_prev_gw = dplyr::if_else(tech %in% VEHICLE_TECHS$tech, cap_2025_gw - sales_last, cap_2025_gw * back))
+stopifnot(!anyNA(cap_anchor_prev$cap_prev_gw), all(cap_anchor_prev$cap_prev_gw >= 0))
+
 # Generation + stationary battery -> civil engineering; EV batteries
 # (pack kWh x million vehicles = GWh) -> vehicles
 anchor_units <- dplyr::bind_rows(
-  cap_anchor |>
+  cap_anchor_prev |>
     dplyr::filter(!tech %in% VEHICLE_TECHS$tech) |>
-    dplyr::rename(unit_key = tech, units = cap_2025_gw) |>
-    dplyr::mutate(sub_use = POWER_CARVEOUT_SUB_USE),
-  cap_anchor |>
+    dplyr::transmute(region, unit_key = tech, units = cap_2025_gw, units_prev = cap_prev_gw, sub_use = POWER_CARVEOUT_SUB_USE),
+  cap_anchor_prev |>
     dplyr::filter(tech %in% BATTERY_SOURCE_TECHS) |>
     dplyr::group_by(region) |>
-    dplyr::summarise(units = BATTERY_GWH_PER_GW * sum(cap_2025_gw), .groups = "drop") |>
+    dplyr::summarise(units = BATTERY_GWH_PER_GW * sum(cap_2025_gw), units_prev = BATTERY_GWH_PER_GW * sum(cap_prev_gw), .groups = "drop") |>
     dplyr::mutate(unit_key = "battery", sub_use = POWER_CARVEOUT_SUB_USE),
-  cap_anchor |>
+  cap_anchor_prev |>
     dplyr::filter(tech %in% VEHICLE_TECHS$tech) |>
     dplyr::transmute(
       region,
       unit_key = VEHICLE_TECHS$unit_key[match(tech, VEHICLE_TECHS$tech)],
       units = EV_PACK_KWH[tech] * cap_2025_gw,
+      units_prev = EV_PACK_KWH[tech] * cap_prev_gw,
       sub_use = EV_CARVEOUT_SUB_USE
     )
 )
@@ -640,7 +660,7 @@ power_stock_2025 <- anchor_units |>
   dplyr::inner_join(power_mi, by = "unit_key", relationship = "many-to-many") |>
   dplyr::group_by(region, sub_use, material_group) |>
   # GW (GWh) x t/GW (t/GWh) / 1e6 = Mt
-  dplyr::summarise(carve_Mt = sum(units * t_per_unit) / 1e6, .groups = "drop") |>
+  dplyr::summarise(carve_Mt = sum(units * t_per_unit) / 1e6, carve_prev_Mt = sum(units_prev * t_per_unit) / 1e6, .groups = "drop") |>
   dplyr::mutate(material = unname(MATERIAL_LABEL[material_group]))
 
 stock_base <- readr::read_csv("Parameters/MISO-Stock/stock_2024_total.csv", show_col_types = FALSE) |>
@@ -651,11 +671,11 @@ stock_base <- readr::read_csv("Parameters/MISO-Stock/stock_2024_total.csv", show
 power_carveout <- power_stock_2025 |>
   dplyr::inner_join(stock_base, by = c("material", "region", "sub_use")) |>
   dplyr::mutate(remaining_Mt = stock_Mt - carve_Mt, carve_share = carve_Mt / stock_Mt) |>
-  dplyr::select(material, region, sub_use, carve_Mt, stock_Mt, remaining_Mt, carve_share)
+  dplyr::select(material, region, sub_use, carve_Mt, carve_prev_Mt, stock_Mt, remaining_Mt, carve_share)
 stopifnot(nrow(power_carveout) == nrow(power_stock_2025))
 
-cat("  2025 power-sector stock vs", POWER_CARVEOUT_SUB_USE, "/", EV_CARVEOUT_SUB_USE, "2024 stock:\n")
-print(power_carveout |> dplyr::mutate(dplyr::across(c(carve_Mt, stock_Mt, remaining_Mt), ~ round(.x, 1)), carve_share = round(carve_share, 4)) |> as.data.frame())
+cat("  2025 power-sector stock vs", POWER_CARVEOUT_SUB_USE, "/", EV_CARVEOUT_SUB_USE, "2024 stock (carve_prev_Mt: one year earlier):\n")
+print(power_carveout |> dplyr::mutate(dplyr::across(c(carve_Mt, carve_prev_Mt, stock_Mt, remaining_Mt), ~ round(.x, 1)), carve_share = round(carve_share, 4)) |> as.data.frame())
 if (any(power_carveout$remaining_Mt < 0)) {
   stop("Carve-out makes ", POWER_CARVEOUT_SUB_USE, " or ", EV_CARVEOUT_SUB_USE, " stock negative -- see table above")
 }

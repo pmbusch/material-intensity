@@ -130,21 +130,23 @@ POWER_LIFE_CLASSES <- tibble::tribble(
 
 # IAMC capacity variable -> tech key, Wang (2023) technology (no CCS), class.
 # Capacity|Electricity|Fossil is NOT used (= Coal + Gas + Oil).
+# eia_tech: EIA technology group whose installed capacity gives the growth of
+# the stock in the last historical year (02-PowerSector.R, Step 7)
 POWER_TECHS <- tibble::tribble(
-  ~variable                            , ~tech           , ~wang_tech        , ~sub_use              ,
-  "Capacity|Electricity|Coal"          , "coal"          , "Coal"            , "power_thermal"       ,
-  "Capacity|Electricity|Gas"           , "gas"           , "Gas"             , "power_thermal"       ,
-  "Capacity|Electricity|Oil"           , "oil"           , "Gas"             , "power_thermal"       ,
-  "Capacity|Electricity|Hydrogen"      , "hydrogen"      , "Gas"             , "power_thermal"       ,
-  "Capacity|Electricity|Other"         , "other"         , "Gas"             , "power_thermal"       ,
-  "Capacity|Electricity|Biomass"       , "biomass"       , "Biomass"         , "power_thermal"       ,
-  "Capacity|Electricity|Geothermal"    , "geothermal"    , "Geothermal"      , "power_thermal"       ,
-  "Capacity|Electricity|Solar|PV"      , "solar_pv"      , "CSI_PV"          , "power_solar_wind"    ,
-  "Capacity|Electricity|Solar|CSP"     , "solar_csp"     , "CSP"             , "power_solar_wind"    ,
-  "Capacity|Electricity|Wind|Onshore"  , "wind_onshore"  , "Onshore_AG"      , "power_solar_wind"    ,
-  "Capacity|Electricity|Wind|Offshore" , "wind_offshore" , "Offshore_DD_PMG" , "power_solar_wind"    ,
-  "Capacity|Electricity|Hydro"         , "hydro"         , "Hydro"           , "power_hydro_nuclear" ,
-  "Capacity|Electricity|Nuclear"       , "nuclear"       , "Nuclear"         , "power_hydro_nuclear"
+  ~variable                            , ~tech           , ~wang_tech        , ~sub_use              , ~eia_tech    ,
+  "Capacity|Electricity|Coal"          , "coal"          , "Coal"            , "power_thermal"       , "fossil"     ,
+  "Capacity|Electricity|Gas"           , "gas"           , "Gas"             , "power_thermal"       , "fossil"     ,
+  "Capacity|Electricity|Oil"           , "oil"           , "Gas"             , "power_thermal"       , "fossil"     ,
+  "Capacity|Electricity|Hydrogen"      , "hydrogen"      , "Gas"             , "power_thermal"       , "fossil"     ,
+  "Capacity|Electricity|Other"         , "other"         , "Gas"             , "power_thermal"       , "fossil"     ,
+  "Capacity|Electricity|Biomass"       , "biomass"       , "Biomass"         , "power_thermal"       , "biomass"    ,
+  "Capacity|Electricity|Geothermal"    , "geothermal"    , "Geothermal"      , "power_thermal"       , "geothermal" ,
+  "Capacity|Electricity|Solar|PV"      , "solar_pv"      , "CSI_PV"          , "power_solar_wind"    , "solar"      ,
+  "Capacity|Electricity|Solar|CSP"     , "solar_csp"     , "CSP"             , "power_solar_wind"    , "solar"      ,
+  "Capacity|Electricity|Wind|Onshore"  , "wind_onshore"  , "Onshore_AG"      , "power_solar_wind"    , "wind"       ,
+  "Capacity|Electricity|Wind|Offshore" , "wind_offshore" , "Offshore_DD_PMG" , "power_solar_wind"    , "wind"       ,
+  "Capacity|Electricity|Hydro"         , "hydro"         , "Hydro"           , "power_hydro_nuclear" , "hydro"      ,
+  "Capacity|Electricity|Nuclear"       , "nuclear"       , "Nuclear"         , "power_hydro_nuclear" , "nuclear"
 )
 
 # Stationary storage: GWh = hours x coverage x (PV + onshore + offshore GW)

@@ -289,7 +289,9 @@ stock_2024_raw <- stock_2024_raw |>
   dplyr::select(-carve_Mt)
 
 # Historical 2024 stock log-growth, log(S_2024 / S_2023), from the historical DSM;
-# anchors the seam blend (STEP 5)
+# anchors the seam blend (STEP 5). Civil engineering and vehicles: without the
+# power-sector stock of each year (carve_Mt, carve_prev_Mt), whose build is
+# modelled on its own -- with it, that build would be counted twice in 2025
 stock_growth_hist <- readr::read_csv(
   "Parameters/Intermediate/stock_trajectory_subenduse.csv",
   show_col_types = FALSE
@@ -297,7 +299,8 @@ stock_growth_hist <- readr::read_csv(
   filter(year %in% c(2023L, 2024L)) |>
   dplyr::select(material, region = Region, sub_use, year, stock_Mt) |>
   tidyr::pivot_wider(names_from = year, values_from = stock_Mt, names_prefix = "S_") |>
-  mutate(g_hist = log(S_2024 / S_2023)) |>
+  left_join(power_carveout |> dplyr::select(material, region, sub_use, carve_Mt, carve_prev_Mt), by = c("material", "region", "sub_use")) |>
+  mutate(g_hist = log((S_2024 - dplyr::coalesce(carve_Mt, 0)) / (S_2023 - dplyr::coalesce(carve_prev_Mt, 0)))) |>
   filter(is.finite(g_hist))
 
 # Weight on model (Kaya) stock growth per YEARS_DSM: linear over STOCK_GROWTH_BLEND_YRS
