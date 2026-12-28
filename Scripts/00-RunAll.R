@@ -50,6 +50,7 @@ scripts <- c(
   "Scripts/04-Simulation/03-RunSimulations.R",
   "Scripts/04-Simulation/04-Diagnostics.R",
   "Scripts/04-Simulation/05-Decoupling.R",
+  "Scripts/04-Simulation/03c-RunRecoverySimulations.R", # extra runs for ExtFig10 (-> Results/MC_Recovery)
 
   # Stage 5: main figures and table (-> Figures/)
   "Scripts/05-Figures/Figure 1 - HistoricalTimeseries.R",
@@ -67,6 +68,7 @@ scripts <- c(
   "Scripts/05-Figures/Figure 5 - Historical - PrepareData.R",
   "Scripts/05-Figures/Figure 5 - Drivers.R",
   "Scripts/05-Figures/Table 1 - Results.R",
+  "Scripts/05-Figures/Manuscript_Numbers.R", # after the figure scripts: reads their prepared data
 
   # Stage 6: figures not produced above (-> Figures/Supporting-Figures, Figures/Ext-Data-Figures, Figures/<category>)
   "Scripts/05-Figures/Ext-Data-Figures/ExtFig01 - CumulativeIntensityCurve.R",

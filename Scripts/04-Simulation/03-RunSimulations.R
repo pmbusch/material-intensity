@@ -6,8 +6,10 @@
 ## Arguments (Rscript Scripts/04-Simulation/03-RunSimulations.R <matrix> <folder>):
 ##   1. input matrix of draws (default Parameters/Simulation/mc_input_matrix.csv)
 ##   2. output folder (default Results/MC)
-## Every other runner (03b-RunGroupSimulations.R) builds its own draws and calls
-## this script with these two arguments, so there is one copy of the model.
+## Every other runner (03b-RunGroupSimulations.R, 03c-RunRecoverySimulations.R)
+## builds its own draws and calls this script with these two arguments, so there
+## is one copy of the model. Optional column recovery_rate_forced (03c only): the
+## 2060 recycling and downcycling rate of every region, replacing the sampled one.
 ##
 ## Flow model:         biomass and fossil fuels, one equation: 2024 mass x
 ##                     population index x GDP-per-capita index x intensity index
@@ -823,6 +825,12 @@ make_recycling_traj <- function(recycling_now, G_col) {
     left_join(u_df, by = "run_id") |>
     left_join(recyc_conv_yr, by = "run_id") |>
     mutate(recycling_endpoint = recycling_endpoint(rate_now, u, G_central, G_max)) # Scripts/00-Functions/recycling_functions.R
+  # Runs of 03c-RunRecoverySimulations.R: the endpoint is the forced rate, in every region
+  if ("recovery_rate_forced" %in% names(mc_input_matrix)) {
+    ep <- ep |>
+      left_join(mc_input_matrix |> dplyr::select(run_id, recovery_rate_forced), by = "run_id") |>
+      mutate(recycling_endpoint = recovery_rate_forced)
+  }
   ep |>
     tidyr::crossing(year = YEARS_DSM) |>
     mutate(recycling_rate = path_constant_rate(anchor_2024, recycling_endpoint, year, recyc_convergence_yr)) |>

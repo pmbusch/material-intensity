@@ -3,7 +3,11 @@
 ##   X = share of end-of-life waste recovered (recycled / downcycled)
 ##       = (secondary + spilled) / waste = (waste - not recovered) / waste
 ##   Y = share of supply met by secondary material = secondary / (primary + secondary)
-## One observation = one MC run, global (summed over regions and end uses);
+## Runs: the forced-recovery runs of 03c-RunRecoverySimulations.R (Results/MC_Recovery):
+## the 2060 recycling and downcycling rate is set to 1%, 10%, ..., 100% in every
+## region, with the same draws of all other inputs at each level, so the X axis
+## is covered from 0 to 100% (the main runs never go below the 2024 rates).
+## One observation = one run, global (summed over regions and end uses);
 ## metals = Fe + Cu + Al + other non-Fe on pure-metal mass (*_Mt_pure; gold ore is a
 ## flow and is left out), so low-grade non-Fe ore
 ## does not dominate. Dashed diagonal Y = X: no stock growth (inflow = outflow,
@@ -21,8 +25,8 @@
 ##     region and reallocates it, so the realized per-end-use secondary share
 ##     would not reflect the end use's own waste. Minerals: only the end uses
 ##     that give and take downcycled material (buildings, civil, roads, power).
-## Medians: X binned in BIN_W steps, bins with >= MIN_N runs, line through each
-## bin's (median X, median Y).
+## Medians: one point per forced recovery level (column `bin`), levels with
+## >= MIN_N runs, line through each level's (median X, median Y).
 
 source("Scripts/00-Libraries.R", encoding = "UTF-8")
 source("Scripts/04-Simulation/00-Parameters.R", encoding = "UTF-8") # LIFETIME_SAMPLE_PARAMS, LIFETIME_MIN, POWER_LIFE_CLASSES
@@ -34,8 +38,7 @@ cat("=== S29 - Circularity vs stock growth ===\n\n")
 # Parameters ------------------------------------------------------------
 
 FIG_YEAR <- 2060L
-BIN_W <- 0.05 # X bin width for the median lines
-MIN_N <- 15 # minimum runs per bin
+MIN_N <- 15 # minimum runs per forced recovery level
 MAT_LEVELS <- c("Metal ores", "Non-metallic minerals")
 ROW_LEVELS <- c("All runs", "End use (own loop)") # rows drawn; lifetime / GDP / stock-intensity groupings are kept in RawData/ExtFig10_runs.csv only
 TERCILE_COLS <- c("#4B0055", "#00588B", "#009B95") # viridis-derived, low -> high
@@ -57,7 +60,7 @@ MINERAL_RECOVERY_USES <- c("Residential", "Non-residential", "Roads", "Civil eng
 
 # Load data -------------------------------------------------------------
 
-results_fy <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
+results_fy <- arrow::open_dataset("Results/MC_Recovery/mc_results.parquet") |>
   dplyr::filter(year == FIG_YEAR, material_group %in% STOCK_GROUPS) |>
   dplyr::select(
     run_id, region, material_group, material_key, ssp_label, ssp_lo, ssp_hi, ssp_share_lo, in_use_stock_Mt,
@@ -71,7 +74,7 @@ results_fy <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
     supply = primary_consumption_Mt_pure + secondary_supply_Mt_pure,
     end_use = dplyr::if_else(grepl("^Power", material_key), "Power sector", material_key)
   )
-mc_input_matrix <- readr::read_csv("Parameters/Simulation/mc_input_matrix.csv", show_col_types = FALSE)
+mc_input_matrix <- readr::read_csv("Parameters/Simulation/mc_input_matrix_recovery.csv", show_col_types = FALSE)
 ssp_drivers <- readr::read_csv("Parameters/IIASA-Trajectories/ssp_drivers.csv", show_col_types = FALSE)
 gdp_region_hist <- readr::read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE)
 
@@ -201,10 +204,10 @@ plot_long <- dplyr::bind_rows(
   )
 
 
-# Binned medians ----------------------------------------------------------
+# Medians by forced recovery level ------------------------------------------
 
 med_df <- plot_long |>
-  dplyr::mutate(bin = floor(pmin(x, 0.9999) / BIN_W)) |>
+  dplyr::left_join(mc_input_matrix |> dplyr::select(run_id, bin = recovery_rate_forced), by = "run_id") |>
   dplyr::group_by(material, row, group, col, bin) |>
   dplyr::summarise(
     n = dplyr::n(),
@@ -238,37 +241,6 @@ lab_df <- lab_df |>
   dplyr::left_join(life_central, by = "group") |>
   dplyr::mutate(group = dplyr::if_else(row == "End use (own loop)" & !is.na(life_txt), paste0(group, " (", life_txt, ")"), group))
 
-# On-line labels (end-use panels): text along each median line, rotated to its
-# slope; position along the line (hjust) and side (above / below) staggered so
-# neighbouring lines' labels don't collide
-EU_LABEL_POS <- tibble::tribble(
-  ~material, ~group, ~hj, ~above,
-  "Metal ores", "Packaging", 0.97, FALSE,
-  "Metal ores", "Durables", 0.5, TRUE,
-  "Metal ores", "Vehicles", 0.97, FALSE,
-  "Metal ores", "Machinery", 0.55, TRUE,
-  "Metal ores", "Power sector", 0.97, FALSE,
-  "Metal ores", "Non-residential", 0.98, FALSE,
-  "Metal ores", "Residential", 0.97, FALSE,
-  "Metal ores", "Civil engineering", 0.9, FALSE,
-  "Non-metallic minerals", "Roads", 0.9, TRUE,
-  "Non-metallic minerals", "Non-residential", 0.94, TRUE,
-  "Non-metallic minerals", "Power sector", 0.95, FALSE,
-  "Non-metallic minerals", "Residential", 0.97, FALSE,
-  "Non-metallic minerals", "Civil engineering", 0.9, FALSE
-)
-EU_DISPLAY <- c("Residential" = "Residential Bldg", "Non-residential" = "Non-residential Bldg")
-eu_line_df <- med_df |>
-  dplyr::filter(row == "End use (own loop)") |>
-  dplyr::mutate(material = as.character(material)) |>
-  dplyr::left_join(EU_LABEL_POS, by = c("material", "group")) |>
-  dplyr::left_join(life_central, by = "group") |>
-  dplyr::mutate(
-    hj = dplyr::coalesce(hj, 0.9),
-    vj = dplyr::if_else(dplyr::coalesce(above, TRUE), -0.35, 1.35),
-    label = paste0(dplyr::coalesce(unname(EU_DISPLAY[group]), group), dplyr::if_else(is.na(life_txt), "", paste0(" (", life_txt, ")")))
-  )
-
 # Panel titles (tag + material + row) and the no-growth reference
 # One figure row per material: (all runs, end use) side by side
 panel_levels <- paste0(
@@ -281,7 +253,6 @@ panel_key <- tidyr::expand_grid(material = factor(MAT_LEVELS, levels = MAT_LEVEL
 plot_long <- plot_long |> dplyr::left_join(panel_key, by = c("row", "material"))
 med_df <- med_df |> dplyr::left_join(panel_key, by = c("row", "material"))
 lab_df <- lab_df |> dplyr::left_join(panel_key, by = c("row", "material"))
-eu_line_df <- eu_line_df |> dplyr::left_join(panel_key |> dplyr::mutate(material = as.character(material)), by = c("row", "material"))
 
 cat("  Median (P25-P75) across runs, all runs:\n")
 print(as.data.frame(
@@ -310,7 +281,7 @@ for (k in seq_len(nrow(panel_key))) {
   pts_k <- plot_long |> dplyr::filter(panel == pk$panel, row == "All runs")
   med_k <- med_df |> dplyr::filter(panel == pk$panel)
   rib_k <- med_k |> dplyr::filter(row == "All runs")
-  eu_k <- eu_line_df |> dplyr::filter(panel == pk$panel)
+  eu_k <- lab_df |> dplyr::filter(panel == pk$panel, row == "End use (own loop)")
   # "No stock growth" lower on the diagonal and further above it in the metal end-use panel (clear of Packaging)
   nsg_metal_eu <- pk$material == "Metal ores" & pk$row == "End use (own loop)"
   nsg_xy <- dplyr::if_else(nsg_metal_eu, 0.375, 0.62)
@@ -333,11 +304,13 @@ for (k in seq_len(nrow(panel_key))) {
     # All-runs row: P2.5-P97.5 (95%) band of the median line, no run points (empty data elsewhere)
     geom_ribbon(data = rib_k, aes(x = x_med, ymin = y_p025, ymax = y_p975, fill = col, group = group), alpha = 0.25, colour = NA) +
     geom_line(data = med_k, aes(x = x_med, y = y_med, colour = col, group = group), linewidth = 0.6) +
-    # End-use panels: label along each line (text only; the line is drawn above)
-    geomtextpath::geom_textline(
+    # End-use panels: label right of each line's end, outside the panel, spread
+    # vertically (the lines fan out from the origin and several nearly coincide)
+    ggrepel::geom_text_repel(
       data = eu_k,
-      aes(x = x_med, y = y_med, label = label, colour = col, group = group, hjust = hj, vjust = vj),
-      text_only = TRUE, straight = TRUE, fontface = "bold", size = pb_annot_size("wide", 7)
+      aes(x = x_med, y = y_med, label = group, colour = col),
+      direction = "y", hjust = 0, nudge_x = 0.06, xlim = c(1.04, Inf), min.segment.length = 0, segment.size = 0.2,
+      box.padding = 0.08, point.padding = 0, seed = 1, fontface = "bold", size = pb_annot_size("wide", 7)
     ) +
     scale_colour_identity() +
     scale_fill_identity() +
@@ -349,15 +322,15 @@ for (k in seq_len(nrow(panel_key))) {
     theme(
       plot.title.position = "panel", # aligned with the panel, clear of the y-axis title
       plot.title = element_text(hjust = 0),
-      plot.margin = margin(t = 4, r = 4, b = 6, l = 4, unit = "pt")
+      plot.margin = margin(t = 4, r = dplyr::if_else(pk$row == "All runs", 4, 100), b = 6, l = 4, unit = "pt") # r: room for the end-use labels
     )
 }
 
 patchwork::wrap_plots(p_list, ncol = 2)
 
 # Main Figure 4 (was SI S29)
-ggsave("Figures/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 15.5, height = 15.5, bg = "white")
-ggsave("Figures/SVG/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.svg", ggplot2::last_plot(), units = "cm", width = 15.5, height = 15.5, bg = "transparent")
+ggsave("Figures/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 18, height = 15.5, bg = "white")
+ggsave("Figures/SVG/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.svg", ggplot2::last_plot(), units = "cm", width = 18, height = 15.5, bg = "transparent")
 group_svg_layers("Figures/SVG/Ext-Data-Figures/ExtFig10_CircularityStockGrowth.svg") # fast now: no per-run points
 
 
