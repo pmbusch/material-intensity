@@ -3215,6 +3215,60 @@ for (ps in panel_sets) {
   cat("  Saved:", paste0(ps$prefix, "{", paste(names(ps$panels), collapse = ","), "}.csv"), "\n")
 }
 
+# Zero-growth thresholds and growth at the star -------------------------------
+## Main panels, from each panel's fitted surface (the GAM behind its contours).
+## Panels a/b: y-value where the surface crosses 0% growth, at the minimum, median
+## and maximum GDP growth of the runs (NA = no crossing inside the plotted y range;
+## the lowest crossing if there is more than one, n_crossings counts them).
+## All four panels: fitted growth at the star, clipped to the range of the runs as
+## the drawn surface; inside_runs = FALSE when the star lies outside the runs'
+## range of x or y (an extrapolation).
+thr_panels <- list(
+  a = list(gam = gam_a, df = panel_a_contour_df, z_rng = z_obs_rng_a, y_rng = y_disp_rng_a, star = "a", material = "Biomass", y_unit = "kg/person"),
+  b = list(gam = gam_b, df = panel_b_contour_df, z_rng = z_obs_rng_b, y_rng = y_disp_rng_b, star = "b", material = "Fossil fuels", y_unit = "MJ/$"),
+  c = list(gam = gam_metals_int, df = panel_metals_int_contour_df, z_rng = z_obs_rng_metals_int, star = "metals_int", material = "Metal ores", y_unit = "kg metal stock/$"),
+  d = list(gam = gam_nonmet_int, df = panel_nonmet_int_contour_df, z_rng = z_obs_rng_nonmet_int, star = "nonmet_int", material = "Non-metallic minerals", y_unit = "kg stock/$")
+)
+thr_rows <- list()
+for (tg in names(thr_panels)) {
+  tp <- thr_panels[[tg]]
+  star_tp <- star_df |> dplyr::filter(panel == tp$star)
+  thr_rows[[paste(tg, "star")]] <- tibble::tibble(
+    panel = tg, material = tp$material, y_unit = tp$y_unit,
+    point = "star", gdp_growth = star_tp$x_var, y_value = star_tp$y_var,
+    growth = pmin(pmax(as.numeric(predict(tp$gam, newdata = star_tp)), tp$z_rng[1]), tp$z_rng[2]),
+    inside_runs = star_tp$x_var >= min(tp$df$x_var) & star_tp$x_var <= max(tp$df$x_var) & star_tp$y_var >= min(tp$df$y_var) & star_tp$y_var <= max(tp$df$y_var)
+  )
+  if (tg %in% c("a", "b")) {
+    zero_grid <- expand.grid(
+      x_var = c(min(tp$df$x_var), median(tp$df$x_var), max(tp$df$x_var)),
+      y_var = seq(tp$y_rng[1], tp$y_rng[2], length.out = 2001)
+    )
+    zero_grid$z_var <- as.numeric(predict(tp$gam, newdata = zero_grid))
+    thr_rows[[paste(tg, "zero")]] <- zero_grid |>
+      dplyr::arrange(x_var, y_var) |>
+      dplyr::group_by(gdp_growth = x_var) |>
+      dplyr::summarise(
+        n_crossings = sum(diff(sign(z_var)) != 0),
+        i = which(diff(sign(z_var)) != 0)[1],
+        y_value = y_var[i] - z_var[i] * (y_var[i + 1] - y_var[i]) / (z_var[i + 1] - z_var[i]),
+        .groups = "drop"
+      ) |>
+      dplyr::transmute(
+        panel = tg, material = tp$material, y_unit = tp$y_unit,
+        point = paste("0% growth line at", c("minimum", "median", "maximum"), "GDP growth"),
+        gdp_growth, y_value, growth = dplyr::if_else(is.na(y_value), NA_real_, 0), n_crossings,
+        inside_runs = y_value >= min(tp$df$y_var) & y_value <= max(tp$df$y_var)
+      )
+  }
+}
+fig3_thresholds <- dplyr::bind_rows(thr_rows) |>
+  dplyr::select(panel, material, point, gdp_growth, y_value, y_unit, growth, n_crossings, inside_runs)
+cat("\n  Zero-growth thresholds (panels a, b) and fitted growth at the star (growth and GDP growth as fractions per year):\n")
+print(as.data.frame(fig3_thresholds |> dplyr::mutate(dplyr::across(c(gdp_growth, growth), \(x) round(x, 4)), y_value = signif(y_value, 4))))
+readr::write_csv(fig3_thresholds, paste0(panel_sets[[1]]$prefix, "_thresholds.csv"))
+cat("  Saved:", paste0(panel_sets[[1]]$prefix, "_thresholds.csv"), "\n")
+
 cat("=== Figure 3 (contour version) done ===\n")
 
 # EoF
