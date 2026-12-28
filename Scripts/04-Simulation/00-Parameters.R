@@ -230,7 +230,7 @@ POWER_CARVEOUT_SUB_USE <- "civil_engineering"
 # Ratio form (anchor x scenario GW/GDP ratio) = scenario path x calibration
 # factor (anchor / scenario's own 2025 GW). Tiny scenario bases blow this up
 # (e.g. 0.07 GW anchor / 3e-7 GW base), so outside [1/X, X] the scenario's own
-# level is used instead -- same threshold (5) as 08-summary_ratio.R's tiny-base fix.
+# level is used instead.
 POWER_CALIB_MAX <- 5
 # Report (not drop) 2025->2030 world capacity jumps above this ratio
 POWER_JUMP_REPORT <- 1.5

@@ -79,7 +79,6 @@ Capacity follows real ScenarioMIP scenarios of one reference model, not a rule:
      - level form: I(t) × scenario 2025 GDP. Used when the anchor or I(2025) is zero, or when anchor / the scenario's own 2025 GW is outside [1/5, 5].
 4. **Fossil index** per scenario × region = Σ over coal/gas/oil of 2024 energy share × the scenario's 2060/2025 extraction-per-GDP ratio.
    - Energy shares come from UNEP DMC × energy density.
-   - R10 cells replaced by World in `08-summary_ratio.R` use the scenario's World ratio.
    - World index = regional indices weighted by 2024 fossil energy.
    - Prints the index range of scenarios against the range implied by the sampling bounds.
 5. **Warming**: 2060 median global surface temperature of each scenario (MAGICC).

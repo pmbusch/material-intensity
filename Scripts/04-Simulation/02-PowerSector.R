@@ -27,8 +27,7 @@
 ## their 2025 material is carved out of vehicles_group.
 ##
 ## Fossil index per scenario x region = sum over coal/gas/oil of 2024 energy share
-## x scenario 2060/2025 primary-energy/GDP ratio (R10 -> region GDP-weighted; R10 cells
-## that 08-summary_ratio.R replaced by World use the scenario's World ratio).
+## x scenario 2060/2025 primary-energy/GDP ratio (R10 -> region GDP-weighted).
 ## World index = regional indices weighted by 2024 regional fossil energy.
 ##
 ## Outputs (Parameters/Simulation/):
@@ -451,11 +450,6 @@ print(
     as.data.frame()
 )
 
-# R10 cells replaced by the World range in the bounds -> scenario's own World ratio
-world_sub_cells <- readr::read_csv("Parameters/IIASA-Trajectories/summary_ratio_2060_2025.csv", show_col_types = FALSE) |>
-  dplyr::filter(Variable %in% FOSSIL_VARS, stringr::str_detect(dplyr::coalesce(Fix, ""), "world_substituted")) |>
-  dplyr::transmute(fuel = names(FOSSIL_VARS)[match(Variable, FOSSIL_VARS)], region = Region, ssp = SSP, world_sub = TRUE)
-
 scen_ratio_world <- fossil_scen_ratio |>
   dplyr::filter(region == "World") |>
   dplyr::inner_join(scen_set |> dplyr::select(model, family, ssp, scen_id), by = c("model", "family", "ssp")) |>
@@ -464,9 +458,6 @@ scen_ratio_world <- fossil_scen_ratio |>
 scen_ratio_region <- fossil_scen_ratio |>
   dplyr::filter(region != "World") |>
   dplyr::inner_join(scen_set |> dplyr::select(model, family, ssp, scen_id), by = c("model", "family", "ssp")) |>
-  dplyr::left_join(world_sub_cells, by = c("fuel", "region", "ssp")) |>
-  dplyr::left_join(scen_ratio_world, by = c("scen_id", "fuel")) |>
-  dplyr::mutate(ratio = dplyr::if_else(dplyr::coalesce(world_sub, FALSE) & !is.na(ratio_world), ratio_world, ratio)) |>
   dplyr::select(scen_id, ssp, r10 = region, fuel, ratio) |>
   dplyr::inner_join(r10w |> dplyr::select(region, r10, weight), by = "r10", relationship = "many-to-many") |>
   dplyr::group_by(scen_id, ssp, region, fuel) |>

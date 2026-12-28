@@ -196,7 +196,7 @@ SSP_COLORS <- c("SSP1" = "#2d7d46", "SSP2" = "#8db84e", "SSP3" = "#e8a628", "SSP
 # SSP4 EXCLUDED: ScenarioMIP has a single IIASA run for SSP4 (one model, one
 # scenario) -> no valid min-max intensity-ratio range. To re-include it, add
 # "SSP4" back here; its flow bounds then fall back to SSP2's (08-summary_ratio.R
-# Fix 2). Raw ScenarioMIP exploration figures (03-SSP Trajectories) still show SSP4.
+# Step 3). Raw ScenarioMIP exploration figures (03-SSP Trajectories) still show SSP4.
 SSP_SAMPLED <- c("SSP1", "SSP2", "SSP3", "SSP5")
 
 # ── Decoupling classification (4 levels) ──────────────────────────────────────

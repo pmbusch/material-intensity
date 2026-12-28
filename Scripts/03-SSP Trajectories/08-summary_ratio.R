@@ -10,24 +10,19 @@
 ## so it stays consistent with the per-panel tables in 04-07 (those
 ## tables keep showing the RAW, unfixed ratios).
 ##
-## Two fixes applied to the summary (raw values kept in Min_raw/Max_raw, every
+## One fix applied to the summary (raw values kept in Min_raw/Max_raw, every
 ## touched cell marked in the Fix column):
-##   1. Tiny-base blow-ups: a regional cell whose Max ratio > THRESHOLD (5)
-##      -- typically a near-zero 2025 value (e.g. Pacific OECD coal) -- has
-##      its Min/Median/Max/CI90 replaced by the World cell of the same Variable x SSP
-##      ("world_substituted"). A World cell itself > THRESHOLD is only flagged
-##      ("world_above_threshold") and reported in the console.
-##   2. SSP4 has a single run (one model, one scenario): its Min/Median/Max/CI90 are
-##      borrowed from the SSP2 cell of the same Variable x Region, AFTER fix 1
-##      ("ssp2_bounds"). N keeps SSP4's own run count.
+##   SSP4 has a single run (one model, one scenario): its Min/Median/Max/CI90 are
+##   borrowed from the SSP2 cell of the same Variable x Region ("ssp2_bounds").
+##   N keeps SSP4's own run count.
 ##
-## Figure: horizontal min-max range bars of the fixed ratio for a selected set
+## Figure: horizontal min-max range bars of the ratio for a selected set
 ## of /GDP variables, one panel per variable (4x2 grid, common x scale); y axis
 ## = SSP, each a tight cluster (World = thick black bar, then R10 regions as
 ## thin coloured bars). Regions labelled directly in the roundwood SSP3 cluster.
 ##
 ## The per-capita biomass metrics are also summarised pooled over all SSPs, by
-## region (N, Min, Median, Max, P05, P95; fix 1 applied): the bounds 01-Sampling.R uses
+## region (N, Min, Median, Max, P05, P95): the bounds 01-Sampling.R uses
 ## for biomass. Runs with a negative end value are dropped everywhere.
 ##
 ## Input:  Parameters/IIASA-Trajectories/metrics_levels_raw.csv, metric_units.csv (from 03)
@@ -41,7 +36,6 @@ source("Scripts/00-Libraries.R", encoding = "UTF-8")
 library(patchwork)
 
 RATIO_BASE_YEAR <- 2025L # reference year for all ratio/index calcs (2020 excluded: an anomalous year)
-THRESHOLD <- 5 # regional Max ratio above this -> replaced by the World cell (was 10)
 OUT_DIR <- "Parameters/IIASA-Trajectories"
 FIG_DIR <- "Figures/Inputs/IIASA/Trajectories/GDP/SummaryRatio"
 FIG_DIR_SVG <- "Figures/Inputs/IIASA/SVG/Trajectories/GDP/SummaryRatio"
@@ -61,7 +55,7 @@ END_YEAR <- max(metrics_levels_raw$year) # FORECAST_END, read off the data itsel
 GDP_METRICS <- metric_units$metric[str_ends(metric_units$metric, "_gdp")]
 # Biomass does not scale with GDP: its ratios are also summarised per capita
 PC_METRICS <- c("agri_crops_pc", "agri_livestock_pc", "forestry_production_pc")
-GDP_METRICS <- c(GDP_METRICS, PC_METRICS) # same ratio, min-max and fixes below
+GDP_METRICS <- c(GDP_METRICS, PC_METRICS) # same ratio, min-max and fix below
 cat("  /GDP metrics:", length(GDP_METRICS) - length(PC_METRICS), "| per-capita biomass metrics:", length(PC_METRICS), "\n")
 
 
@@ -92,69 +86,22 @@ summary_raw <- ratio_runs %>%
   ) %>%
   mutate(Min_raw = Min, Max_raw = Max)
 
-cat("  Cells:", nrow(summary_raw), "| regional cells with Max >", THRESHOLD, ":",
-    sum(summary_raw$region != "World" & summary_raw$Max > THRESHOLD), "\n")
+cat("  Cells:", nrow(summary_raw), "\n")
 
 
-# Step 3: Fix 1 -- regional Max > THRESHOLD -> World cell (same Variable x SSP)
+# Step 3: SSP4 (single run) borrows SSP2 bounds (same Variable x Region) --------
 
-cat("\nSTEP 3: Replace regional cells with Max ratio >", THRESHOLD, "by the World cell\n")
+cat("\nSTEP 3: SSP4 <- SSP2 bounds\n")
 
-world_cells <- summary_raw %>%
-  filter(region == "World") %>%
-  dplyr::select(metric, ssp, W_Min = Min, W_Median = Median, W_Max = Max, W_CI90_Lo = CI90_Lo, W_CI90_Hi = CI90_Hi)
+ssp2_cells <- summary_raw %>%
+  filter(ssp == "SSP2") %>%
+  dplyr::select(metric, region, S2_Min = Min, S2_Median = Median, S2_Max = Max, S2_CI90_Lo = CI90_Lo, S2_CI90_Hi = CI90_Hi)
 
 summary_fix <- summary_raw %>%
-  left_join(world_cells, by = c("metric", "ssp")) %>%
-  mutate(
-    sub_world = region != "World" & Max > THRESHOLD & !is.na(W_Max),
-    Fix = case_when(
-      sub_world & W_Max > THRESHOLD ~ "world_substituted; world_above_threshold",
-      sub_world ~ "world_substituted",
-      region != "World" & Max > THRESHOLD ~ "above_threshold_no_world_cell",
-      region == "World" & Max > THRESHOLD ~ "world_above_threshold",
-      TRUE ~ NA_character_
-    ),
-    Min = if_else(sub_world, W_Min, Min),
-    Median = if_else(sub_world, W_Median, Median),
-    Max = if_else(sub_world, W_Max, Max),
-    CI90_Lo = if_else(sub_world, W_CI90_Lo, CI90_Lo),
-    CI90_Hi = if_else(sub_world, W_CI90_Hi, CI90_Hi)
-  ) %>%
-  dplyr::select(-starts_with("W_"), -sub_world)
-
-cat("  Substituted cells:", sum(str_detect(summary_fix$Fix, "world_substituted"), na.rm = TRUE), "\n")
-print(
-  summary_fix %>% filter(str_detect(Fix, "world_substituted")) %>%
-    dplyr::select(metric, region, ssp, N, Max_raw, Max) %>% as.data.frame()
-)
-
-world_flag <- summary_fix %>% filter(region == "World", Max > THRESHOLD)
-if (nrow(world_flag) > 0) {
-  cat("\n[FLAG] World cells with Max ratio >", THRESHOLD, "(NOT replaced -- please review):\n")
-  print(world_flag %>% dplyr::select(metric, ssp, N, Min, Max) %>% as.data.frame())
-} else {
-  cat("  No World cell above", THRESHOLD, "\n")
-}
-
-
-# Step 4: Fix 2 -- SSP4 (single run) borrows SSP2 bounds (same Variable x Region)
-
-cat("\nSTEP 4: SSP4 <- SSP2 bounds\n")
-
-ssp2_cells <- summary_fix %>%
-  filter(ssp == "SSP2") %>%
-  dplyr::select(metric, region, S2_Min = Min, S2_Median = Median, S2_Max = Max, S2_CI90_Lo = CI90_Lo, S2_CI90_Hi = CI90_Hi, S2_Fix = Fix)
-
-summary_fix <- summary_fix %>%
   left_join(ssp2_cells, by = c("metric", "region")) %>%
   mutate(
     borrow = ssp == "SSP4" & !is.na(S2_Max),
-    Fix = case_when(
-      borrow & !is.na(S2_Fix) ~ paste0("ssp2_bounds (SSP2: ", S2_Fix, ")"),
-      borrow ~ "ssp2_bounds",
-      TRUE ~ Fix
-    ),
+    Fix = if_else(borrow, "ssp2_bounds", NA_character_),
     Min = if_else(borrow, S2_Min, Min),
     Median = if_else(borrow, S2_Median, Median),
     Max = if_else(borrow, S2_Max, Max),
@@ -173,12 +120,11 @@ write_csv(summary_ratio, summary_file)
 cat("  Saved", summary_file, "(", nrow(summary_ratio), "rows )\n")
 
 
-# Step 4b: Per-capita biomass metrics pooled over all SSPs ------------------------
+# Step 4: Per-capita biomass metrics pooled over all SSPs -------------------------
 # Biomass use per person barely responds to income across scenarios, so its
 # bounds are pooled over SSPs and sampled independently of GDP (01-Sampling.R).
-# Same rule as Step 3: a regional cell with Max > THRESHOLD takes the World cell.
 
-cat("\nSTEP 4b: Per-capita biomass ratios pooled over SSPs\n")
+cat("\nSTEP 4: Per-capita biomass ratios pooled over SSPs\n")
 
 summary_pc_pooled <- ratio_runs %>%
   filter(metric %in% PC_METRICS) %>%
@@ -189,26 +135,10 @@ summary_pc_pooled <- ratio_runs %>%
     P05 = quantile(rel, 0.05, names = FALSE), P95 = quantile(rel, 0.95, names = FALSE),
     .groups = "drop"
   ) %>%
-  mutate(Min_raw = Min, Max_raw = Max)
-
-summary_pc_pooled <- summary_pc_pooled %>%
-  left_join(
-    summary_pc_pooled %>% filter(region == "World") %>% dplyr::select(metric, W_Min = Min, W_Median = Median, W_Max = Max, W_P05 = P05, W_P95 = P95),
-    by = "metric"
-  ) %>%
-  mutate(
-    sub_world = region != "World" & Max > THRESHOLD,
-    Fix = if_else(sub_world, "world_substituted", NA_character_),
-    Min = if_else(sub_world, W_Min, Min),
-    Median = if_else(sub_world, W_Median, Median),
-    Max = if_else(sub_world, W_Max, Max),
-    P05 = if_else(sub_world, W_P05, P05),
-    P95 = if_else(sub_world, W_P95, P95)
-  ) %>%
-  transmute(Variable = metric, Region = region, N, Min, Median, Max, P05, P95, Min_raw, Max_raw, Fix) %>%
+  transmute(Variable = metric, Region = region, N, Min, Median, Max, P05, P95) %>%
   arrange(Variable, Region)
 
-print(summary_pc_pooled %>% mutate(across(c(Min, Max, P05, P95, Min_raw, Max_raw), \(x) round(x, 2))) %>% as.data.frame())
+print(summary_pc_pooled %>% mutate(across(c(Min, Max, P05, P95), \(x) round(x, 2))) %>% as.data.frame())
 pooled_file <- file.path(OUT_DIR, paste0("summary_ratio_pc_pooled_", END_YEAR, "_", RATIO_BASE_YEAR, ".csv"))
 write_csv(summary_pc_pooled, pooled_file)
 cat("  Saved", pooled_file, "(", nrow(summary_pc_pooled), "rows )\n")
@@ -293,8 +223,7 @@ fig_region_labels <- fig_data %>%
   )
 
 # Representative run per SSP: IIASA marker scenario; SSP2 has 3 markers -> keep
-# the Medium one; SSP4 has no marker -> its single run. Cells substituted by the
-# World range (tiny-base blow-ups) get no marker.
+# the Medium one; SSP4 has no marker -> its single run.
 MARKER_FAMILY_SSP2 <- "Medium"
 
 fig_marker <- metrics_levels_raw %>%
@@ -307,7 +236,6 @@ fig_marker <- metrics_levels_raw %>%
   mutate(rel = .data[[paste0("v", END_YEAR)]] / .data[[paste0("v", RATIO_BASE_YEAR)]]) %>%
   filter(.data[[paste0("v", RATIO_BASE_YEAR)]] > 0) %>%
   inner_join(fig_data, by = c("metric" = "Variable", "region" = "Region", "ssp" = "SSP")) %>%
-  filter(!str_detect(coalesce(Fix, ""), "world_substituted")) %>%
   mutate(pt_size = if_else(is_world, 1.6, 1.0))
 
 X_MAX <- 4 # fixed zoom via coord_cartesian: bars beyond it are clipped, not dropped
@@ -362,7 +290,7 @@ fig_ratio <- patchwork::wrap_plots(plots_ratio, ncol = 2, nrow = 4) +
   patchwork::plot_annotation(
     caption = paste0(
       "Bars: min–max of the per-run ratio.\n",
-      "Open circles: marker scenario (SSP2: ", MARKER_FAMILY_SSP2, " marker). Regional cells with max > ", THRESHOLD, " use the World range."
+      "Open circles: marker scenario (SSP2: ", MARKER_FAMILY_SSP2, " marker)."
     ),
     theme = theme_pb_wide() + theme(plot.caption = element_text(size = 7, hjust = 0, colour = "#666666"))
   )

@@ -142,7 +142,7 @@ FLOW_GROUP <- c(
   "grazed_biomass" = "biomass"
 )
 
-# Fixed (post-fix) Min/Max of the 2060/2025 ratio per R10 region (08-summary_ratio.R).
+# Min/Median/Max of the 2060/2025 ratio per R10 region (08-summary_ratio.R).
 # Fossil fuels: per SSP, only sampled SSPs (SSP_SAMPLED, 00-CommonParameters.R;
 # SSP4 excluded -- if re-added, its rows already carry SSP2 bounds).
 # Biomass: pooled over SSPs. 5th/95th percentiles kept for the report below.

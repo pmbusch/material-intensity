@@ -65,10 +65,9 @@ Exploratory figures with a shared design: every run is a line coloured by SSP (m
 ## `08-summary_ratio.R`: intensity ratio bounds (sampling input)
 
 1. For every per-GDP metric, region and SSP: per-run ratio = value 2060 / value 2025 (runs with a 2025 value ≤ 0 are dropped). Summarised as N, min, max and 5th-95th percentile.
-2. **Fix 1 (very small 2025 values)**: a regional cell with max ratio above 5 takes the World cell of the same variable × SSP. World cells above 5 are only flagged.
-3. **Fix 2 (SSP4)**: SSP4 has a single run, so it takes the SSP2 bounds of the same variable × region.
-4. Raw min/max and the applied fix are kept in the output.
-5. Figure S08: min-max bars of the fixed ratio for 8 variables. Rows are SSPs; World and R10 regions are sorted by GDP per capita; open circles mark the marker run.
+2. **Fix (SSP4)**: SSP4 has a single run, so it takes the SSP2 bounds of the same variable × region.
+3. Raw min/max and the applied fix are kept in the output.
+4. Figure S08: min-max bars of the ratio for 8 variables. Rows are SSPs; World and R10 regions are sorted by GDP per capita; open circles mark the marker run.
 
 - **Inputs**: `Parameters/IIASA-Trajectories/metrics_levels_raw.csv`, `metric_units.csv`.
 - **Outputs**: `Parameters/IIASA-Trajectories/summary_ratio_2060_2025.csv` (Variable, Region, SSP, N, Min, Max, CI90_Lo, CI90_Hi, Min_raw, Max_raw, Fix); figure S08.
@@ -80,7 +79,6 @@ Exploratory figures with a shared design: every run is a line coloured by SSP (m
 - It turns them into model-region bounds: the GDP-weighted mean of the R10 min and of the R10 max (see 04-Simulation).
 - In each run, a draw u gives ratio = min + u × (max − min). The run's intensity moves from its 2024 value to 2024 intensity × ratio by the run's target year (sampled, central 2050), then stays flat to 2060.
 - Note: the ratio is defined as 2060/2025 but applied to the 2024 intensity, reached at the target year.
-- `04-Simulation/02-PowerSector.R` uses the `Fix` column (cells that took the World ratio).
 - `05-Figures/Figure 4 - Climate - PrepareData.R` uses the World rows.
 
 ## `09-climate_figures.R`: ScenarioMIP climate outcomes
