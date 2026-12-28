@@ -2,16 +2,19 @@
 ## Run "Figure 5 - Sensitivity - PrepareData.R" and "Figure 4 - Climate - PrepareData.R"
 ## first: the script stops if their outputs are older than Results/MC/mc_results.parquet.
 ## Runs assigned to their SSP label (closest world GDP/cap growth); SSP4 is not sampled by the MC (SSP_SAMPLED).
-##   Fig4 - Climate, one column, three panels:
-##     a) material vs. GDP growth (Figure5_Scatter.csv), margins: material density
-##        (top), GDP histogram (right)
+##   Fig4 - Climate, two columns, two panels side by side:
+##     a) material vs. GDP growth, GROWTH_START-FIG_END (Figure5_Scatter.csv),
+##        margins: material density (top), GDP histogram (right)
 ##     (a and b: filled 33%/66% HDR contours + median run per SSP, no points)
 ##     b) cumulative material use vs. the run's cumulative fossil CO2 (bottom axis)
 ##        and the 2060 median warming it implies (top axis; straight-line fit across
 ##        ScenarioMIP scenarios, Figure 4 - Climate - PrepareData.R): 33%/66% HDR
 ##        contours; grey = outside the scenarios' range of cumulative fossil CO2
-##     c) cumulative material composition per SSP
-## Dashed lines: 1.5 °C / 2 °C (Paris), and FIG_START annual use held constant.
+##   Also: SI S14 (cumulative material composition per SSP) and Extended Data
+##   Figure 6 (panel b by material group).
+## Cumulative totals: FIG_START-FIG_END (2025-2060). Growth rates: from the base
+## year GROWTH_START (2024).
+## Dashed lines: 1.5 °C / 2 °C (Paris), and GROWTH_START annual use held constant.
 ## Deprecated Ridge / Histogram / Even versions: Scripts/05-Figures/Deprecated/.
 
 source("Scripts/00-Libraries.R", encoding = "UTF-8")
@@ -24,11 +27,12 @@ cat("=== Figure 4 - Climate ===\n\n")
 
 # Parameters ------------------------------------------------------------
 
-FIG_START <- 2025L
+FIG_START <- 2025L # first year of the cumulative totals
 FIG_END <- FORECAST_END # 2060 (Scripts/00-CommonParameters.R)
 N_YEARS <- FIG_END - FIG_START + 1L # 36 yr, both ends inclusive
+GROWTH_START <- 2024L # base year of the growth rates and of the fixed-consumption line
 PARIS_LEVELS <- c(1.5, 2.0) # °C above 1850-1900
-GROWTH_RATE <- 0.02 # reference line: FIG_START annual use growing 2%/yr
+GROWTH_RATE <- 0.02 # reference line: GROWTH_START annual use growing 2%/yr
 
 TEMP_TITLE <- paste0("Temperature change ", FIG_END, " (vs. 1850–1900)")
 
@@ -78,15 +82,15 @@ cum_mat <- mc_annual |>
   dplyr::mutate(total_Gt = sum(cum_Gt), share = cum_Gt / total_Gt) |>
   dplyr::ungroup()
 
-# Today's use held constant: median FIG_START annual total across runs x N_YEARS
-today_annual <- mc_annual |>
-  dplyr::filter(year == FIG_START) |>
-  dplyr::group_by(run_id) |>
-  dplyr::summarise(total_Mt = sum(mass_Mt), .groups = "drop")
-today_const_Gt <- median(today_annual$total_Mt) * N_YEARS / 1e3
+# Base-year use held constant: GROWTH_START annual use (the same in every run,
+# mc_state_2024.csv) x N_YEARS
+today_mat <- readr::read_csv("Results/MC/mc_state_2024.csv", show_col_types = FALSE) |>
+  dplyr::group_by(material = unname(MATERIAL_MAP[material_group])) |>
+  dplyr::summarise(mass_Mt = sum(primary_consumption_Mt), .groups = "drop")
+today_const_Gt <- sum(today_mat$mass_Mt) * N_YEARS / 1e3
 
-# Same FIG_START level growing GROWTH_RATE per year: geometric sum over N_YEARS
-growth_Gt <- median(today_annual$total_Mt) * ((1 + GROWTH_RATE)^N_YEARS - 1) / GROWTH_RATE / 1e3
+# Same GROWTH_START level growing GROWTH_RATE per year: geometric sum over FIG_START-FIG_END
+growth_Gt <- sum(today_mat$mass_Mt) * (1 + GROWTH_RATE) * ((1 + GROWTH_RATE)^N_YEARS - 1) / GROWTH_RATE / 1e3
 
 VLINES <- tibble::tibble(
   x = c(today_const_Gt, growth_Gt),
@@ -112,8 +116,8 @@ stopifnot(nrow(mapped_df) == nrow(totals_df))
 
 X_LIM_MAP <- c(floor(min(mapped_df$total_Gt) / 500) * 500, ceiling((max(mapped_df$total_Gt) + 1300) / 500) * 500) # right room for the inset
 
-# Single reference line: FIG_START use held constant
-VLINES_MAP <- VLINES[1, ] |> dplyr::mutate(label = paste0("Fixed ", FIG_START, " consumption"))
+# Single reference line: GROWTH_START use held constant
+VLINES_MAP <- VLINES[1, ] |> dplyr::mutate(label = paste0("Fixed ", GROWTH_START, " consumption"))
 
 # Warming range of the runs, with a small pad (not rounded to 0.25, so the axis
 # ends just above the highest value)
@@ -296,7 +300,7 @@ p4v2_a_main <- ggplot(scatter_df, aes(x = gdp_cagr, y = mat_cagr)) +
       ifelse(abs(pct - round(pct)) < 1e-6, paste0(round(pct), "%"), "")
     }
   ) +
-  labs(x = paste0("GDP annual growth ", FIG_START, "–", FIG_END), y = paste0("Material consumption\nannual growth ", FIG_START, "–", FIG_END)) +
+  labs(x = paste0("GDP annual growth ", GROWTH_START, "–", FIG_END), y = paste0("Material consumption\nannual growth ", GROWTH_START, "–", FIG_END)) +
   guides(x.sec = "axis", y.sec = "axis") + # tick marks repeated on the top and right sides (inward, no labels)
   theme_pb_small() +
   theme(axis.text.x.top = element_blank(), axis.text.y.right = element_blank(), axis.ticks.length.x.top = grid::unit(-2, "pt"), axis.ticks.length.y.right = grid::unit(-2, "pt"), plot.margin = margin(t = 0, r = 0, b = 4, l = 4, unit = "pt"))
@@ -401,7 +405,7 @@ p4v2_b_top <- ggplot(mapped_df, aes(x = t_med)) +
   theme(plot.title = theme_pb_small()$plot.title, axis.text.x = theme_pb_small()$axis.text, plot.margin = margin(t = 2, r = 0, b = 0, l = 4, unit = "pt"))
 
 # Right margin: cumulative material use density (count-scaled, end drop lines);
-# the fixed-2025-consumption line continues from the panel
+# the fixed-2024-consumption line continues from the panel
 p4v2_b_right <- ggplot(marg_b, aes(x = x, y = y, colour = ssp)) +
   geom_line(linewidth = 0.4) +
   geom_segment(data = marg_b_ends, aes(xend = x, yend = 0), linewidth = 0.4) +
@@ -440,7 +444,7 @@ dir.create("Figures/Ext-Data-Figures/RawData/", showWarnings = FALSE, recursive 
 print(comp_df |> dplyr::select(ssp, material, share) |> tidyr::pivot_wider(names_from = material, values_from = share))
 
 
-# SI S24: cumulative material composition per SSP (former Figure 4 panel c) ------
+# SI S14: cumulative material composition per SSP (objects still named s24) ------
 # One panel per material group (columns), one bar per SSP (rows): pooled share
 # of FIG_START-FIG_END cumulative use (= former panel c); whisker below each bar =
 # 95% range (2.5th-97.5th percentile) of the per-run share within that SSP.
@@ -493,7 +497,7 @@ group_svg_layers("Figures/SVG/Supporting-Figures/S14_MaterialShare_SSP.svg")
 readr::write_csv(s24_df |> dplyr::select(ssp, material, share, q_lo, q_hi), "Figures/Supporting-Figures/RawData/S14_MaterialShare_SSP.csv")
 print(s24_df |> dplyr::select(ssp, material, share, q_lo, q_hi) |> dplyr::mutate(dplyr::across(c(share, q_lo, q_hi), \(v) round(100 * v, 1))) |> as.data.frame())
 
-# SI S39: Figure 4 panel b by material group ------------------------------------
+# Extended Data Figure 6: Figure 4 panel b by material group (objects still named s39) ----
 # One panel per material group (2x2): cumulative FIG_START-FIG_END use of the group
 # vs. the run's 2060 median warming (t_med is the whole run's, same in every panel).
 # Same 33%/66% HDR contours, median dot, top use density and right temperature
@@ -505,14 +509,9 @@ S39_BOX_CM <- 5.6 # side of each main panel
 Y_LIM_S39 <- map_ylim$t_med
 Y_BREAKS_S39 <- seq(ceiling(Y_LIM_S39[1] * 5) / 5, floor(Y_LIM_S39[2] * 5) / 5, by = 0.2)
 
-# Fixed FIG_START use per group: median FIG_START annual use across runs x N_YEARS
-today_mat_Gt <- mc_annual |>
-  dplyr::filter(year == FIG_START) |>
-  dplyr::group_by(run_id, material) |>
-  dplyr::summarise(mass_Mt = sum(mass_Mt), .groups = "drop") |>
-  dplyr::group_by(material) |>
-  dplyr::summarise(x = median(mass_Mt) * N_YEARS / 1e3, .groups = "drop") |>
-  dplyr::mutate(label = paste0("Fixed ", FIG_START, " consumption"))
+# Fixed GROWTH_START use per group: GROWTH_START annual use x N_YEARS
+today_mat_Gt <- today_mat |>
+  dplyr::transmute(material, x = mass_Mt * N_YEARS / 1e3, label = paste0("Fixed ", GROWTH_START, " consumption"))
 
 s39_df <- cum_mat |>
   dplyr::select(run_id, ssp, material, cum_Gt) |>

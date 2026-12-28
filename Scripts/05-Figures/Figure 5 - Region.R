@@ -3,7 +3,7 @@
 ## Drivers of material growth by region: the full 16-term decomposition of
 ## Figure 5 (same cascade + range / IQR box), one panel per region (2 x 4),
 ## each on the region's own population, GDP per capita and primary consumption
-## (cascade ends on the region's own mean total growth, 2025-2060).
+## (cascade ends on the region's own mean total growth, 2024-2060).
 ## Bars = mean contribution across runs; box = P25-P75; whisker = min-max;
 ## black line = median; diamond = historical contribution, 1970-2024.
 ## Shared x range across the 8 panels.
@@ -74,7 +74,7 @@ TERM_GROUP <- c(
   "Total" = "total"
 )
 GROUP_HEADER <- c(
-  "drivers" = "2025 → 2060", "Biomass" = "Biomass", "Fossil fuels" = "Fossil fuels",
+  "drivers" = "2024 → 2060", "Biomass" = "Biomass", "Fossil fuels" = "Fossil fuels",
   "Metal ores" = "Metal ores", "Non-metallic minerals" = "Non-metallic minerals"
 )
 GROUP_COLS <- c(

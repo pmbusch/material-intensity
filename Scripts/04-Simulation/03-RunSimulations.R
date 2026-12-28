@@ -58,8 +58,9 @@
 ## annual rate (path_constant_rate(), Scripts/00-Functions/path_functions.R):
 ## by TARGET_YEAR, recycling rates by the sampled recyc_convergence_yr.
 ## Intensity endpoints are region-specific ratios to 2024:
-## ratio = min + u * (max - min) from each region's own bounds (01-Sampling.R),
-## u shared by all regions. Biomass bounds are the change in use per person,
+## piecewise uniform around the region's central value (u < 0.5: between min and
+## central; u > 0.5: between central and max; bounds from 01-Sampling.R), u
+## shared by all regions. Biomass bounds are the change in use per person,
 ## divided here by the run's GDP-per-capita index of the region in FORECAST_END;
 ## "Other biomass" stays constant per person in FORECAST_END.
 ## Target-stock growth blends from the historical 2024 rate into the model rate
@@ -77,6 +78,9 @@
 ## by one constant world factor, UNEP 2024 DMC / 2024 primary on the model basis
 ## (STEP 4b) -> Parameters/Simulation/base_year_anchor.csv
 ## Also: <output folder>/hist_flows_model_basis.csv (history on the model basis)
+## Also: <output folder>/mc_state_2024.csv (2024 state, the same in every run:
+##   keys and columns of mc_results.parquet without run_id; base year of every
+##   change, growth rate and decoupling window downstream)
 ##
 ## Power sector (inputs from 02-PowerSector.R; no new sampled parameters):
 ##   the run's coal/gas/oil draws -> fossil index -> bracketing scenarios of one
@@ -665,7 +669,8 @@ intensity_by_run <- split(intensity_ratio, intensity_ratio$run_id)
 # reference model (POWER_REFERENCE_MODEL, any SSP) whose index brackets it are
 # interpolated linearly (clamped at the ends); the two SSP results are blended
 # with the run's SSP weights. Regional index -> capacity path; world index (2024
-# energy weights) -> 2060 warming. EV stocks: same rule with the run's oil ratio
+# energy weights): saved per run only (mc_power_run_link.csv), warming does not
+# use it. EV stocks: same rule with the run's oil ratio
 # (oil index) among the scenarios of EV_REFERENCE_MODEL.
 power_shares <- readr::read_csv("Parameters/Simulation/power_fossil_shares.csv", show_col_types = FALSE)
 power_scen_index <- readr::read_csv("Parameters/Simulation/power_scenario_index.csv", show_col_types = FALSE)
@@ -1035,6 +1040,79 @@ cat("  UNEP 2024 anchor (world, Mt; k outside 0.8-1.25 marked):\n")
 print(as.data.frame(base_year_anchor |> mutate(outside = k < 0.8 | k > 1.25)))
 readr::write_csv(base_year_anchor, "Parameters/Simulation/base_year_anchor.csv")
 anchor_k <- setNames(base_year_anchor$k, base_year_anchor$material_group)
+
+# 2024 state, the same in every run -> <output folder>/mc_state_2024.csv
+# Base year of every change, growth rate and decoupling window (05-Decoupling.R,
+# figures, Manuscript_Numbers.R). Keys and columns as in mc_results.parquet,
+# without run_id. Flows and gold: UNEP 2024. Stock materials: 2024 history on
+# the model basis (primary x the UNEP 2024 factor, as in STEP 5) and the
+# historical 2024 stock. Power sector: its 2024 stock is in its own "Power: ..."
+# rows (the stock the DSM starts from, as in 02-PowerSector.R Step 7; EV
+# batteries stay in vehicles); its 2024 build is inside civil engineering.
+state_2024 <- bind_rows(
+  bind_rows(
+    power_anchor |> filter(!tech %in% VEHICLE_TECHS$tech) |> transmute(region, unit_key = tech, units = cap_2025_gw),
+    power_anchor |>
+      filter(tech %in% BATTERY_SOURCE_TECHS) |>
+      group_by(region) |>
+      summarise(units = BATTERY_GWH_PER_GW * sum(cap_2025_gw), .groups = "drop") |>
+      mutate(unit_key = "battery")
+  ) |>
+    inner_join(power_mi, by = "unit_key", relationship = "many-to-many") |>
+    group_by(region, material_group, material_key = unname(SUB_USE_LABELS[POWER_UNIT_CLASS[unit_key]])) |>
+    summarise(in_use_stock_Mt = sum(units * t_per_unit) / 1e6, .groups = "drop") |> # GW (GWh) x t/GW (t/GWh) / 1e6 = Mt
+    mutate(
+      total_inflow_Mt = 0, primary_consumption_Mt = 0, primary_consumption_Mt_raw = 0, secondary_supply_Mt = 0,
+      primary_consumption_Mt_pure = 0, secondary_supply_Mt_pure = 0, secondary_spilled_Mt = 0, waste_Mt = 0, waste_Mt_pure = 0
+    ),
+  bind_rows(
+    flow_anchor |> dplyr::select(region, material_group, material_key, M_2024_Mt),
+    m_2024_gold |> transmute(region, material_group = "metal_gold", material_key = "Gold", M_2024_Mt)
+  ) |>
+    transmute(
+      region,
+      material_group,
+      material_key,
+      total_inflow_Mt = M_2024_Mt,
+      primary_consumption_Mt = M_2024_Mt,
+      primary_consumption_Mt_raw = M_2024_Mt,
+      secondary_supply_Mt = 0,
+      primary_consumption_Mt_pure = M_2024_Mt,
+      secondary_supply_Mt_pure = 0,
+      secondary_spilled_Mt = 0
+    ),
+  hist_flows |>
+    mutate(secondary = eol_hist$secondary, primary = eol_hist$primary, surplus = eol_hist$surplus, not_recovered = eol_hist$not_recovered) |>
+    filter(year == anchor_year) |>
+    left_join(
+      stock_2024_raw |>
+        left_join(power_carveout |> dplyr::select(material, region, sub_use, carve_Mt), by = c("material", "region", "sub_use")) |>
+        transmute(material, region, sub_use, in_use_stock_Mt = stock_Mt + if_else(sub_use == EV_CARVEOUT_SUB_USE, dplyr::coalesce(carve_Mt, 0), 0)) |> # EV batteries back in vehicles
+        dplyr::distinct(),
+      by = c("material", "region", "sub_use")
+    ) |>
+    transmute(
+      region,
+      material_group = dplyr::coalesce(unname(METAL_KEYS[material]), "nonmetallic_minerals"),
+      material_key = unname(SUB_USE_LABELS[sub_use]),
+      total_inflow_Mt = demand,
+      in_use_stock_Mt,
+      primary_consumption_Mt = primary / grade * unname(anchor_k[material_group]),
+      primary_consumption_Mt_raw = primary / grade,
+      secondary_supply_Mt = secondary / grade,
+      primary_consumption_Mt_pure = primary,
+      secondary_supply_Mt_pure = secondary,
+      secondary_spilled_Mt = surplus / grade,
+      not_recovered_Mt = not_recovered / grade,
+      not_recovered_Mt_pureMetal = not_recovered,
+      waste_Mt = waste / grade,
+      waste_Mt_pure = waste
+    )
+) |>
+  mutate(year = anchor_year, .after = material_key)
+stopifnot(!anyNA(state_2024$primary_consumption_Mt), !anyNA(state_2024$material_key))
+readr::write_csv(state_2024, file.path(MC_OUT_DIR, "mc_state_2024.csv"))
+cat("  Saved:", file.path(MC_OUT_DIR, "mc_state_2024.csv"), "(", nrow(state_2024), "rows )\n")
 
 
 # =============================================================================

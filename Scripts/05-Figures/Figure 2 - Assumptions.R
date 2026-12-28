@@ -5,15 +5,15 @@
 ##   (b) World GDP per capita
 ##   (c) M/G Biomass sub-materials (kg/$); the per-person version (tons per person)
 ##       is saved on its own to Figures/Exploratory/Fig2c_Biomass_perCapita.png
-##   (d) M/G Fossil fuels sub-materials
-##   (e) S/G Metal ores by end-use (gold ore is a flow, not a stock: only in panel g)
+##   (d) S/G Metal ores by end-use (gold ore is a flow, not a stock: only in panel g)
+##   (e) M/G Fossil fuels sub-materials
 ##   (f) S/G Non-metallic minerals by end-use
 ##   (g) Total material consumption (Gt): history = UNEP DMC of the four material
 ##       groups (all their items, incl. gold ore, other fossil fuels, other biomass);
 ##       projection = the model's primary consumption, anchored to UNEP 2024
 ##   (h) Total in-use stock (Gt)
 ##
-## Projection: MC median (dashed) + 90% CI band (P5–P95) from 10K runs.
+## Projection: MC median (dashed) + P25–P75 band + min–max band across the runs.
 ## Pop/GDP: each run blends the two SSPs bracketing its single
 ## continuous ssp_u draw (see 03-RunSimulations.R); no
 ## discrete ssp_label exists in results, so world pop/GDP per run are
@@ -402,7 +402,7 @@ nonmet_hist_eu <- stock_subenduse_hist |>
   mutate(mg = stock_Mt * 1e9 / GDP_PPP2021USD)
 
 
-# ── SECTION E: MC projection envelopes (P5 / P50 / P95) ---------------------
+# ── SECTION E: MC projection envelopes (Min / P25 / P50 / P75 / Max) --------
 
 cat("E: MC projection envelopes\n")
 
@@ -468,23 +468,24 @@ stock_env <- results |>
   summarise(stock_Gt = sum(in_use_stock_Mt, na.rm = TRUE) / 1e6, .groups = "drop") |>
   env_quantiles("stock_Gt", "year")
 
-# Panel g: per-run total material consumption growth 2025 -> PROJ_END (ratio
-# and %/yr); median and 2.5th-97.5th percentiles across runs (as Table 1)
+# Panel g: per-run total material consumption growth 2024 -> PROJ_END (ratio
+# and %/yr); median and 2.5th-97.5th percentiles across runs (as Table 1).
+# 2024 = base year, the same in every run (mc_state_2024.csv, 03-RunSimulations.R)
 dmc_growth_g <- results |>
-  filter(year %in% c(2025L, PROJ_END)) |>
-  group_by(run_id, year) |>
-  summarise(DMC_Gt = sum(primary_consumption_Mt, na.rm = TRUE) / 1e3, .groups = "drop") |>
-  tidyr::pivot_wider(names_from = year, values_from = DMC_Gt, names_prefix = "M") |>
+  filter(year == PROJ_END) |>
+  group_by(run_id) |>
+  summarise(M_end = sum(primary_consumption_Mt, na.rm = TRUE) / 1e3, .groups = "drop") |>
   mutate(
-    ratio = .data[[paste0("M", PROJ_END)]] / M2025,
-    cagr = 100 * (ratio^(1 / (PROJ_END - 2025L)) - 1)
+    M2024 = sum(readr::read_csv("Results/MC/mc_state_2024.csv", show_col_types = FALSE)$primary_consumption_Mt) / 1e3,
+    ratio = M_end / M2024,
+    cagr = 100 * (ratio^(1 / (PROJ_END - 2024L)) - 1)
   )
-cat("  Panel g -- total material consumption growth 2025 ->", PROJ_END, "across runs:\n")
+cat("  Panel g -- total material consumption growth 2024 ->", PROJ_END, "across runs:\n")
 print(
   tibble::tibble(
     stat = c("p2.5", "median", "p97.5"),
-    Gt_2025 = round(quantile(dmc_growth_g$M2025, c(0.025, 0.5, 0.975), names = FALSE), 1),
-    Gt_end = round(quantile(dmc_growth_g[[paste0("M", PROJ_END)]], c(0.025, 0.5, 0.975), names = FALSE), 1),
+    Gt_2024 = round(quantile(dmc_growth_g$M2024, c(0.025, 0.5, 0.975), names = FALSE), 1),
+    Gt_end = round(quantile(dmc_growth_g$M_end, c(0.025, 0.5, 0.975), names = FALSE), 1),
     ratio = round(quantile(dmc_growth_g$ratio, c(0.025, 0.5, 0.975), names = FALSE), 2),
     pct_yr = round(quantile(dmc_growth_g$cagr, c(0.025, 0.5, 0.975), names = FALSE), 2)
   ) |>
@@ -1105,7 +1106,7 @@ p3_gdp <- ggplot() +
   FONT_BUMP
 
 
-## Panel (d) — M/G Fossil fuels ------------------------------------------------
+## Panel (e) — M/G Fossil fuels ------------------------------------------------
 
 p4 <- ggplot() +
   geom_ribbon(
@@ -1164,7 +1165,7 @@ p4 <- ggplot() +
   FONT_BUMP
 
 
-## Panel (e) — S/G Metal ores by end-use (8 sub-end-uses) ----------------------
+## Panel (d) — S/G Metal ores by end-use (8 sub-end-uses) ----------------------
 
 p5 <- ggplot() +
   geom_ribbon(

@@ -3,9 +3,10 @@
 ## Decoupling analysis: CAGR of primary material consumption per capita vs CAGR
 ## of GDP per capita, global level, per run x material group. Classified as
 ## absolute / peak / relative / no decoupling. Main window 2040-2060; robustness:
-## two alternate windows (2030-2060, 2025-2060) and a fixed-2025-population-
+## two alternate windows (2030-2060, 2024-2060) and a fixed-2024-population-
 ## weights variant of the main window (isolates within-region trend from
-## cross-region compositional shift).
+## cross-region compositional shift). 2024 = base year, the same in every run
+## (mc_state_2024.csv).
 ##
 ## Classification (case_when, first match wins):
 ##   Absolute decoupling - mf/cap CAGR < 0 and GDP/cap CAGR > 0 (net decrease
@@ -37,7 +38,7 @@
 ## exploratory diagnostic figures on top (decoupling_all etc. stay available
 ## in the calling environment after source()).
 ##
-## Input:  Results/MC/mc_results.parquet
+## Input:  Results/MC/mc_results.parquet, Results/MC/mc_state_2024.csv
 ##         Parameters/Simulation/mc_input_matrix.csv
 ##         Parameters/Worldbank-GDP/gdp_region.csv, Parameters/UN-Population/population_region_historical.csv
 ##         Parameters/IIASA-Trajectories/ssp_drivers.csv
@@ -53,8 +54,8 @@ cat("=== Decoupling Analysis: CAGR classification ===\n\n")
 
 # Config ------------------------------------------------------------------------
 
-WINDOWS <- list(c(2040L, 2060L), c(2030L, 2060L), c(2025L, 2060L), c(2025L, 2050L)) # (start, end); first = MAIN
-FIXED_WEIGHT_YEAR <- 2025L
+WINDOWS <- list(c(2040L, 2060L), c(2030L, 2060L), c(2024L, 2060L), c(2024L, 2050L)) # (start, end); first = MAIN
+FIXED_WEIGHT_YEAR <- 2024L # base year (BASE_YEAR, 00-Parameters.R)
 N_BINS_SSP_MARGINAL <- 10L
 # Every year spanning the earliest window start to the latest window end --
 # not just the endpoints -- so peak-year detection (STEP 5) has the full
@@ -65,13 +66,10 @@ variant_specs <- tibble::tribble(
   ~variant_id, ~variant_label, ~window_start, ~window_end, ~weight_variant,
   "main_actual", "2040-2060 (main)", 2040L, 2060L, "actual",
   "window_2030_2060", "2030-2060", 2030L, 2060L, "actual",
-  "window_2025_2060", "2025-2060", 2025L, 2060L, "actual",
-  "main_fixed2025w", "2040-2060, fixed 2025 pop weights", 2040L, 2060L, "fixed2025",
-  # Ends at 2050 (earliest available year, 2025, to 2050) so the classification
-  # window matches Figure 3's 2050 GDP/capita-vs-consumption snapshot exactly --
-  # the other variants above compare CAGR through 2060, which can disagree with
-  # a run's 2050 level (level vs. growth-rate are different comparisons).
-  "main_2050", "2025-2050 (matches Fig. 4 snapshot)", 2025L, 2050L, "actual"
+  "window_2024_2060", "2024-2060", 2024L, 2060L, "actual",
+  "main_fixed2024w", "2040-2060, fixed 2024 pop weights", 2040L, 2060L, "fixed2024",
+  # Base year to 2050
+  "main_2050", "2024-2050", 2024L, 2050L, "actual"
 )
 
 GROUP_LEVELS <- c("Total", "Biomass", "Fossil fuels", "Metal ores", "Non-metallic minerals")
@@ -83,8 +81,8 @@ GROUP_LEVELS <- c("Total", "Biomass", "Fossil fuels", "Metal ores", "Non-metalli
 cat("STEP 1: Load data\n")
 
 # Push the year filter + column selection down to arrow before collecting --
-# mc_results.parquet spans 36 years (2025-2060); YEARS_NEEDED now covers all
-# of them (2025-2060) so peak-year detection has every year, not just the
+# mc_results.parquet spans 36 years (2025-2060); YEARS_NEEDED covers all of
+# them plus the base year 2024, so peak-year detection has every year, not just the
 # window boundaries.
 results <- arrow::open_dataset("Results/MC/mc_results.parquet", format = "parquet") |>
   dplyr::filter(year %in% YEARS_NEEDED) |>
@@ -94,6 +92,16 @@ results <- arrow::open_dataset("Results/MC/mc_results.parquet", format = "parque
   ) |>
   dplyr::collect() |>
   mutate(material_group = ifelse(material_group %in% METAL_GROUPS_ALL, "metal_ores", material_group))
+
+# 2024 (base year), the same in every run: mc_state_2024.csv (03-RunSimulations.R)
+state_2024 <- read_csv("Results/MC/mc_state_2024.csv", show_col_types = FALSE) |>
+  mutate(material_group = ifelse(material_group %in% METAL_GROUPS_ALL, "metal_ores", material_group)) |>
+  group_by(region, material_group, year) |>
+  summarise(primary_consumption_Mt = sum(primary_consumption_Mt), .groups = "drop")
+results <- bind_rows(
+  tidyr::crossing(results |> distinct(run_id, ssp_lo, ssp_hi, ssp_share_lo), state_2024),
+  results
+)
 
 input_matrix <- read_csv("Parameters/Simulation/mc_input_matrix.csv", show_col_types = FALSE)
 gdp_region_hist <- read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE)
@@ -193,9 +201,9 @@ mf_region_year <- bind_rows(mf_region_year_group, mf_region_year_total)
 cat("  Done\n\n")
 
 
-# STEP 4: Global per-capita series, actual weights & fixed-2025-weights -----------
+# STEP 4: Global per-capita series, actual weights & fixed-2024-weights -----------
 
-cat("STEP 4: Global MF/cap & GDP/cap -- actual weights and fixed-2025-weights\n")
+cat("STEP 4: Global MF/cap & GDP/cap -- actual weights and fixed-2024-weights\n")
 
 world_pop_year <- pop_region_run_year |> group_by(run_id, year) |> summarise(world_pop = sum(pop), .groups = "drop")
 world_gdp_year <- gdp_region_run_year |> group_by(run_id, year) |> summarise(world_gdp = sum(gdp_usd), .groups = "drop")
@@ -212,26 +220,26 @@ mf_percap_actual <- mf_region_year |>
   mutate(mf_percap_t = world_mf_Mt * 1e6 / world_pop) |> # Mt -> t, / persons
   dplyr::select(run_id, year, material_group, world_mf_Mt, mf_percap_t)
 
-# Fixed-2025-weights: freeze each run's own 2025 regional population SHARE;
+# Fixed-2024-weights: freeze the 2024 regional population SHARE;
 # each region's own population & consumption still follow its actual simulated
 # trajectory -- only the cross-region weighting is frozen.
-pop_share_2025 <- pop_region_run_year |>
+pop_share_2024 <- pop_region_run_year |>
   filter(year == FIXED_WEIGHT_YEAR) |>
   group_by(run_id) |>
-  mutate(pop_share_2025 = pop / sum(pop)) |>
+  mutate(pop_share_2024 = pop / sum(pop)) |>
   ungroup() |>
-  dplyr::select(run_id, region, pop_share_2025)
+  dplyr::select(run_id, region, pop_share_2024)
 
 mf_percap_fixedw <- mf_region_year |>
   left_join(pop_region_run_year, by = c("run_id", "region", "year")) |>
   mutate(mf_percap_region_t = mf_Mt * 1e6 / pop) |>
-  left_join(pop_share_2025, by = c("run_id", "region")) |>
+  left_join(pop_share_2024, by = c("run_id", "region")) |>
   group_by(run_id, year, material_group) |>
-  summarise(mf_percap_t = sum(pop_share_2025 * mf_percap_region_t, na.rm = TRUE), .groups = "drop")
+  summarise(mf_percap_t = sum(pop_share_2024 * mf_percap_region_t, na.rm = TRUE), .groups = "drop")
 
 mf_percap_long <- bind_rows(
   mf_percap_actual |> mutate(weight_variant = "actual"),
-  mf_percap_fixedw |> mutate(weight_variant = "fixed2025")
+  mf_percap_fixedw |> mutate(weight_variant = "fixed2024")
 )
 
 cat("  Done\n\n")
@@ -293,7 +301,7 @@ for (i in seq_len(nrow(variant_specs))) {
       gdp_percap_cagr = ifelse(valid_cagr, (gdp_end_usd / gdp_start_usd)^(1 / n_years) - 1, NA_real_),
       # Total (population-inclusive) counterparts to the per-capita CAGRs above --
       # only meaningful for weight_variant == "actual" (mf_start/end_total_Mt is
-      # NA for the fixed-2025-weights variant, which has no real world total).
+      # NA for the fixed-2024-weights variant, which has no real world total).
       valid_total_cagr = valid_cagr & !is.na(mf_start_total_Mt) & !is.na(mf_end_total_Mt) &
         mf_start_total_Mt > 0 & mf_end_total_Mt > 0 & gdp_start_total_usd > 0 & gdp_end_total_usd > 0,
       mf_total_cagr = ifelse(valid_total_cagr, (mf_end_total_Mt / mf_start_total_Mt)^(1 / n_years) - 1, NA_real_),

@@ -13,14 +13,9 @@
 ## top), no y-axis text -- region name direct-labelled above its bar,
 ## left-aligned (never over the bar, CI or point). Bar = median across
 ## MC runs; error bar = 5th-95th percentile (90% CI); open-circle point = the
-## same median statistic one year earlier (FIG_YEAR_BASE = 2025, the model's
-## first simulated year) -- NOT a historical actual: Biomass/Fossil fuels have
-## a clean 2024 primary-consumption anchor, but Metal ores/Non-metallic
-## minerals only have a 2024 STOCK-intensity anchor (in-use stock/GDP) in the
-## model's own calibration inputs, which is not comparable to these panels'
-## primary-consumption-FLOW bars -- using the model's own year-2025 primary
-## flow for every panel avoids that mismatch and keeps all 6 panels on
-## identical footing. Every panel's bars are filled by region (PALETTE_REGIONS,
+## base year (FIG_YEAR_BASE = 2024), the same in every run: population and GDP
+## of 2024, primary consumption from Results/MC/mc_state_2024.csv
+## (03-RunSimulations.R). Every panel's bars are filled by region (PALETTE_REGIONS,
 ## same colour throughout) -- no material/end-use composition breakdown and no
 ## world/average reference line (a world total or average doesn't read
 ## sensibly once the bars are raw region-level mass rather than a ratio).
@@ -31,17 +26,26 @@ source("Scripts/00-Libraries.R", encoding = "UTF-8")
 library(patchwork)
 
 FIG_YEAR <- 2060L # this figure's snapshot year
-FIG_YEAR_BASE <- 2025L # model's first simulated year -- this figure's "point" reference
+FIG_YEAR_BASE <- 2024L # base year -- this figure's "point" reference
 
 pb_set_geom_defaults("largeFont")
 
-cat("=== Figure 4 - Regional Analysis ===\n\n")
+cat("=== ExtFig07 - Regional Analysis ===\n\n")
 
 # STEP 1: Load data ------------------------------------------------------------
 
 results <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
-  dplyr::filter(year %in% c(FIG_YEAR_BASE, FIG_YEAR)) |>
+  dplyr::filter(year == FIG_YEAR) |>
+  dplyr::select(run_id, region, material_group, year, primary_consumption_Mt, ssp_lo, ssp_hi, ssp_share_lo) |>
   dplyr::collect()
+# 2024 (base year), the same in every run
+results <- dplyr::bind_rows(
+  tidyr::crossing(
+    results |> dplyr::distinct(run_id, ssp_lo, ssp_hi, ssp_share_lo),
+    readr::read_csv("Results/MC/mc_state_2024.csv", show_col_types = FALSE) |> dplyr::select(region, material_group, year, primary_consumption_Mt)
+  ),
+  results
+)
 gdp_region_hist <- readr::read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE)
 pop_region_hist <- readr::read_csv("Parameters/UN-Population/population_region_historical.csv", show_col_types = FALSE)
 ssp_drivers <- readr::read_csv("Parameters/IIASA-Trajectories/ssp_drivers.csv", show_col_types = FALSE)

@@ -4,7 +4,7 @@
 ## as a line instead of the Min-Max / P25-P75 bands:
 ##   grey  = all runs
 ##   green = low material growth: bottom LOW_SHARE of total material growth
-##           2025-FORECAST_END (mf_total_cagr, as in Figures 3 and 5)
+##           2024-FORECAST_END (mf_total_cagr, as in Figures 3 and 5)
 ##   dashed = median of all runs, in the line's Figure 2 colour
 ## Historical lines as in Figure 2. Every run starts from the HIST_END historical
 ## value (Figure 2 SECTION F2), so projections fan out from where history ends.
@@ -25,7 +25,7 @@ cat("=== Assumptions spaghetti ===\n\n")
 
 HIST_END <- 2024L
 PROJ_END <- FORECAST_END
-FIG_VARIANT_ID <- "window_2025_2060"
+FIG_VARIANT_ID <- "window_2024_2060"
 LOW_SHARE <- 0.10 # low-growth set: bottom 10% of runs
 
 LOW_COLOR <- "#2d7d46" # same green as SSP_COLORS["SSP1"]

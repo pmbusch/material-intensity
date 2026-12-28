@@ -28,7 +28,7 @@ cat("=== Phase-space projection ===\n\n")
 HIST_END <- 2024L
 PROJ_START <- 2025L
 PROJ_END <- FORECAST_END
-FIG_VARIANT_ID <- "window_2025_2060"
+FIG_VARIANT_ID <- "window_2024_2060" # growth ranking: base year 2024 to PROJ_END
 PCTS <- c("20th percentile" = 0.2, "Median" = 0.5, "80th percentile" = 0.8)
 BAND_HALF <- 0.025 # +-2.5 percentile points around each target rank
 
@@ -223,7 +223,7 @@ for (ver in c("proj", "hist")) {
   for (i in seq_along(PCTS)) {
     b <- names(PCTS)[i]
     st <- band_stats |> dplyr::filter(band == b)
-    title_i <- paste0(b, if (b == "Median") " total" else " of total", " material growth ", PROJ_START, "–", PROJ_END, " (", sprintf("%+.1f", st$cagr * 100), "%/yr)")
+    title_i <- paste0(b, if (b == "Median") " total" else " of total", " material growth ", HIST_END, "–", PROJ_END, " (", sprintf("%+.1f", st$cagr * 100), "%/yr)")
     pc_b <- proj_c |> dplyr::filter(band == b)
     pw_b <- proj_world |> dplyr::filter(band == b)
     pd_b <- proj_d |> dplyr::filter(band == b)

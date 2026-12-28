@@ -36,8 +36,8 @@ library(lightgbm)
 
 cat("=== Figure 5 - Sensitivity - Prepare Data ===\n\n")
 
-GROWTH_WINDOW_START <- 2025L # matches FIG_VARIANT_ID below
-FIG_VARIANT_ID <- "window_2025_2060"
+GROWTH_WINDOW_START <- 2024L # base year; matches FIG_VARIANT_ID below
+FIG_VARIANT_ID <- "window_2024_2060"
 N_TOP_OTHER <- 8L # panel a: population + GDP-per-capita growth + top-N other levers by global mean |SHAP|, rest collapsed to "Other"
 
 GROWTH_BIN_BREAKS <- c(-Inf, 0, 0.01, 0.02, Inf)
@@ -94,7 +94,7 @@ n_feat <- length(feature_cols)
 cat("  Runs:", n_distinct(input_matrix$run_id), " | Features:", n_feat, "\n\n")
 
 
-# STEP 2: Growth outcome per run -- TOTAL material/GDP CAGR, 2025-FORECAST_END ----
+# STEP 2: Growth outcome per run -- TOTAL material/GDP CAGR, 2024-FORECAST_END ----
 
 cat("STEP 2: Growth outcome per run (Total, ", FIG_VARIANT_ID, ")\n", sep = "")
 
@@ -471,11 +471,21 @@ cat("  Top parameters:", paste(col_labels[top_params], collapse = ", "), "\n\n")
 cat("STEP 7: per-capita consumption densities\n")
 
 results_fig <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
-  dplyr::filter(year %in% c(2025L, FORECAST_END)) |>
+  dplyr::filter(year == FORECAST_END) |>
   dplyr::select(run_id, region, material_group, material_key, year, primary_consumption_Mt, in_use_stock_Mt, ssp_lo, ssp_hi, ssp_share_lo) |>
   dplyr::collect()
 
 run_ssp <- results_fig |> dplyr::distinct(run_id, ssp_lo, ssp_hi, ssp_share_lo)
+
+# 2024 (base year), the same in every run: mc_state_2024.csv (03-RunSimulations.R)
+results_fig <- dplyr::bind_rows(
+  tidyr::crossing(
+    run_ssp,
+    read_csv("Results/MC/mc_state_2024.csv", show_col_types = FALSE) |>
+      dplyr::select(region, material_group, material_key, year, primary_consumption_Mt, in_use_stock_Mt)
+  ),
+  results_fig
+)
 
 base_2024 <- read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types = FALSE) |>
   dplyr::filter(year == 2024L) |>
@@ -488,7 +498,7 @@ base_2024 <- read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types 
   )
 
 ssp_idx <- ssp_drivers |>
-  dplyr::filter(variable %in% c("Population", "GDP|PPP [per capita]"), year %in% c(2025L, FORECAST_END)) |>
+  dplyr::filter(variable %in% c("Population", "GDP|PPP [per capita]"), year %in% c(GROWTH_WINDOW_START, FORECAST_END)) |>
   dplyr::select(scenario, region, year, variable, index)
 
 world_by_run <- run_ssp |>
@@ -571,22 +581,22 @@ density_df <- mat_by_run |>
   ) |>
   # sampled target ore grades (real units), for the Alt1 v2 panel c metal groups
   dplyr::left_join(real_matrix |> dplyr::select(run_id, grade_ore_fe, grade_ore_nonfe), by = "run_id") |>
-  # 2025 levels of the same run (Alt1: per-capita growth 2025-FORECAST_END, material shares)
+  # 2024 levels (Alt1: per-capita growth 2024-FORECAST_END, material shares)
   dplyr::left_join(
     mat_by_run |>
-      dplyr::filter(year == 2025L) |>
-      dplyr::transmute(run_id, material, percap_t_2025 = percap_t, total_Gt_2025 = primary_Mt / 1e3),
+      dplyr::filter(year == GROWTH_WINDOW_START) |>
+      dplyr::transmute(run_id, material, percap_t_2024 = percap_t, total_Gt_2024 = primary_Mt / 1e3),
     by = c("run_id", "material")
   ) |>
-  dplyr::select(run_id, material, percap_t, total_Gt, metric, grp, mg, rate, grade_ore_fe, grade_ore_nonfe, percap_t_2025, total_Gt_2025)
+  dplyr::select(run_id, material, percap_t, total_Gt, metric, grp, mg, rate, grade_ore_fe, grade_ore_nonfe, percap_t_2024, total_Gt_2024)
 
-# Reference lines: 2025 level (median across runs; per capita v0, total v0_Gt) held
+# Reference lines: 2024 level (the same in every run; per capita v0, total v0_Gt) held
 # flat (0%/yr) or grown at 2.5%/yr to FORECAST_END
 density_lines <- mat_by_run |>
-  dplyr::filter(year == 2025L) |>
+  dplyr::filter(year == GROWTH_WINDOW_START) |>
   dplyr::group_by(material) |>
   dplyr::summarise(v0 = median(percap_t, na.rm = TRUE), v0_Gt = median(primary_Mt, na.rm = TRUE) / 1e3, .groups = "drop") |>
-  dplyr::mutate(v25 = v0 * 1.025^(FORECAST_END - 2025L)) |>
+  dplyr::mutate(v25 = v0 * 1.025^(FORECAST_END - GROWTH_WINDOW_START)) |>
   dplyr::left_join(density_groups, by = "material")
 
 # Extra row: TOTAL primary consumption per capita (all 4 materials), one group per dominant SSP
@@ -604,9 +614,9 @@ density_df <- dplyr::bind_rows(
 density_lines <- dplyr::bind_rows(
   density_lines,
   total_by_run |>
-    dplyr::filter(year == 2025L) |>
+    dplyr::filter(year == GROWTH_WINDOW_START) |>
     dplyr::summarise(v0 = median(percap_t, na.rm = TRUE)) |>
-    dplyr::mutate(material = "All materials", v25 = v0 * 1.025^(FORECAST_END - 2025L))
+    dplyr::mutate(material = "All materials", v25 = v0 * 1.025^(FORECAST_END - GROWTH_WINDOW_START))
 )
 
 cat("  2060 metric range and group sizes:\n")

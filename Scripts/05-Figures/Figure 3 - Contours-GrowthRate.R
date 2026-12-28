@@ -1,4 +1,5 @@
-## Figure 3 - Contours-GrowthRate.R  -> Figures/Fig3 - Contours-GrowthRate.png (+ SI S17)
+## Figure 3 - Contours-GrowthRate.R  -> Figures/Fig3 - Contours-GrowthRate.png
+## (+ Extended Data Figures 4 and 5, named s17 / s17b in the code, and SI S11-S13)
 ## Four-panel MC scatter, one panel per material group, all at FIG_YEAR (2060):
 ##   a) Biomass:              consumption per capita (kg/person; crops + crop
 ##                            residues + grazed biomass/fodder + wood + other
@@ -7,7 +8,7 @@
 ##   c) Metal ores:           secondary material supply share  [outline: ore grade]
 ##   d) Non-metallic minerals: secondary material supply share  [outline: average lifetime]
 ## Y axis (every panel, free scale): per-capita consumption annual growth rate,
-## 2025-2060. Fill (every panel): decoupling status, collapsed to 3 classes --
+## 2024-2060. Fill (every panel): decoupling status, collapsed to 3 classes --
 ## Peak decoupling is folded into Relative decoupling (both reflect a declining
 ## per-capita trend by 2060; see Scripts/04-Simulation/05-Decoupling.R). No
 ## legend is drawn for it (panel c's direct labels carry that meaning for all
@@ -23,7 +24,7 @@ library(patchwork)
 # intensity-convergence TARGET_YEAR (04-Simulation/00-Parameters.R), which stays
 # unchanged; mc_results.parquet already spans through FORECAST_END (2060).
 FIG_YEAR <- 2060L
-FIG_VARIANT_ID <- "window_2025_2060" # decoupling variant matching FIG_YEAR (was "main_2050")
+FIG_VARIANT_ID <- "window_2024_2060" # decoupling variant: base year 2024 to FIG_YEAR
 
 # GDP growth X axis, shared by every GDP panel (main + S17 / S17b): fixed
 # 1.75-3.25% range, tick marks every 0.25%, labels every 0.5%
@@ -153,7 +154,7 @@ STAR_SIZE <- 4.2
 STAR_OUTLINE_SIZE <- 5.2
 
 # Y axis + colour: per-capita CAGR & decoupling status, 3 classes -----------
-# FIG_VARIANT_ID window (2025-2060) matches this figure's FIG_YEAR snapshot.
+# FIG_VARIANT_ID window (2024-2060) matches this figure's FIG_YEAR snapshot.
 # Peak decoupling folded into Relative; rows with an invalid CAGR (non-positive
 # start/end value) are dropped further down via tidyr::drop_na().
 
@@ -435,7 +436,7 @@ cat(
 
 # Plot ------------------------------------------------------------------
 
-Y_LAB <- "Consumption per capita\nannual growth rate (2025-2060)" # two lines instead of "CAGR"
+Y_LAB <- "Consumption per capita\nannual growth rate (2024-2060)" # two lines instead of "CAGR"
 SHARE_LAB <- "Secondary material supply share (%)"
 
 p_a <- ggplot(panel_a_df, aes(x = x, y = y, colour = decoupling_class)) +
@@ -559,7 +560,7 @@ cat("=== Figure 3 (dots version) done ===\n")
 ##
 ## Every panel's colour + contour is still that panel's own sub-material's/
 ## sub-enduse's TOTAL (population-inclusive) primary-consumption CAGR,
-## 2025-2060 -- the same quantity throughout the whole figure. Each panel
+## 2024-2060 -- the same quantity throughout the whole figure. Each panel
 ## gets its own custom diverging fill scale -- Spectral's characteristic blue
 ## at the low (decline) end, white at 0%, and that panel's own
 ## material/enduse colour (from PALETTE_MATERIAL_GROUPS/PALETTE_MATERIALS/
@@ -669,7 +670,7 @@ MC_POINT_LAYER <- if (SHOW_MC_POINTS) {
 GAM_SMOOTH_K_DEFAULT <- 8L
 GAM_SMOOTH_K <- if (length(commandArgs(TRUE)) > 0) as.integer(commandArgs(TRUE)[1]) else GAM_SMOOTH_K_DEFAULT
 
-X_LAB_CONTOUR <- "GDP annual growth rate (2025-2060)"
+X_LAB_CONTOUR <- "GDP annual growth rate (2024-2060)"
 RECYC_LAB <- "Recycling rate (%)"
 DOWNCYC_LAB <- "Downcycling rate (%)"
 # (GRADE_LAB/LIFETIME_LAB removed -- panel e/f are now split into per-
@@ -991,24 +992,28 @@ panel_d_contour_df <- x_minerals_downcyc |>
 # primary-consumption CAGR -- 05-Decoupling.R pools metal_fe/metal_nonfe into
 # "Metal ores" before computing any CAGR, so there is no pre-existing split
 # series to reuse. Recomputed here directly from `results` (already loaded, full
-# multi-year), same 2025-2060 window as the FIG_VARIANT_ID variant used
-# everywhere else in this figure.
+# multi-year), same 2024-2060 window as the FIG_VARIANT_ID variant used
+# everywhere else in this figure. 2024 (base year) is the same in every run
+# (mc_state_2024.csv, 03-RunSimulations.R).
+
+metal_2024 <- readr::read_csv("Results/MC/mc_state_2024.csv", show_col_types = FALSE) |>
+  dplyr::mutate(material_group = dplyr::if_else(material_group %in% c("metal_cu", "metal_al", "metal_othernonfe"), "metal_nonfe", material_group)) |>
+  dplyr::group_by(material_group) |>
+  dplyr::summarise(yr2024 = sum(primary_consumption_Mt), .groups = "drop")
 
 metal_fe_cagr <- results |>
-  dplyr::filter(material_group == "metal_fe", year %in% c(2025L, FIG_YEAR)) |>
-  dplyr::group_by(run_id, year) |>
-  dplyr::summarise(world_Mt = sum(primary_consumption_Mt, na.rm = TRUE), .groups = "drop") |>
-  tidyr::pivot_wider(names_from = year, values_from = world_Mt, names_prefix = "yr") |>
-  dplyr::filter(yr2025 > 0, yr2060 > 0) |>
-  dplyr::transmute(run_id, z_var = (yr2060 / yr2025)^(1 / 35) - 1)
+  dplyr::filter(material_group == "metal_fe", year == FIG_YEAR) |>
+  dplyr::group_by(run_id) |>
+  dplyr::summarise(yr2060 = sum(primary_consumption_Mt, na.rm = TRUE), .groups = "drop") |>
+  dplyr::filter(yr2060 > 0) |>
+  dplyr::transmute(run_id, z_var = (yr2060 / metal_2024$yr2024[metal_2024$material_group == "metal_fe"])^(1 / (FIG_YEAR - 2024L)) - 1)
 
 metal_nonfe_cagr <- results |>
-  dplyr::filter(material_group == "metal_nonfe", year %in% c(2025L, FIG_YEAR)) |>
-  dplyr::group_by(run_id, year) |>
-  dplyr::summarise(world_Mt = sum(primary_consumption_Mt, na.rm = TRUE), .groups = "drop") |>
-  tidyr::pivot_wider(names_from = year, values_from = world_Mt, names_prefix = "yr") |>
-  dplyr::filter(yr2025 > 0, yr2060 > 0) |>
-  dplyr::transmute(run_id, z_var = (yr2060 / yr2025)^(1 / 35) - 1)
+  dplyr::filter(material_group == "metal_nonfe", year == FIG_YEAR) |>
+  dplyr::group_by(run_id) |>
+  dplyr::summarise(yr2060 = sum(primary_consumption_Mt, na.rm = TRUE), .groups = "drop") |>
+  dplyr::filter(yr2060 > 0) |>
+  dplyr::transmute(run_id, z_var = (yr2060 / metal_2024$yr2024[metal_2024$material_group == "metal_nonfe"])^(1 / (FIG_YEAR - 2024L)) - 1)
 
 # Star anchors for the two ore-grade panels: each metal's 2024 grade
 # (00-CommonParameters.R); the two differ a lot in real units
@@ -1432,7 +1437,7 @@ CONTOUR_LABEL_SIZE <- pb_annot_size("largeFont", 8) # contour labels: >= 12 pt t
 ## function -- since only the limits/high-colour vary per panel.
 BLUE_SPECTRAL <- "#3288BD" # characteristic blue from the ColorBrewer/scientific Spectral palette
 NONMET_FILL_HIGH <- "#A1887F" # stone-tan substitute for Non-metallic minerals' own blue-grey (#78909C)
-CONTOUR_FILL_NAME <- "Primary material consumption\nannual growth rate (2025-2060)"
+CONTOUR_FILL_NAME <- "Primary material consumption\nannual growth rate (2024-2060)"
 # Legend colourbar ticks/labels -- one labelled tick, one unlabelled tick,
 # alternating (denser ruler without a cluttered axis), whole-number percents
 # ("1%" not "1.0%") -- reused by every FILL_SCALE_* below. Labelled ticks use
@@ -2821,13 +2826,13 @@ fig_main_shared <- (p_a2 + p_b2 + p_metals_int + p_nonmet_int) +
     plot.tag = element_text(size = 12, face = "bold", margin = margin(t = 6, r = 6, b = 6, l = 6, unit = "pt"))
   )
 
-# SI figures S17 / S17b (4 rows x 2 cols, square panels, one shared colourbar) ---
-## S17 (Metal ores | Non-metallic minerals), Y vs X per row:
+# Extended Data Figures 4 / 5 = s17 / s17b (4 rows x 2 cols, square panels, one shared colourbar) ---
+## S17 = ExtFig04 (Metal ores | Non-metallic minerals), Y vs X per row:
 ##   1) recycling / downcycling vs GDP growth       (p_c2, p_d2)
 ##   2) recycling / downcycling vs stock intensity  (p_row4$o, p_row4$p)
 ##   3) recycling / downcycling vs lifetime         (p_metals_lt, p_nonmet_lt)
 ##   4) lifetime vs stock intensity                 (p_row4$lt_int_*)
-## S17b (Ferrous | Non-ferrous ore grade), grade vs GDP growth, stock
+## S17b = ExtFig05 (Ferrous | Non-ferrous ore grade), grade vs GDP growth, stock
 ## intensity, recycling rate and lifetime. Panels re-tagged a-h in reading order.
 s17_panels <- list(
   a = p_c2, b = p_d2,

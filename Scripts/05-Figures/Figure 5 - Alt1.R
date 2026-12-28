@@ -12,9 +12,10 @@
 ##   bottom the term's distribution across runs, drawn downward, shifted to the
 ##          bar's start so its median line falls on the bar's end
 ##   colour: adds to growth (median > 0) vs reduces growth (median < 0)
-##   Unit: contribution to the 2025-2060 annual growth rate of total material
+##   Unit: contribution to the 2024-2060 annual growth rate of total material
 ##   consumption, in % per year (terms add up to the total growth rate).
-## S22 GDP elasticity of material growth per material group (dashed line at 1).
+## GDPElasticity.png: GDP elasticity of material growth per material group
+## (dashed line at 1; not in the SI, objects named s22).
 ## =============================================================================
 
 source("Scripts/05-Figures/Figure 5 - Sensitivity.R", encoding = "UTF-8")
@@ -64,7 +65,7 @@ TERM_GROUP <- c(
   "Total" = "total"
 )
 GROUP_HEADER <- c(
-  "drivers" = "2025 → 2060", "Biomass" = "Biomass", "Fossil fuels" = "Fossil fuels",
+  "drivers" = "2024 → 2060", "Biomass" = "Biomass", "Fossil fuels" = "Fossil fuels",
   "Metal ores" = "Metal ores", "Non-metallic minerals" = "Non-metallic minerals"
 )
 GROUP_COLS <- c(
@@ -156,7 +157,7 @@ rng <- dec |>
 X_RNG_C <- range(c(0, dens$x, rng$mn, rng$mx, casc$start, casc$end))
 X_LIM_C <- X_RNG_C + c(-0.03, 0.12) * diff(X_RNG_C)
 
-# SI S26 alternative: every run's contribution as a jittered point, shifted by the bar's start
+# Fig5_Jitter (deprecated, was SI S26): every run's contribution as a jittered point, shifted by the bar's start
 jit_b <- dec |>
   dplyr::inner_join(casc |> dplyr::select(term, start, y), by = "term") |>
   dplyr::mutate(
@@ -164,7 +165,7 @@ jit_b <- dec |>
     pt_col = dplyr::if_else(pct_yr >= 0, unname(SIGN_COLS["adds"]), "black") # red: run adds to growth, black: reduces it
   )
 
-# Panel c, all versions: v1 = densities, v2 = range + IQR box (main Figure 5), jit = jittered runs (SI S26)
+# Panel c, all versions: v1 = densities, v2 = range + IQR box (main Figure 5), jit = jittered runs (Fig5_Jitter, deprecated)
 p_c_ver <- list()
 for (ver in c("v1", "v2", "jit")) {
   p <- ggplot() +
@@ -213,7 +214,7 @@ for (ver in c("v1", "v2", "jit")) {
     scale_y_continuous(breaks = NULL) +
     scale_x_continuous(labels = function(x) sprintf("%+.0f%%", x)) +
     coord_cartesian(xlim = X_LIM_C, ylim = Y_LIM_C, expand = FALSE, clip = "off") +
-    labs(title = "Drivers of material growth", x = "Contribution to growth, 2025-2060 (%/yr)", y = NULL) +
+    labs(title = "Drivers of material growth", x = "Contribution to growth, 2024-2060 (%/yr)", y = NULL) +
     theme_pb_large() +
     theme(
       axis.ticks.y = element_blank(),
@@ -227,9 +228,9 @@ for (ver in c("v1", "v2", "jit")) {
 
 # Panel c, v2 -- low vs high GDP growth, each split into favourable / unfavourable runs
 # One facet per material, two rows per facet (GDP growth >2%/yr top, <2%/yr bottom;
-# total GDP annual growth 2025-2060). In each row: densities of FORECAST_END
-# primary consumption per capita (t/cap; filled below the 2025 level and above
-# the 2025 level grown +2%/yr) for that row's runs in the bottom vs
+# total GDP annual growth 2024-2060). In each row: densities of FORECAST_END
+# primary consumption per capita (t/cap; filled below the 2024 level and above
+# the 2024 level grown +2%/yr) for that row's runs in the bottom vs
 # top p of an "unfavourable" score (across ALL runs, then filtered by row; p from
 # the quartile, widened until each density has >= MIN_N_DENS runs) = mean
 # percentile rank of:
@@ -312,7 +313,7 @@ q_df <- q_df |>
 cat("  v2 panel c runs per density (material x GDP-growth row x favourable Low / unfavourable High):\n")
 print(as.data.frame(tidyr::pivot_wider(dplyr::count(q_df, material, ssp, q), names_from = q, values_from = n)))
 cat(sprintf(
-  "  GDP growth 2025-%d across runs: median %.2f %%/yr; runs <2%%: %d, >2%%: %d\n", FORECAST_END,
+  "  GDP growth 2024-%d across runs: median %.2f %%/yr; runs <2%%: %d, >2%%: %d\n", FORECAST_END,
   100 * stats::median(scatter_df$gdp_cagr), sum(scatter_df$gdp_cagr < GDP_SPLIT), sum(scatter_df$gdp_cagr >= GDP_SPLIT)
 ))
 
@@ -378,7 +379,7 @@ q_lab <- dens_q |>
     dens_q |>
       dplyr::group_by(material) |>
       dplyr::summarise(x_min = min(x), x_max = max(x), .groups = "drop") |>
-      dplyr::left_join(density_lines |> dplyr::transmute(material, v2 = v0 * (1 + GROWTH_REF)^(FORECAST_END - 2025L)), by = "material") |>
+      dplyr::left_join(density_lines |> dplyr::transmute(material, v2 = v0 * (1 + GROWTH_REF)^(FORECAST_END - 2024L)), by = "material") |>
       dplyr::mutate(x_max = pmax(x_max, v2)) |>
       dplyr::select(-v2),
     by = "material"
@@ -426,11 +427,11 @@ q_lab <- dens_q |>
   # labels on the upper row only (same condition in both rows); metal ores: one label per row
   dplyr::filter((!metal & ssp == ">2%") | (metal & q == "Low" & ssp == ">2%") | (metal & q == "High" & ssp == "<2%"))
 
-# Reference lines, labelled above every panel: 2025 per-capita level (median across
+# Reference lines, labelled above every panel: 2024 per-capita level (median across
 # runs) held flat (0%/yr) or grown +2%/yr to FORECAST_END
 dens_vlines_pc <- density_lines |>
   dplyr::filter(material %in% MAT_LEVELS) |>
-  dplyr::transmute(material, v0, v2 = v0 * (1 + GROWTH_REF)^(FORECAST_END - 2025L))
+  dplyr::transmute(material, v0, v2 = v0 * (1 + GROWTH_REF)^(FORECAST_END - 2024L))
 REF_LAB <- c("0%/yr material (per capita) growth",paste0("+", GROWTH_REF * 100, "%/yr"))
 row_lab <- tibble::tibble(ssp = names(SSP_ROWS)) |>
   dplyr::mutate(base = unname(SSP_ROWS[ssp]), label = paste0("GDP\n", ssp))
@@ -497,7 +498,7 @@ readr::write_csv(dens_q |> dplyr::select(material, gdp_growth = ssp, group = q, 
 readr::write_csv(dens_vlines_pc, "Figures/Ext-Data-Figures/RawData/ExtFig09_reference_lines.csv")
 
 
-# SI S26 -- Figure 5 with panel b's distributions as jittered runs (alpha 0.3) ------
+# Fig5_Jitter (deprecated, was SI S26) -- panel b's distributions as jittered runs (alpha 0.3) ------
 # Same as main Figure 5, except the range + IQR box under each bar of panel b is
 # replaced by every run's contribution (p_c_ver$jit); panels a and c unchanged.
 
@@ -512,7 +513,7 @@ cat("  Saved: Figures/99-Deprecated/Supporting-Figures/Fig5_Jitter.png\n")
 readr::write_csv(dec, "Figures/99-Deprecated/Supporting-Figures/RawData/Fig5_Jitter_RunContributions.csv") # panels a, c as in fig5a / fig5c-f
 
 
-# SI S22 -- GDP elasticity per material group ---------------------------------------
+# GDPElasticity.png (not in the SI) -- GDP elasticity per material group -----------
 
 S22_ORDER <- c("Biomass", "Fossil fuels", "Metal ores Fe", "Metal ores NonFe", "Non-metallic minerals", "Total")
 S22_COLS <- c(
@@ -526,7 +527,7 @@ ggplot(s22 |> dplyr::mutate(group = factor(group, levels = rev(S22_ORDER))), aes
   geom_point(size = 2) +
   geom_text(aes(label = sprintf("%.2f", elasticity)), vjust = -0.9, size = pb_annot_size("small", 7), show.legend = FALSE) +
   scale_colour_manual(values = S22_COLS, guide = "none") +
-  labs(title = "GDP elasticity of material growth, 2025-2060", x = "% material growth per 1% GDP growth", y = NULL) +
+  labs(title = "GDP elasticity of material growth, 2024-2060", x = "% material growth per 1% GDP growth", y = NULL) +
   theme_pb_small()
 ggsave("Figures/Simulation/GDPElasticity.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7, height = 8.7)
 ggsave("Figures/SVG/Simulation/GDPElasticity.svg", ggplot2::last_plot(), units = "cm", width = 8.7, height = 8.7)

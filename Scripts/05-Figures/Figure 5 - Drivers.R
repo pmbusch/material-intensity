@@ -1,6 +1,6 @@
 ## =============================================================================
 ## Figure 5 - Drivers.R  -> Figures/Fig5 - Sensitivity.png (MAIN Figure 5)
-## a = drivers of growth for all materials, b = material shares in 2025 and
+## a = drivers of growth for all materials, b = material shares in 2024 and
 ## FORECAST_END, c-f = drivers of intensity change within each material group
 ## (c biomass, d fossil fuels, e metal ores, f non-metallic minerals).
 ## Panels a, c-f, one row per term, each row split in two halves:
@@ -10,7 +10,7 @@
 ##          median line), shifted to the bar's start
 ##   diamond = historical contribution, 1970-2024, shifted like the box
 ##   colour: adds to growth (mean > 0) vs reduces growth (mean < 0)
-## Unit: contribution to the 2025-2060 annual growth rate, in % per year.
+## Unit: contribution to the 2024-2060 annual growth rate, in % per year.
 ## Plotting only. Reads (Parameters/Intermediate/):
 ##   Figure5_Alt1_Decomposition.csv, FigureS25_DecompositionByMaterial.csv
 ##     ("Figure 5 - Alt1 - PrepareData.R"),
@@ -144,7 +144,7 @@ for (m in MAT_LEVELS) {
     ord_m
   )
   header_m <- c(
-    "drivers" = "2025 → 2060",
+    "drivers" = "2024 → 2060",
     "intensity" = if (m %in% c("Biomass", "Fossil fuels")) "Material intensity (M/G)" else "Stock intensity (S/G)",
     "turnover" = "Stock turnover",
     "recovery" = "Secondary supply",
@@ -292,7 +292,7 @@ for (lay in c("natural", "aligned")) {
       # ticks every 1 %/yr, labels every 2
       scale_x_continuous(breaks = seq(X_LIM_INT[1], X_LIM_INT[2]), labels = function(x) ifelse(x %% 2 == 0, sprintf("%+.0f%%", x), "")) +
       coord_cartesian(xlim = X_LIM_INT, ylim = c(pp$row_y[["Total"]] - HALF - 0.1, 0.1), expand = FALSE, clip = "off") +
-      labs(title = m, x = "Contribution to intensity change, 2025-2060 (%/yr)", y = NULL) +
+      labs(title = m, x = "Contribution to intensity change, 2024-2060 (%/yr)", y = NULL) +
       theme_pb_large() +
       theme(
         axis.ticks.y = element_blank(),
@@ -327,7 +327,7 @@ dec_b <- dec |>
 
 # Rows: drivers header + 2 rows, materials header + 4 rows, total (S25 layout rules)
 grp_b <- stats::setNames(dplyr::if_else(F5B_ORDER %in% c("Population", "GDP per capita"), "drivers", "materials"), F5B_ORDER)
-header_b <- c("drivers" = "2025 → 2060", "materials" = "Intensity and circularity")
+header_b <- c("drivers" = "2024 → 2060", "materials" = "Intensity and circularity")
 cursor <- 0
 row_y_b <- c()
 header_y_b <- c()
@@ -412,7 +412,7 @@ p_b_alt2 <- ggplot() +
   scale_y_continuous(breaks = NULL) +
   scale_x_continuous(breaks = seq(-2, 5), labels = function(x) ifelse(x %% 2 == 0, sprintf("%+.0f%%", x), "")) +
   coord_cartesian(xlim = X_LIM_S25, ylim = c(row_y_b[["Total"]] - HALF - 0.1, 0.1), expand = FALSE, clip = "off") +
-  labs(title = "All materials", x = "Contribution to growth, 2025-2060 (%/yr)", y = NULL) +
+  labs(title = "All materials", x = "Contribution to growth, 2024-2060 (%/yr)", y = NULL) +
   theme_pb_large() +
   theme(
     axis.ticks.y = element_blank(),
@@ -424,7 +424,7 @@ p_b_alt2 <- ggplot() +
   )
 
 # Panel b (right of panel a): each material's share of world primary consumption
-# in 2025 and FORECAST_END, in the design of SI S14 -- one mini panel per material,
+# in 2024 and FORECAST_END, in the design of SI S14 -- one mini panel per material,
 # one bar per year (mean of the per-run shares), line below each bar = whole
 # range (min-max) of the per-run share (FORECAST_END only).
 B_BAR <- c(lo = -0.05, hi = 0.35) # bar extent around the row position (row units)
@@ -432,21 +432,21 @@ B_WHISK_Y <- -0.2 # range line offset below the row position
 share_df <- density_df |>
   dplyr::filter(material %in% MAT_LEVELS) |>
   dplyr::group_by(run_id) |>
-  dplyr::mutate(s_a = total_Gt_2025 / sum(total_Gt_2025), s_b = total_Gt / sum(total_Gt)) |>
+  dplyr::mutate(s_a = total_Gt_2024 / sum(total_Gt_2024), s_b = total_Gt / sum(total_Gt)) |>
   dplyr::ungroup() |>
   dplyr::select(run_id, material, s_a, s_b) |>
   tidyr::pivot_longer(c(s_a, s_b), names_to = "yr", values_to = "s") |>
   dplyr::group_by(material, yr) |>
   dplyr::summarise(share = mean(s), q_lo = min(s), q_hi = max(s), .groups = "drop") |>
   dplyr::mutate(
-    year = dplyr::if_else(yr == "s_a", 2025L, as.integer(FORECAST_END)),
-    y = dplyr::if_else(yr == "s_a", 2, 1), # 2025 on top
+    year = dplyr::if_else(yr == "s_a", 2024L, as.integer(FORECAST_END)),
+    y = dplyr::if_else(yr == "s_a", 2, 1), # 2024 on top
     material = factor(material, levels = MAT_LEVELS)
   )
 KEY_SIZE <- pb_annot_size("largeFont", 8)
 p_share <- ggplot(share_df) +
   geom_rect(aes(xmin = 0, xmax = share, ymin = y + B_BAR[["lo"]], ymax = y + B_BAR[["hi"]], fill = material), colour = "black", linewidth = 0.15) +
-  geom_segment(data = share_df |> dplyr::filter(year != 2025L), aes(x = q_lo, xend = q_hi, y = y + B_WHISK_Y, yend = y + B_WHISK_Y), colour = "grey45", linewidth = 0.3) + # same line as the min-max line of the box plots
+  geom_segment(data = share_df |> dplyr::filter(year != 2024L), aes(x = q_lo, xend = q_hi, y = y + B_WHISK_Y, yend = y + B_WHISK_Y), colour = "grey45", linewidth = 0.3) + # same line as the min-max line of the box plots
   geom_text(aes(x = share, y = y + (B_BAR[["lo"]] + B_BAR[["hi"]]) / 2, label = paste0(round(share * 100), "%")), hjust = -0.2, size = KEY_SIZE) +
   # material name as the mini-panel title, in its colour (two lines: the panels are narrow)
   geom_text(
@@ -457,7 +457,7 @@ p_share <- ggplot(share_df) +
   scale_colour_manual(values = PALETTE_MATERIAL_GROUPS, guide = "none") +
   # shared 0-70% axis: the four shares are parts of one total, and three tick labels fit the narrow panels
   scale_x_continuous(limits = c(0, 0.7), breaks = c(0, 0.25, 0.5), labels = scales::label_percent(accuracy = 1), expand = c(0, 0)) +
-  scale_y_continuous(breaks = c(2, 1), labels = c("2025", FORECAST_END), limits = c(0.6, 3.4), expand = c(0, 0)) +
+  scale_y_continuous(breaks = c(2, 1), labels = c("2024", FORECAST_END), limits = c(0.6, 3.4), expand = c(0, 0)) +
   facet_wrap(~material, nrow = 1) +
   coord_cartesian(clip = "off") +
   labs(x = "Share of material use", y = NULL, tag = "b") +

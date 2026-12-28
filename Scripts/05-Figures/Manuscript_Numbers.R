@@ -3,11 +3,13 @@
 ## simulations: value = median, lo / hi = 2.5th / 97.5th percentile ("95% range
 ## across simulations"). Numbers that are one value (historical data, shares of
 ## runs, fitted coefficients, Figure 3 thresholds) have lo = hi = NA.
-## Changes and growth rates are for 2025 to FORECAST_END (not 2024).
+## Start levels, changes and growth rates are for 2024 (base year, the same in
+## every run) to FORECAST_END. Cumulative totals are 2025 to FORECAST_END.
 ## `figure` = the figure or table of Figures/ that shows the number.
 ## Run after the figure scripts (it reads their prepared data).
 ##
 ## Reads:  Results/MC/mc_decoupling.parquet, Results/MC/mc_results.parquet,
+##         Results/MC/mc_state_2024.csv,
 ##         Parameters/UNEP-Materials/materials_region_DMC.csv, Inputs/Dict_Materials.xlsx,
 ##         Figures/RawData/fig3_thresholds.csv,
 ##         Parameters/Intermediate/Figure4_RunCO2.csv, Figure4_CO2Emulator.csv,
@@ -17,7 +19,7 @@
 
 source("Scripts/00-Libraries.R", encoding = "UTF-8")
 
-YEAR_START <- 2025L
+YEAR_START <- 2024L # base year
 YEAR_END <- FORECAST_END
 WINDOW <- paste0(YEAR_START, "-", YEAR_END)
 
@@ -42,7 +44,7 @@ fixed_fig1 <- dplyr::bind_rows(fixed_fig1, tibble::tibble(group = "Total", value
 
 
 # Fig2 and Fig3: world consumption and growth per run ---------------------------
-# mc_decoupling (05-Decoupling.R), window 2025-2060: world primary consumption at
+# mc_decoupling (05-Decoupling.R), window 2024-2060: world primary consumption at
 # both ends, per person, and the growth rates of consumption and GDP
 
 decoupling <- arrow::read_parquet("Results/MC/mc_decoupling.parquet") |>
@@ -138,8 +140,8 @@ co2_fit <- readr::read_csv("Parameters/Intermediate/Figure4_CO2Emulator.csv", sh
 
 runs_fig4 <- dplyr::bind_rows(
   run_co2 |> dplyr::mutate(
-    id = "fig4_cumulative_fossil_co2", quantity = paste0("Cumulative fossil CO2 emissions ", WINDOW),
-    x = cum_co2_Gt, unit = "Gt CO2", definition = "Sum of annual fossil CO2 of the run"
+    id = "fig4_cumulative_fossil_co2", quantity = paste0("Cumulative fossil CO2 emissions 2025-", YEAR_END),
+    x = cum_co2_Gt, unit = "Gt CO2", definition = "Sum of annual fossil CO2 of the run, 2025 to 2060"
   ),
   run_co2 |> dplyr::mutate(
     id = "fig4_warming_2060", quantity = "Warming in 2060 (median of the climate ensemble)",
@@ -180,6 +182,15 @@ results <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
   dplyr::filter(year %in% c(YEAR_START, YEAR_END)) |>
   dplyr::select(run_id, region, material_group, year, in_use_stock_Mt, primary_consumption_Mt) |>
   dplyr::collect()
+# 2024 (base year), the same in every run
+results <- dplyr::bind_rows(
+  tidyr::crossing(
+    run_id = unique(results$run_id),
+    readr::read_csv("Results/MC/mc_state_2024.csv", show_col_types = FALSE) |>
+      dplyr::select(region, material_group, year, in_use_stock_Mt, primary_consumption_Mt)
+  ),
+  results
+)
 
 stock_run <- results |>
   dplyr::filter(material_group %in% STOCK_GROUPS) |>

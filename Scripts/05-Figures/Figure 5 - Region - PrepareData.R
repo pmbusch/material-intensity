@@ -3,12 +3,13 @@
 ## Per run and region: the same LMDI growth decomposition as
 ## "Figure 5 - Alt1 - PrepareData.R" STEP 1 (16 terms + Total), applied to each
 ## region's own population, GDP per capita and primary consumption,
-## 2025-FORECAST_END. Terms are rescaled per run and region to sum to the
+## 2024-FORECAST_END. Terms are rescaled per run and region to sum to the
 ## region's CAGR of total primary consumption.
 ## Regional population / GDP: 2024 regional anchors x the run's blended SSP
 ## indices (as world_by_run in "Figure 5 - Sensitivity - PrepareData.R", but
 ## kept by region instead of summed).
-## Reads: Results/MC/mc_results.parquet, Parameters/IIASA-Trajectories/ssp_drivers.csv,
+## Reads: Results/MC/mc_results.parquet, Results/MC/mc_state_2024.csv (2024, the
+##   same in every run), Parameters/IIASA-Trajectories/ssp_drivers.csv,
 ##   Parameters/Worldbank-GDP/gdp_region.csv, Parameters/UN-Population/population_region_historical.csv
 ## Writes: Parameters/Intermediate/Figure5_Region_Decomposition.csv (run_id, region, term, pct_yr)
 ## =============================================================================
@@ -19,15 +20,15 @@ library(arrow)
 
 cat("=== Figure 5 - Region - Prepare Data ===\n\n")
 
-T_YRS <- FORECAST_END - 2025L
+T_YRS <- FORECAST_END - 2024L
 
 
-# STEP 1: Load 2025 and FORECAST_END results by region ----------------------------
+# STEP 1: Load 2024 and FORECAST_END results by region ----------------------------
 
 cat("STEP 1: Load results by region\n")
 
 results_reg <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
-  dplyr::filter(year %in% c(2025L, FORECAST_END)) |>
+  dplyr::filter(year %in% c(2024L, FORECAST_END)) |>
   dplyr::select(
     run_id,
     region,
@@ -45,6 +46,14 @@ results_reg <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
     ssp_share_lo
   ) |>
   dplyr::collect()
+# 2024 (base year), the same in every run: mc_state_2024.csv (03-RunSimulations.R)
+results_reg <- dplyr::bind_rows(
+  tidyr::crossing(
+    results_reg |> dplyr::distinct(run_id, ssp_lo, ssp_hi, ssp_share_lo),
+    read_csv("Results/MC/mc_state_2024.csv", show_col_types = FALSE) |> dplyr::select(-material_key)
+  ),
+  results_reg
+)
 
 cat("  Runs:", dplyr::n_distinct(results_reg$run_id), "| Regions:", dplyr::n_distinct(results_reg$region), "\n")
 
@@ -66,7 +75,7 @@ base_2024 <- read_csv("Parameters/Worldbank-GDP/gdp_region.csv", show_col_types 
   )
 
 ssp_idx <- read_csv("Parameters/IIASA-Trajectories/ssp_drivers.csv", show_col_types = FALSE) |>
-  dplyr::filter(variable %in% c("Population", "GDP|PPP [per capita]"), year %in% c(2025L, FORECAST_END)) |>
+  dplyr::filter(variable %in% c("Population", "GDP|PPP [per capita]"), year %in% c(2024L, FORECAST_END)) |>
   dplyr::select(scenario, region, year, variable, index)
 
 region_by_run <- run_ssp |>
@@ -109,7 +118,7 @@ dec_raw <- results_reg |>
     .groups = "drop"
   ) |>
   dplyr::left_join(region_by_run, by = c("run_id", "region", "year")) |>
-  dplyr::mutate(yr = dplyr::if_else(year == 2025L, "a", "b")) |>
+  dplyr::mutate(yr = dplyr::if_else(year == 2024L, "a", "b")) |>
   dplyr::select(-year) |>
   tidyr::pivot_wider(names_from = yr, values_from = c(M, Prim, In, S, Out, Pool, reg_pop, reg_gdp))
 
@@ -123,7 +132,7 @@ dec_raw <- dec_raw |> dplyr::filter(!(M_a <= 0 & M_b <= 0))
 
 # Small-value strategy (Ang & Liu 2007): zeros replaced by 1e-10 Mt so the log
 # terms stay finite; totals stay exact. Mainly Sub-Saharan Africa Fe primary = 0
-# in 2025 in some runs: its whole Fe change then falls in "Ferrous recycling".
+# in one of the two years: its whole Fe change then falls in "Ferrous recycling".
 ZERO_FLOOR <- 1e-10
 dec_raw <- dec_raw |>
   dplyr::mutate(dplyr::across(c(M_a, M_b, Prim_a, Prim_b, In_a, In_b, S_a, S_b, Out_a, Out_b), \(v) pmax(v, ZERO_FLOOR)))

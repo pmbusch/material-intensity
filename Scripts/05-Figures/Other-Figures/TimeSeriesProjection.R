@@ -6,7 +6,7 @@
 ##                  cumulative-consumption pathways highlighted
 ##   right column - scatter of the two MC input assumptions driving that
 ##                  group's intensity, same pathway colours, point size = GDP
-##                  per-capita growth rate (2025-2060 CAGR)
+##                  per-capita growth rate (2024-2060 CAGR)
 
 source("Scripts/00-Libraries.R", encoding = "UTF-8")
 source("Scripts/04-Simulation/00-Parameters.R", encoding = "UTF-8")
@@ -105,23 +105,32 @@ proj_4mat <- mc_results |>
 
 # Classify each run's pathway, within its own material group -- same
 # classification colours both panel columns. CAGR is computed on the same
-# total (world) primary_Gt series the left panel plots, 2025-2060 -- NOT
+# total (world) primary_Gt series the left panel plots, 2024-2060 -- NOT
 # mc_decoupling's per-capita CAGR, which can disagree with the plotted total
 # mass whenever population growth outpaces a per-capita decline (a run can
 # have falling consumption per person while its total still rises).
-#   Absolute decoupling - primary_Gt CAGR < 0 over 2025-2060 (net decrease)
+# 2024 = base year, the same in every run (mc_state_2024.csv, 03-RunSimulations.R).
+#   Absolute decoupling - primary_Gt CAGR < 0 over 2024-2060 (net decrease)
 #   High growth         - top 10% highest 2060 consumption, within the group
 #                         (evaluated only for runs not already classified above)
 run_class <- proj_4mat |>
-  dplyr::filter(year %in% c(2025L, FORECAST_END)) |>
-  dplyr::arrange(material_group, run_id, year) |>
-  dplyr::group_by(material_group, run_id) |>
-  dplyr::summarise(
-    val_2025 = primary_Gt[year == 2025L],
-    val_end = primary_Gt[year == FORECAST_END],
-    mf_cagr = (val_end / val_2025)^(1 / (FORECAST_END - 2025L)) - 1,
-    .groups = "drop"
+  dplyr::filter(year == FORECAST_END) |>
+  dplyr::transmute(material_group, run_id, val_end = primary_Gt) |>
+  dplyr::left_join(
+    read_csv("Results/MC/mc_state_2024.csv", show_col_types = FALSE) |>
+      dplyr::mutate(
+        material_group = dplyr::case_when(
+          material_group %in% METAL_GROUPS_ALL ~ "Metal ores",
+          material_group == "biomass" ~ "Biomass",
+          material_group == "fossil_fuels" ~ "Fossil fuels",
+          material_group == "nonmetallic_minerals" ~ "Non-metallic minerals"
+        )
+      ) |>
+      dplyr::group_by(material_group) |>
+      dplyr::summarise(val_2024 = sum(primary_consumption_Mt) / 1e3, .groups = "drop"),
+    by = "material_group"
   ) |>
+  dplyr::mutate(mf_cagr = (val_end / val_2024)^(1 / (FORECAST_END - 2024L)) - 1) |>
   dplyr::group_by(material_group) |>
   dplyr::mutate(pctile_end = dplyr::percent_rank(val_end)) |>
   dplyr::ungroup() |>
@@ -241,10 +250,10 @@ recycling_index_run <- readr::read_csv("Results/MC/mc_recovery_rate_world.csv", 
   dplyr::group_by(run_id) |>
   dplyr::summarise(recycling_index = sum(w * rate_world) / sum(w), .groups = "drop")
 
-# GDP per-capita growth rate per run, 2025-2060 window (matches the figure's
-# projection horizon); world quantity, same value across material groups.
+# GDP per-capita growth rate per run, 2024-2060 window (base year to the end of
+# the projection); world quantity, same value across material groups.
 gdp_growth <- mc_decoupling |>
-  dplyr::filter(variant_id == "window_2025_2060", material_group == "Total") |>
+  dplyr::filter(variant_id == "window_2024_2060", material_group == "Total") |>
   dplyr::select(run_id, gdp_pc_cagr = gdp_percap_cagr)
 
 run_vars <- mc_input_matrix |>

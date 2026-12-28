@@ -6,10 +6,11 @@
 ## world_by_run, results_fig) -- that script's own outputs are rewritten unchanged.
 ##
 ## Panel c: per run, additive (LMDI) decomposition of total material growth,
-##   ln(M_2060 / M_2025) / T, in percentage points of annual growth (%/yr):
+##   ln(M_2060 / M_2024) / T, in percentage points of annual growth (%/yr);
+##   2024 = base year, the same in every run (Results/MC/mc_state_2024.csv):
 ##   M = sum_g M_g over g = biomass, fossil, Fe, Cu, Al, other non-Fe, gold, minerals;
-##   two-level: ln(M_60/M_25) = ln(P_60/P_25) + ln((G/P)_60/(G/P)_25) + sum_g w_g ln(I_g,60 / I_g,25),
-##   I_g = M_g / G, w_g = L(I_g,60, I_g,25) / L(I_60, I_25), L(a,b) = (a - b) / (ln a - ln b);
+##   two-level: ln(M_60/M_24) = ln(P_60/P_24) + ln((G/P)_60/(G/P)_24) + sum_g w_g ln(I_g,60 / I_g,24),
+##   I_g = M_g / G, w_g = L(I_g,60, I_g,24) / L(I_60, I_24), L(a,b) = (a - b) / (ln a - ln b);
 ##   population and GDP per capita carry weight 1, so they are identical in every panel;
 ##   flows    (biomass, fossil): M_g = P * (G/P) * (M_g/G)
 ##     Note: the model samples and projects biomass per capita (M_g = P * M_g/P,
@@ -47,7 +48,8 @@ source("Scripts/05-Figures/Figure 5 - Sensitivity - PrepareData.R", encoding = "
 
 cat("\n=== Figure 5 - Alt1 - Prepare Data ===\n\n")
 
-T_YRS <- FORECAST_END - 2025L
+T_YRS <- FORECAST_END - GROWTH_WINDOW_START
+state_2024 <- readr::read_csv("Results/MC/mc_state_2024.csv", show_col_types = FALSE) # base year, the same in every run
 
 growth_run <- growth_df |> dplyr::select(run_id, mat_cagr, gdp_cagr) |> dplyr::arrange(run_id)
 R <- real_matrix |> dplyr::filter(run_id %in% growth_run$run_id) |> dplyr::arrange(run_id)
@@ -58,7 +60,7 @@ R <- real_matrix |> dplyr::filter(run_id %in% growth_run$run_id) |> dplyr::arran
 cat("STEP 1: growth decomposition\n")
 
 dec_raw <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
-  dplyr::filter(year %in% c(2025L, FORECAST_END)) |>
+  dplyr::filter(year == FORECAST_END) |>
   dplyr::select(
     run_id,
     material_group,
@@ -72,6 +74,7 @@ dec_raw <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
     secondary_spilled_Mt
   ) |>
   dplyr::collect() |>
+  dplyr::bind_rows(tidyr::crossing(run_id = growth_run$run_id, state_2024 |> dplyr::select(-region, -material_key))) |>
   dplyr::mutate(
     grp = dplyr::case_when(
       material_group == "biomass" ~ "bio",
@@ -95,7 +98,7 @@ dec_raw <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
     .groups = "drop"
   ) |>
   dplyr::left_join(world_by_run, by = c("run_id", "year")) |>
-  dplyr::mutate(yr = dplyr::if_else(year == 2025L, "a", "b")) |>
+  dplyr::mutate(yr = dplyr::if_else(year == GROWTH_WINDOW_START, "a", "b")) |>
   dplyr::select(-year) |>
   tidyr::pivot_wider(names_from = yr, values_from = c(M, Prim, In, S, Out, Pool, world_pop, world_gdp))
 
@@ -180,9 +183,9 @@ print(
     dplyr::summarise(In_a = sum(In_a), In_b = sum(In_b), S_a = sum(S_a), S_b = sum(S_b), .groups = "drop") |>
     dplyr::group_by(grp) |>
     dplyr::summarise(
-      inflow_per_stock_2025 = round(100 * stats::median(In_a / S_a), 2),
+      inflow_per_stock_2024 = round(100 * stats::median(In_a / S_a), 2),
       inflow_per_stock_2060 = round(100 * stats::median(In_b / S_b), 2),
-      stock_growth_2025_2060 = round(100 * stats::median((S_b / S_a)^(1 / T_YRS) - 1), 2), # CAGR
+      stock_growth_2024_2060 = round(100 * stats::median((S_b / S_a)^(1 / T_YRS) - 1), 2), # CAGR
       .groups = "drop"
     ) |>
     as.data.frame()
@@ -237,13 +240,14 @@ ENDUSE_OF_KEY <- c(
 )
 
 mat_raw <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
-  dplyr::filter(year %in% c(2025L, FORECAST_END)) |>
+  dplyr::filter(year == FORECAST_END) |>
   dplyr::select(
     run_id, material_group, material_key, year,
     primary_consumption_Mt, primary_consumption_Mt_pure, total_inflow_Mt, in_use_stock_Mt,
     waste_Mt_pure, secondary_supply_Mt_pure, secondary_spilled_Mt
   ) |>
   dplyr::collect() |>
+  dplyr::bind_rows(tidyr::crossing(run_id = growth_run$run_id, state_2024 |> dplyr::select(-region))) |>
   dplyr::mutate(
     material = dplyr::case_when(
       material_group == "biomass" ~ "Biomass",
@@ -254,7 +258,7 @@ mat_raw <- arrow::open_dataset("Results/MC/mc_results.parquet") |>
     end_use = dplyr::if_else(startsWith(material_key, "Power: "), "Power sector", unname(ENDUSE_OF_KEY[material_key]))
   ) |>
   dplyr::left_join(world_by_run, by = c("run_id", "year")) |>
-  dplyr::mutate(yr = dplyr::if_else(year == 2025L, "a", "b")) |>
+  dplyr::mutate(yr = dplyr::if_else(year == GROWTH_WINDOW_START, "a", "b")) |>
   dplyr::select(-year)
 
 # Flow components (biomass, fossil; gold ore within metal ores): one per sub-material
@@ -511,7 +515,7 @@ grp_cagr <- dplyr::bind_rows(
     dplyr::mutate(group = "Total")
 ) |>
   tidyr::pivot_wider(names_from = year, values_from = M, names_prefix = "M") |>
-  dplyr::mutate(cagr = (.data[[paste0("M", FORECAST_END)]] / M2025)^(1 / T_YRS) - 1) |>
+  dplyr::mutate(cagr = (.data[[paste0("M", FORECAST_END)]] / .data[[paste0("M", GROWTH_WINDOW_START)]])^(1 / T_YRS) - 1) |>
   dplyr::select(run_id, group, cagr)
 
 s22 <- tibble::tibble(group = sort(unique(grp_cagr$group)), elasticity = NA_real_, r2 = NA_real_, n = NA_integer_)
