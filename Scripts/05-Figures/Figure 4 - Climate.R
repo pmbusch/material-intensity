@@ -28,24 +28,13 @@ FIG_START <- 2025L
 FIG_END <- FORECAST_END # 2060 (Scripts/00-CommonParameters.R)
 N_YEARS <- FIG_END - FIG_START + 1L # 36 yr, both ends inclusive
 PARIS_LEVELS <- c(1.5, 2.0) # °C above 1850-1900
-RIDGE_HEIGHT <- 0.12 # °C, peak height of the tallest ridge/bar (low, so close SSPs stay readable)
-RIDGE_ALPHA <- 0.6
-N_BINS <- 50 # histogram version, approximate (pretty breaks)
 GROWTH_RATE <- 0.02 # reference line: FIG_START annual use growing 2%/yr
 
 TEMP_TITLE <- paste0("Temperature change ", FIG_END, " (vs. 1850–1900)")
-LABEL_RIGHT <- "SSP5" # SSP label placed right of its ridge (avoids overlap with SSP3)
 
-# Right-margin bars: full 2060 median-temperature range across each SSP's scenarios
-RANGE_STEP <- 0.025 # spacing between bars, share of the x range
-RANGE_MARGIN <- 26 # pt, right plot margin that holds the bars
-
-# Mapped version
-MAP_ALPHA <- 0.12 # point transparency
 HDR_PROBS <- c(0.66, 0.33) # contours enclosing 66% / 33% of the density
 HDR_ALPHA <- c("66%" = 0.25, "33%" = 0.55) # filled contours: 66% lighter, 33% medium (median dot: full colour)
 MAP_BW <- c(1500, 0.25) # 2D-density bandwidths (Gt, °C), MASS::kde2d convention
-MAT_SHORT <- c("Non-metallic minerals" = "Minerals", "Metal ores" = "Metals", "Fossil fuels" = "Fossil", "Biomass" = "Biomass")
 
 MATERIAL_MAP <- c(
   "biomass" = "Biomass", "fossil_fuels" = "Fossil fuels", "metal_fe" = "Metal ores",
@@ -126,144 +115,14 @@ X_LIM_MAP <- c(floor(min(mapped_df$total_Gt) / 500) * 500, ceiling((max(mapped_d
 # Single reference line: FIG_START use held constant
 VLINES_MAP <- VLINES[1, ] |> dplyr::mutate(label = paste0("Fixed ", FIG_START, " consumption"))
 
-# Scatter at the run's 2060 median warming
-map_panels <- list()
-map_ylim <- list()
-for (yv in "t_med") {
-  map_df_y <- mapped_df |> dplyr::mutate(t_y = .data[[yv]])
-  y_pool <- mapped_df$t_med
+# Warming range of the runs, with a small pad (not rounded to 0.25, so the axis
+# ends just above the highest value)
+map_ylim <- list(t_med = c(floor((min(mapped_df$t_med) - 0.02) * 20) / 20, ceiling((max(mapped_df$t_med) + 0.02) * 20) / 20))
 
-  # Y range: data + range bars, with a small pad (not rounded to 0.25, so the
-  # axis ends just above the highest value)
-  # (runs only: the scenario range bars are not drawn in this version)
-  Y_LIM_MAP <- c(
-    floor((min(y_pool) - 0.02) * 20) / 20,
-    ceiling((max(y_pool) + 0.02) * 20) / 20
-  )
-  # ticks and labels every 0.2 °C (one decimal)
-  Y_BREAKS_MAP <- seq(ceiling(Y_LIM_MAP[1] * 5) / 5, floor(Y_LIM_MAP[2] * 5) / 5, by = 0.2)
-  Y_LABELS_MAP <- paste0("+", sprintf("%.1f", Y_BREAKS_MAP), "°C")
-  map_ylim[[yv]] <- Y_LIM_MAP
-
-  # Per-SSP median run position (big mark + label)
-  map_median <- map_df_y |>
-    dplyr::group_by(ssp) |>
-    dplyr::summarise(x = median(total_Gt), y = median(t_y), .groups = "drop")
-
-  # Contour key (empty upper-right area), drawn as one "fried egg" like the data:
-  # dot = median run, inner/outer circle = 33%/66% highest-density contour,
-  # each with a thin leader line to its label. Sizes in mm, converted to data
-  # units with the approximate rendered panel size (67 x 70 mm)
-  # (main Fig 4, t_med: ~55 x 60 mm panel, key in the empty lower-right corner)
-  MM_X <- diff(X_LIM_MAP) / dplyr::if_else(yv == "t_med", 54, 67)
-  MM_Y <- diff(Y_LIM_MAP) / dplyr::if_else(yv == "t_med", 54, 70)
-  # SSP labels: main panel (t_med) outside the 66% contours, offset in mm from each
-  # SSP's median dot (SSP5, SSP1, SSP2 to the right; SSP3 above its contour, starting
-  # just right of the fixed-2025 line); SI panels keep the label just up-right of the dot
-  SSP_LAB_MM <- tibble::tribble(
-    ~key, ~dx, ~dy, ~hj,
-    "SSP1", 11.9, 0, 0,
-    "SSP2", 7.6, 1.6, 0,
-    "SSP3", -3.3, 7.8, 0,
-    "SSP5", 9.9, 0, 0
-  )
-  ssp_lab_map <- map_median |>
-    dplyr::mutate(key = as.character(ssp)) |>
-    dplyr::left_join(SSP_LAB_MM, by = "key") |>
-    dplyr::mutate(
-      use_mm = yv == "t_med" & !is.na(dx),
-      x = dplyr::if_else(use_mm, x + dx * MM_X, x),
-      y = dplyr::if_else(use_mm, y + dy * MM_Y, y),
-      hj = dplyr::if_else(use_mm, hj, -0.3),
-      vj = dplyr::if_else(use_mm, 0.5, -0.5)
-    )
-  KEY_X0 <- X_LIM_MAP[1] + dplyr::if_else(yv == "t_med", 0.57, 0.68) * diff(X_LIM_MAP)
-  KEY_Y0 <- Y_LIM_MAP[1] + dplyr::if_else(yv == "t_med", 0.2, 0.6) * diff(Y_LIM_MAP)
-  KEY_R <- c(inner = 1.8, outer = 3.2) # circle radii, mm
-  KEY_ANG <- seq(0, 2 * pi, length.out = 100)
-  key_circles <- tibble::tibble(
-    ring = rep(names(KEY_R), each = length(KEY_ANG)),
-    x = KEY_X0 + rep(KEY_R, each = length(KEY_ANG)) * MM_X * cos(KEY_ANG),
-    y = KEY_Y0 + rep(KEY_R, each = length(KEY_ANG)) * MM_Y * sin(KEY_ANG)
-  )
-  # Leader start (on the egg) and label position, both in mm from the centre
-  key_labels <- tibble::tibble(
-    label = c("66% of runs", "33% of runs", "Median run"),
-    x_from = c(KEY_R[["outer"]] * cos(pi / 4), KEY_R[["inner"]], 0.5),
-    y_from = c(KEY_R[["outer"]] * sin(pi / 4), 0, -0.3),
-    y_to = c(3, 0, -3)
-  ) |>
-    dplyr::mutate(
-      x = KEY_X0 + x_from * MM_X, y = KEY_Y0 + y_from * MM_Y,
-      xend = KEY_X0 + 5 * MM_X, yend = KEY_Y0 + y_to * MM_Y
-    )
-  # SI panel a (33rd percentile): no contour key, shown once in panel b;
-  # main Fig 4 (t_med): key drawn in the top panel (a) instead
-  key_alpha <- 1
-  if (yv %in% c("t_p33", "t_med")) {
-    key_circles <- key_circles[0, ]
-    key_labels <- key_labels[0, ]
-    key_alpha <- 0
-  }
-
-  map_panels[[yv]] <- ggplot(map_df_y, aes(x = total_Gt, y = t_y, colour = ssp)) +
-  geom_hline(yintercept = PARIS_LEVELS[PARIS_LEVELS > Y_LIM_MAP[1] & PARIS_LEVELS < Y_LIM_MAP[2]], colour = "grey80", linewidth = 0.3) +
-  geomtextpath::geom_textvline(
-    data = VLINES_MAP, aes(xintercept = x, label = label), inherit.aes = FALSE,
-    linetype = "dashed", colour = "grey55", linewidth = 0.3, hjust = 0.03, vjust = 0.5, # label on the line (line gapped)
-    size = pb_annot_size("small", 7)
-  ) +
-  # Highest-density regions enclosing HDR_PROBS of each SSP's runs, filled, no
-  # outline (33% medium, 66% lighter); fixed bandwidths, grid spans the whole
-  # panel so contours are not cut at the data range
-  ggdensity::geom_hdr(
-    aes(fill = ssp), colour = NA,
-    probs = HDR_PROBS, method = ggdensity::method_kde(h = MAP_BW),
-    xlim = X_LIM_MAP, ylim = Y_LIM_MAP
-  ) +
-  geom_point(data = map_median, aes(x = x, y = y, fill = ssp), shape = 21, colour = "white", stroke = 0.4, size = 2) +
-  geom_text(
-    data = ssp_lab_map, aes(x = x, y = y, label = ssp, hjust = hj, vjust = vj),
-    fontface = "bold", size = pb_annot_size("small", 7)
-  ) +
-  # outer disc, then the inner disc knocked out in white and refilled, so each
-  # ring shows its own alpha as the (disjoint) HDR bands do
-  geom_polygon(
-    data = key_circles |> dplyr::filter(ring == "outer"), aes(x = x, y = y), inherit.aes = FALSE,
-    fill = "grey30", colour = NA, alpha = HDR_ALPHA[["66%"]]
-  ) +
-  geom_polygon(
-    data = key_circles |> dplyr::filter(ring == "inner"), aes(x = x, y = y), inherit.aes = FALSE,
-    fill = "white", colour = NA
-  ) +
-  geom_polygon(
-    data = key_circles |> dplyr::filter(ring == "inner"), aes(x = x, y = y), inherit.aes = FALSE,
-    fill = "grey30", colour = NA, alpha = HDR_ALPHA[["33%"]]
-  ) +
-  annotate("point", x = KEY_X0, y = KEY_Y0, shape = 21, size = 2, fill = "grey30", colour = "white", stroke = 0.4, alpha = key_alpha) +
-  geom_segment(
-    data = key_labels, aes(x = x, y = y, xend = xend, yend = yend), inherit.aes = FALSE,
-    colour = "grey50", linewidth = 0.2
-  ) +
-  geom_text(
-    data = key_labels, aes(x = xend, y = yend, label = label), inherit.aes = FALSE,
-    hjust = -0.08, colour = "grey20", size = pb_annot_size("small", 7)
-  ) +
-  scale_colour_manual(values = SSP_COLORS, guide = "none") +
-  scale_fill_manual(values = SSP_COLORS, guide = "none") +
-  # HDR bands: after_stat(probs) is an ordered factor, outer 66% first
-  scale_alpha_manual(values = unname(HDR_ALPHA[c("66%", "33%")]), guide = "none") +
-  # X: ticks every 1,000 Gt, labels every 2,000 Gt
-  scale_x_continuous(
-    breaks = scales::breaks_width(1000),
-    labels = function(x) ifelse(round(x) %% 2000 == 0, scales::comma(x), "")
-  ) +
-  scale_y_continuous(breaks = Y_BREAKS_MAP, labels = Y_LABELS_MAP) +
-  coord_cartesian(xlim = X_LIM_MAP, ylim = Y_LIM_MAP, expand = FALSE, clip = "off") +
-  labs(x = paste0("Cumulative material use ", FIG_START, "–", FIG_END, " (Gt)"), y = TEMP_TITLE) +
-  theme_pb_small() +
-  theme(plot.margin = margin(5.5, 8, 5.5, 5.5))
-}
+# Contour key of ExtFig06 ("fried egg": dot = median run, inner/outer circle =
+# 33%/66% highest-density contour), sizes in mm
+KEY_R <- c(inner = 1.8, outer = 3.2) # circle radii, mm
+KEY_ANG <- seq(0, 2 * pi, length.out = 100)
 
 # Inset: pooled cumulative material composition per SSP (sums to 100%),
 # stacked left -> right as Biomass, Fossil, Metals, Minerals
@@ -284,12 +143,7 @@ comp_df <- cum_mat |>
 
 n_ssp_comp <- length(SSP_SAMPLED)
 
-# Middle panel (b): median-warming scatter + temperature margin by SSP ----------
-# (material composition, the former inset, is panel c below)
-
-p4a_main <- map_panels$t_med +
-  annotate("text", x = X_LIM_MAP[1], y = map_ylim$t_med[2], label = "b", fontface = "bold", hjust = -0.4, vjust = 1.3, size = pb_annot_size("small", 10)) +
-  theme(plot.margin = margin(t = 0, r = 0, b = 4, l = 4, unit = "pt")) # t, r = 0: margins flush on the box (title on the top margin plot)
+# Temperature margin by SSP (right margin of the ExtFig06 panels) -----------------
 
 # Temperature margin: Paris levels as dashed reference lines. Each SSP's curve
 # scaled to its own peak (SSP5's narrow spread would otherwise flatten the
@@ -306,113 +160,35 @@ p4a_right <- ggplot(mapped_df, aes(x = t_med)) +
   theme(plot.margin = margin(t = 0, r = 22, b = 4, l = 0, unit = "pt")) # r: room for the °C labels; l = 0: flush on the box
 
 
-# Top panel (a): material vs. GDP growth (moved from Figure 5) ------------------------
+# Panel a data: material vs. GDP growth ---------------------------------------------
 # Same data as "Figure 5 - Sensitivity.R" STEP 3 ("Figure 5 - Sensitivity -
-# PrepareData.R"), axes swapped so material is on X as in panel b; top margin only.
+# PrepareData.R"). Names: x = material growth, y = GDP growth (the panel draws
+# GDP on X and material on Y).
 
 scatter_df <- read_csv("Parameters/Intermediate/Figure5_Scatter.csv", show_col_types = FALSE)
-JITTER_SEED <- 20260305L # local plotting-only seed (point draw order)
-PANEL_B_ASPECT <- 1.0 # rendered height / width of the main box
+JITTER_SEED <- 20260305L # local plotting-only seed (row order of the saved data)
 
-x_range_b <- c(-0.005, 0.035) # X: material growth, fixed -0.5% to 3.5%
-y_range_b <- range(scatter_df$gdp_cagr, na.rm = TRUE) # Y: GDP growth
+x_range_b <- c(-0.005, 0.035) # material growth, fixed -0.5% to 3.5%
+y_range_b <- range(scatter_df$gdp_cagr, na.rm = TRUE) # GDP growth
 
-# Regression of material on GDP growth (slope "a:1" = pp of material growth per
-# 1 pp of GDP growth), drawn in the swapped axes; label rotated to its on-screen angle
+# Regression of material on GDP growth (saved with the panel data, not drawn)
 fit_b <- lm(mat_cagr ~ gdp_cagr, data = scatter_df)
 fit_line_b <- tibble::tibble(gdp_cagr = y_range_b) |> dplyr::mutate(mat_cagr = coef(fit_b)[[1]] + coef(fit_b)[[2]] * gdp_cagr)
-slope_lab_b <- sprintf("%.2f:1", coef(fit_b)[[2]]) # two decimals, e.g. "1.03:1" (signif() printed 1.03 as "1:1")
-y_slope_b <- y_range_b[1] + 0.8 * diff(y_range_b)
-x_slope_b <- coef(fit_b)[[1]] + coef(fit_b)[[2]] * y_slope_b
-angle_slope_b <- atan(1 / coef(fit_b)[[2]] * diff(x_range_b) / diff(y_range_b) * PANEL_B_ASPECT) * 180 / pi
 
-# Points drawn in shuffled order so no SSP systematically overplots another
 set.seed(JITTER_SEED)
 scatter_df <- scatter_df[sample(nrow(scatter_df)), ]
-# Label left of each SSP's cloud: x = 5th pct of material growth, y = median GDP growth
-ssp_lab_b <- scatter_df |>
-  dplyr::group_by(ssp) |>
-  dplyr::summarise(x = quantile(mat_cagr, 0.05), y = median(gdp_cagr), .groups = "drop") |>
-  dplyr::mutate(
-    # keep inside the box (labels are right-aligned at x, so x leaves room for the text)
-    y = pmin(pmax(y, y_range_b[1] + 0.08 * diff(y_range_b)), y_range_b[2] - 0.04 * diff(y_range_b)),
-    x = pmax(x, x_range_b[1] + 0.14 * diff(x_range_b)),
-    # SSP3: above its cloud, right of the 0% reference line (clear of it)
-    x = dplyr::if_else(as.character(ssp) == "SSP3", 0.0058, x),
-    y = dplyr::if_else(as.character(ssp) == "SSP3", 0.0211, y)
-  )
 
 # Per-SSP median run position (dot, as in panel b)
 median_b <- scatter_df |>
   dplyr::group_by(ssp) |>
   dplyr::summarise(x = median(mat_cagr), y = median(gdp_cagr), .groups = "drop")
 
-# Contour key (empty lower-right area): concentric outline rings for the 66% /
-# 33% contours around a median dot, "median" with a leader. Sizes in mm,
-# converted to data units with the panel side (BOX_CM, set below: 54 mm)
+# Contour key: concentric outline rings for the 66% / 33% contours around a
+# median dot. Sizes in mm, converted to data units with the panel side
+# (BOX_CM, set below: 54 mm)
 MM_X_A <- diff(x_range_b) / 54
 MM_Y_A <- diff(y_range_b) / 54
-KEY_X0_A <- x_range_b[1] + 0.80 * diff(x_range_b)
-KEY_Y0_A <- y_range_b[1] + 0.19 * diff(y_range_b)
 KEY_R_A <- c(inner = 2.6, outer = 5.2) # ring radii, mm
-key_rings_a <- tibble::tibble(
-  ring = rep(names(KEY_R_A), each = length(KEY_ANG)),
-  x = KEY_X0_A + rep(KEY_R_A, each = length(KEY_ANG)) * MM_X_A * cos(KEY_ANG),
-  y = KEY_Y0_A + rep(KEY_R_A, each = length(KEY_ANG)) * MM_Y_A * sin(KEY_ANG)
-)
-key_labels_a <- tibble::tibble(
-  label = c("66%", "33%"),
-  x = KEY_X0_A + c(0, -0.3) * MM_X_A,
-  y = KEY_Y0_A + c(3.9, 1.3) * MM_Y_A
-)
-
-p4b_main <- ggplot(scatter_df, aes(x = mat_cagr, y = gdp_cagr)) +
-  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey40", linewidth = 0.3) +
-  # Same filled 33% / 66% highest-density regions as panel b (default KDE bandwidths)
-  ggdensity::geom_hdr(
-    aes(fill = ssp), colour = NA,
-    probs = HDR_PROBS, method = ggdensity::method_kde(),
-    xlim = x_range_b, ylim = y_range_b
-  ) +
-  geom_point(data = median_b, aes(x = x, y = y, fill = ssp), shape = 21, colour = "white", stroke = 0.4, size = 2) +
-  geom_text(data = ssp_lab_b, aes(x = x, y = y, label = ssp, colour = ssp), hjust = 1.1, fontface = "bold", size = pb_annot_size("small", 7)) +
-  geom_line(data = fit_line_b, colour = "black", linewidth = 0.5) +
-  annotate(
-    "text", x = x_slope_b, y = y_slope_b, label = slope_lab_b, angle = angle_slope_b,
-    hjust = 0.5, vjust = -0.5, fontface = "italic", colour = "black", size = pb_annot_size("small", 7)
-  ) +
-  geom_path(data = key_rings_a, aes(x = x, y = y, group = ring), inherit.aes = FALSE, colour = "grey10", linewidth = 0.25) +
-  annotate(
-    "segment", x = KEY_X0_A - 3.6 * MM_X_A, y = KEY_Y0_A - 5.8 * MM_Y_A, xend = KEY_X0_A - 0.4 * MM_X_A, yend = KEY_Y0_A - 0.4 * MM_Y_A,
-    colour = "grey10", linewidth = 0.2
-  ) +
-  annotate("point", x = KEY_X0_A, y = KEY_Y0_A, shape = 21, size = 1.2, fill = "white", colour = "grey10", stroke = 0.4) +
-  geom_text(data = key_labels_a, aes(x = x, y = y, label = label), inherit.aes = FALSE, colour = "grey10", size = pb_annot_size("small", 7)) +
-  annotate("text", x = KEY_X0_A - 4.5 * MM_X_A, y = KEY_Y0_A - 7.2 * MM_Y_A, label = "median", colour = "grey10", size = pb_annot_size("small", 7)) +
-  annotate("text", x = x_range_b[1], y = y_range_b[2], label = "a", fontface = "bold", hjust = -0.4, vjust = 1.3, size = pb_annot_size("small", 10)) +
-  scale_colour_manual(values = SSP_COLORS, guide = "none") +
-  scale_fill_manual(values = SSP_COLORS, guide = "none") +
-  scale_alpha_manual(values = unname(HDR_ALPHA[c("66%", "33%")]), guide = "none") +
-  coord_cartesian(xlim = x_range_b, ylim = y_range_b, expand = FALSE, clip = "off") +
-  # X: ticks every 0.5%, labels on whole percents only
-  scale_x_continuous(
-    breaks = seq(-0.005, 0.035, by = 0.005),
-    labels = function(x) {
-      pct <- round(x * 100, 6)
-      ifelse(abs(pct - round(pct)) < 1e-6, paste0(round(pct), "%"), "")
-    }
-  ) +
-  # Y: ticks every 0.25%, labels every 0.5% (1.5%, 2%, 2.5%, 3%)
-  scale_y_continuous(
-    breaks = function(lims) (ceiling(lims[1] / 0.0025 - 1e-9):floor(lims[2] / 0.0025 + 1e-9)) * 0.0025,
-    labels = function(x) {
-      pct <- round(x * 100, 6)
-      ifelse(abs(pct * 2 - round(pct * 2)) < 1e-6, paste0(format(round(pct, 1), drop0trailing = TRUE, trim = TRUE), "%"), "")
-    }
-  ) +
-  labs(x = paste0("Material consumption annual growth ", FIG_START, "–", FIG_END), y = paste0("GDP annual growth ", FIG_START, "–", FIG_END)) +
-  theme_pb_small() +
-  theme(plot.margin = margin(t = 0, r = 0, b = 4, l = 4, unit = "pt")) # t, r = 0: margins flush on the box
 
 # Panel a margins: densities per SSP over each SSP's own data range (truncated),
 # closed by a vertical drop line at both ends so the cut reads as a bound of the
@@ -437,31 +213,9 @@ marg_a_ends <- marg_a |>
   dplyr::filter(x == min(x) | x == max(x)) |>
   dplyr::ungroup()
 
-# Material-growth margin (top): 0% and 2%/yr reference lines
-p4b_top <- ggplot(marg_a |> dplyr::filter(var == "mat_cagr"), aes(x = x, y = y, colour = ssp)) +
-  geom_line(linewidth = 0.4) +
-  geom_segment(data = marg_a_ends |> dplyr::filter(var == "mat_cagr"), aes(xend = x, yend = 0), linewidth = 0.4) +
-  geom_vline(xintercept = c(0, 0.02), linetype = "dashed", colour = "grey20", linewidth = 0.4) +
-  annotate("text", x = c(0, 0.02), y = Inf, label = c("0%", "2%"), hjust = -0.2, vjust = 1, size = pb_annot_size("small", 7), colour = "grey20") +
-  scale_colour_manual(values = SSP_COLORS, guide = "none") +
-  coord_cartesian(xlim = x_range_b, expand = FALSE, clip = "off") +
-  labs(title = "Material use & GDP") +
-  theme_void() +
-  theme(plot.title = theme_pb_small()$plot.title, plot.margin = margin(t = 2, r = 0, b = 0, l = 4, unit = "pt")) # b = 0: flush on the box
-
-# GDP-growth margin (right): 2%/yr reference line; no end drop lines
-p4b_right <- ggplot(marg_a |> dplyr::filter(var == "gdp_cagr"), aes(x = x, y = y, colour = ssp)) +
-  geom_line(linewidth = 0.4) +
-  geom_vline(xintercept = 0.02, linetype = "dashed", colour = "grey20", linewidth = 0.4) +
-  annotate("text", x = 0.02, y = Inf, label = "2%", hjust = -0.1, vjust = -0.3, size = pb_annot_size("small", 7), colour = "grey20") +
-  scale_colour_manual(values = SSP_COLORS, guide = "none") +
-  coord_flip(xlim = y_range_b, ylim = c(0, NA), expand = FALSE, clip = "off") +
-  theme_void() +
-  theme(plot.margin = margin(t = 0, r = 22, b = 4, l = 0, unit = "pt")) # l = 0: flush on the box
-
-# Panel b top margin: cumulative material use density per SSP, same construction
+# Panel b margin: cumulative material use density per SSP, same construction
 # as panel a's material margin (count-scaled, truncated to each SSP's own range,
-# end drop lines); the fixed-2025-consumption line continues from panel b
+# end drop lines)
 marg_b_rows <- list()
 for (s in unique(mapped_df$ssp)) {
   vals <- mapped_df$total_Gt[mapped_df$ssp == s]
@@ -474,47 +228,15 @@ marg_b_ends <- marg_b |>
   dplyr::filter(x == min(x) | x == max(x)) |>
   dplyr::ungroup()
 
-p4a_top <- ggplot(marg_b, aes(x = x, y = y, colour = ssp)) +
-  geom_line(linewidth = 0.4) +
-  geom_segment(data = marg_b_ends, aes(xend = x, yend = 0), linewidth = 0.4) +
-  geom_vline(xintercept = VLINES_MAP$x, linetype = "dashed", colour = "grey55", linewidth = 0.3) +
-  scale_colour_manual(values = SSP_COLORS, guide = "none") +
-  coord_cartesian(xlim = X_LIM_MAP, expand = FALSE, clip = "off") +
-  labs(title = "Material use & Global Temperature") +
-  theme_void() +
-  theme(plot.title = theme_pb_small()$plot.title, plot.margin = margin(t = 2, r = 0, b = 0, l = 4, unit = "pt")) # b = 0: flush on the box
+BOX_CM <- 5.4 # side of panels a and b (equal squares)
 
 
-# Assemble and save Figure 4 ------------------------------------------------------
-
-# One aligned grid: a = material use & GDP, b = material use & climate change
-# (material composition per SSP is the separate SI figure S24 below).
-# Absolute sizes so a and b are equal squares.
-BOX_CM <- 5.4 # side of panels a and b
-fig4 <- patchwork::wrap_plots(
-  # spacer margin 0: its default 5.5 pt would open a gap between the boxes and their margins
-  p4b_top, patchwork::plot_spacer() + theme(plot.margin = margin(0, 0, 0, 0)), p4b_main, p4b_right,
-  p4a_top, patchwork::plot_spacer() + theme(plot.margin = margin(0, 0, 0, 0)), p4a_main, p4a_right,
-  design = "AB\nCD\nEF\nGH",
-  widths = grid::unit(c(BOX_CM, 0.8), "cm"), heights = grid::unit(c(0.9, BOX_CM, 0.9, BOX_CM), "cm")
-)
-# Stacked one-column version, no longer saved: the side-by-side version below is the official Figure 4
-# ggsave("Figures/Fig4 - Climate.png", fig4, units = "cm", dpi = 600, width = 8.7, height = 17.3, bg = "white")
-# ggsave("Figures/SVG/Fig4 - Climate.svg", fig4, units = "cm", width = 8.7, height = 17.3, bg = "transparent")
-# group_svg_layers("Figures/SVG/Fig4 - Climate.svg")
-
-
-# Figure 4, version 2: panels side by side, material use on the Y axis ---------------
-# Same data, contours, medians and margins as the figure above with the axes
-# swapped: a) X = GDP growth, Y = material growth; b) X = 2060 median warming,
+# Figure 4: panels side by side, material use on the Y axis ------------------------
+# a) X = GDP growth, Y = material growth; b) X = 2060 median warming,
 # Y = cumulative material use. Top margin = density of the X variable, right
 # margin = density of material use.
 
-## Panel a (v2): material growth vs. GDP growth -------------------------------------
-
-# Regression line and slope label in the swapped axes
-fit_line_v2 <- tibble::tibble(gdp_cagr = y_range_b) |> dplyr::mutate(mat_cagr = coef(fit_b)[[1]] + coef(fit_b)[[2]] * gdp_cagr)
-angle_slope_v2 <- atan(coef(fit_b)[[2]] * diff(y_range_b) / diff(x_range_b)) * 180 / pi
+## Panel a: material growth vs. GDP growth ------------------------------------------
 
 # SSP label above each cloud: centred on the SSP's median GDP growth,
 # just above its 97th percentile of material growth

@@ -564,7 +564,7 @@ cat("=== Figure 3 (dots version) done ===\n")
 ## at the low (decline) end, white at 0%, and that panel's own
 ## material/enduse colour (from PALETTE_MATERIAL_GROUPS/PALETTE_MATERIALS/
 ## PALETTE_ENDUSE, the same palettes Figure 1 uses, with two substitute
-## colours -- see BLUE_SPECTRAL/NONMET_FILL_HIGH/BUILDINGS_FILL_HIGH below --
+## colours -- see BLUE_SPECTRAL/NONMET_FILL_HIGH below --
 ## where a category's own colour would be too close to the scale's blue low
 ## end) at the high (growth) end -- sized to ITS OWN observed range, with its
 ## own exclusive legend (not collected into one): the colourbar runs the
@@ -986,14 +986,11 @@ panel_d_contour_df <- x_minerals_downcyc |>
   dplyr::rename(x_var = gdp_cagr, z_var = y) |>
   tidyr::drop_na(x_var, y_var, z_var)
 
-# Panel e is split into TWO contour panels (Ferrous / Non-ferrous ore grade)
-# instead of pairing with a stacked-area companion, and panel f likewise
-# splits into Buildings / Civil infrastructure (average lifetime). Both need
-# each sub-material's/sub-enduse's OWN total (world, population-inclusive)
+# Panel e is split into TWO contour panels (Ferrous / Non-ferrous ore grade).
+# Both need each sub-material's OWN total (world, population-inclusive)
 # primary-consumption CAGR -- 05-Decoupling.R pools metal_fe/metal_nonfe into
-# "Metal ores" (and doesn't split non-metallic minerals by enduse at all)
-# before computing any CAGR, so there is no pre-existing split series to
-# reuse. Recomputed here directly from `results` (already loaded, full
+# "Metal ores" before computing any CAGR, so there is no pre-existing split
+# series to reuse. Recomputed here directly from `results` (already loaded, full
 # multi-year), same 2025-2060 window as the FIG_VARIANT_ID variant used
 # everywhere else in this figure.
 
@@ -1013,54 +1010,17 @@ metal_nonfe_cagr <- results |>
   dplyr::filter(yr2025 > 0, yr2060 > 0) |>
   dplyr::transmute(run_id, z_var = (yr2060 / yr2025)^(1 / 35) - 1)
 
-nonmet_buildings_cagr <- results |>
-  dplyr::filter(material_group == "nonmetallic_minerals", year %in% c(2025L, FIG_YEAR)) |>
-  dplyr::mutate(enduse_category = ENDUSE_CATEGORY[material_key]) |>
-  dplyr::filter(enduse_category == "buildings") |>
-  dplyr::group_by(run_id, year) |>
-  dplyr::summarise(world_Mt = sum(primary_consumption_Mt, na.rm = TRUE), .groups = "drop") |>
-  tidyr::pivot_wider(names_from = year, values_from = world_Mt, names_prefix = "yr") |>
-  dplyr::filter(yr2025 > 0, yr2060 > 0) |>
-  dplyr::transmute(run_id, z_var = (yr2060 / yr2025)^(1 / 35) - 1)
-
-nonmet_civil_cagr <- results |>
-  dplyr::filter(material_group == "nonmetallic_minerals", year %in% c(2025L, FIG_YEAR)) |>
-  dplyr::mutate(enduse_category = ENDUSE_CATEGORY[material_key]) |>
-  dplyr::filter(enduse_category == "civil") |>
-  dplyr::group_by(run_id, year) |>
-  dplyr::summarise(world_Mt = sum(primary_consumption_Mt, na.rm = TRUE), .groups = "drop") |>
-  tidyr::pivot_wider(names_from = year, values_from = world_Mt, names_prefix = "yr") |>
-  dplyr::filter(yr2025 > 0, yr2060 > 0) |>
-  dplyr::transmute(run_id, z_var = (yr2060 / yr2025)^(1 / 35) - 1)
-
-# Star anchors for the 4 new split panels -- ferrous/non-ferrous ore grade
-# each convert the shared u = 0.5 central-assumption midpoint into that
-# metal's OWN real-unit grade (GRADE_ORE_FE/NONFE_CENTRAL, loaded via
-# Scripts/04-Simulation/00-Parameters.R) -- these differ a lot in real units
-# (~0.4 vs ~0.016 metal fraction) even though both sit at u = 0.5; buildings/
-# civil lifetime average LIFETIME_SAMPLE_PARAMS' own central "mean_life"
-# value WITHIN each super_category (one row per sub_use), weighted by the
-# 2024 world non-metallic-mineral stock of each sub_use (same weights as the
-# pooled lifetime_star above, scoped to one super_category).
+# Star anchors for the two ore-grade panels: each metal's 2024 grade
+# (00-CommonParameters.R); the two differ a lot in real units
 grade_fe_star <- GRADE_ORE_FE_2024 # 2024 baseline (00-CommonParameters.R)
 grade_nonfe_star <- GRADE_ORE_NONFE_2024
-buildings_lifetime_star <- LIFETIME_SAMPLE_PARAMS |>
-  dplyr::filter(super_category == "buildings") |>
-  dplyr::inner_join(lifetime_w_nonmet, by = "sub_use") |>
-  dplyr::summarise(mean_life = stats::weighted.mean(mean_life, w_2024)) |>
-  dplyr::pull(mean_life)
-civil_lifetime_star <- LIFETIME_SAMPLE_PARAMS |>
-  dplyr::filter(super_category == "civil_infrastructure") |>
-  dplyr::inner_join(lifetime_w_nonmet, by = "sub_use") |>
-  dplyr::summarise(mean_life = stats::weighted.mean(mean_life, w_2024)) |>
-  dplyr::pull(mean_life)
 
 star_df <- dplyr::bind_rows(
   star_df,
   tibble::tibble(
-    panel = c("e_fe", "e_nonfe", "f_bldg", "f_civil"),
+    panel = c("e_fe", "e_nonfe"),
     x_var = gdp_cagr_hist,
-    y_var = c(grade_fe_star, grade_nonfe_star, buildings_lifetime_star, civil_lifetime_star)
+    y_var = c(grade_fe_star, grade_nonfe_star)
   )
 )
 
@@ -1120,26 +1080,6 @@ panel_e_nonfe_contour_df <- mc_input_matrix |>
   dplyr::inner_join(metal_nonfe_cagr, by = "run_id") |>
   tidyr::drop_na(x_var, y_var, z_var)
 
-panel_f_bldg_contour_df <- lifetime_dr |>
-  dplyr::filter(super_cat == "buildings") |>
-  dplyr::inner_join(lifetime_w_nonmet, by = "sub_use") |>
-  dplyr::group_by(run_id) |>
-  dplyr::summarise(y_var = stats::weighted.mean(mean_life, w_2024), .groups = "drop") |>
-  dplyr::inner_join(growth_decoupling_total |> dplyr::filter(material == "Non-metallic minerals"), by = "run_id") |>
-  dplyr::rename(x_var = gdp_cagr) |>
-  dplyr::inner_join(nonmet_buildings_cagr, by = "run_id") |>
-  tidyr::drop_na(x_var, y_var, z_var)
-
-panel_f_civil_contour_df <- lifetime_dr |>
-  dplyr::filter(super_cat == "civil_infrastructure") |>
-  dplyr::inner_join(lifetime_w_nonmet, by = "sub_use") |>
-  dplyr::group_by(run_id) |>
-  dplyr::summarise(y_var = stats::weighted.mean(mean_life, w_2024), .groups = "drop") |>
-  dplyr::inner_join(growth_decoupling_total |> dplyr::filter(material == "Non-metallic minerals"), by = "run_id") |>
-  dplyr::rename(x_var = gdp_cagr) |>
-  dplyr::inner_join(nonmet_civil_cagr, by = "run_id") |>
-  tidyr::drop_na(x_var, y_var, z_var)
-
 cat(
   "  Contour panel rows -- a:",
   nrow(panel_a_contour_df),
@@ -1153,10 +1093,6 @@ cat(
   nrow(panel_e_fe_contour_df),
   "| e (NonFe):",
   nrow(panel_e_nonfe_contour_df),
-  "| f (Bldg):",
-  nrow(panel_f_bldg_contour_df),
-  "| f (Civil):",
-  nrow(panel_f_civil_contour_df),
   "\n\n"
 )
 
@@ -1256,44 +1192,6 @@ grid_e_nonfe_df <- expand.grid(
 grid_e_nonfe_df$z_var <- predict(gam_e_nonfe, newdata = grid_e_nonfe_df)
 z_obs_rng_e_nonfe <- range(panel_e_nonfe_contour_df$z_var)
 grid_e_nonfe_df$z_var <- pmin(pmax(grid_e_nonfe_df$z_var, z_obs_rng_e_nonfe[1]), z_obs_rng_e_nonfe[2])
-
-gam_f_bldg <- mgcv::gam(z_var ~ te(x_var, y_var, k = GAM_SMOOTH_K), data = panel_f_bldg_contour_df)
-x_rng_f_bldg <- range(panel_f_bldg_contour_df$x_var)
-y_rng_f_bldg <- range(panel_f_bldg_contour_df$y_var)
-grid_f_bldg_df <- expand.grid(
-  x_var = seq(
-    x_rng_f_bldg[1] - 0.05 * diff(x_rng_f_bldg),
-    x_rng_f_bldg[2] + 0.05 * diff(x_rng_f_bldg),
-    length.out = 100
-  ),
-  y_var = seq(
-    y_rng_f_bldg[1] - 0.05 * diff(y_rng_f_bldg),
-    y_rng_f_bldg[2] + 0.05 * diff(y_rng_f_bldg),
-    length.out = 100
-  )
-)
-grid_f_bldg_df$z_var <- predict(gam_f_bldg, newdata = grid_f_bldg_df)
-z_obs_rng_f_bldg <- range(panel_f_bldg_contour_df$z_var)
-grid_f_bldg_df$z_var <- pmin(pmax(grid_f_bldg_df$z_var, z_obs_rng_f_bldg[1]), z_obs_rng_f_bldg[2])
-
-gam_f_civil <- mgcv::gam(z_var ~ te(x_var, y_var, k = GAM_SMOOTH_K), data = panel_f_civil_contour_df)
-x_rng_f_civil <- range(panel_f_civil_contour_df$x_var)
-y_rng_f_civil <- range(panel_f_civil_contour_df$y_var)
-grid_f_civil_df <- expand.grid(
-  x_var = seq(
-    x_rng_f_civil[1] - 0.05 * diff(x_rng_f_civil),
-    x_rng_f_civil[2] + 0.05 * diff(x_rng_f_civil),
-    length.out = 100
-  ),
-  y_var = seq(
-    y_rng_f_civil[1] - 0.05 * diff(y_rng_f_civil),
-    y_rng_f_civil[2] + 0.05 * diff(y_rng_f_civil),
-    length.out = 100
-  )
-)
-grid_f_civil_df$z_var <- predict(gam_f_civil, newdata = grid_f_civil_df)
-z_obs_rng_f_civil <- range(panel_f_civil_contour_df$z_var)
-grid_f_civil_df$z_var <- pmin(pmax(grid_f_civil_df$z_var, z_obs_rng_f_civil[1]), z_obs_rng_f_civil[2])
 
 # Dominant sub-material per run, by consumption LEVEL at FIG_YEAR --------
 ## Replaces the point cloud's previous shared Spectral growth-rate colour
@@ -1422,10 +1320,6 @@ x_disp_rng_e_fe <- GDP_X_LIM
 y_disp_rng_e_fe <- y_rng_e_fe
 x_disp_rng_e_nonfe <- GDP_X_LIM
 y_disp_rng_e_nonfe <- y_rng_e_nonfe
-x_disp_rng_f_bldg <- GDP_X_LIM
-y_disp_rng_f_bldg <- range(c(y_rng_f_bldg, star_df$y_var[star_df$panel == "f_bldg"]))
-x_disp_rng_f_civil <- GDP_X_LIM
-y_disp_rng_f_civil <- range(c(y_rng_f_civil, star_df$y_var[star_df$panel == "f_civil"]))
 
 region_points_a <- region_points_all |>
   dplyr::filter(
@@ -1507,14 +1401,6 @@ brks_e_nonfe <- scales::extended_breaks(n = 6)(range(grid_e_nonfe_df$z_var))
 if (!0 %in% brks_e_nonfe) {
   brks_e_nonfe <- sort(c(brks_e_nonfe, 0))
 }
-brks_f_bldg <- scales::extended_breaks(n = 6)(range(grid_f_bldg_df$z_var))
-if (!0 %in% brks_f_bldg) {
-  brks_f_bldg <- sort(c(brks_f_bldg, 0))
-}
-brks_f_civil <- scales::extended_breaks(n = 6)(range(grid_f_civil_df$z_var))
-if (!0 %in% brks_f_civil) {
-  brks_f_civil <- sort(c(brks_f_civil, 0))
-}
 
 CONTOUR_LINEWIDTH <- 0.18 # every contour line, every panel, except the 0% line
 CONTOUR_LINEWIDTH_ZERO <- 0.4 # 0% line only -- slightly bolder so the growth/decline boundary stands out
@@ -1546,7 +1432,6 @@ CONTOUR_LABEL_SIZE <- pb_annot_size("largeFont", 8) # contour labels: >= 12 pt t
 ## function -- since only the limits/high-colour vary per panel.
 BLUE_SPECTRAL <- "#3288BD" # characteristic blue from the ColorBrewer/scientific Spectral palette
 NONMET_FILL_HIGH <- "#A1887F" # stone-tan substitute for Non-metallic minerals' own blue-grey (#78909C)
-BUILDINGS_FILL_HIGH <- "#C1440E" # terracotta substitute for Buildings' own blue (#1B4F8A)
 CONTOUR_FILL_NAME <- "Primary material consumption\nannual growth rate (2025-2060)"
 # Legend colourbar ticks/labels -- one labelled tick, one unlabelled tick,
 # alternating (denser ruler without a cluttered axis), whole-number percents
@@ -1734,40 +1619,6 @@ FILL_SCALE_E_NONFE <- scale_fill_gradient2(
   name = CONTOUR_FILL_NAME,
   guide = CONTOUR_FILL_GUIDE
 )
-z_lim_f_bldg <- max(abs(range(grid_f_bldg_df$z_var)))
-brks_legend_f_bldg <- scales::extended_breaks(n = 5)(c(-z_lim_f_bldg, z_lim_f_bldg))
-if (!0 %in% brks_legend_f_bldg) {
-  brks_legend_f_bldg <- sort(c(brks_legend_f_bldg, 0))
-}
-lt_f_bldg <- legend_ticks(brks_legend_f_bldg)
-FILL_SCALE_F_BLDG <- scale_fill_gradient2(
-  low = BLUE_SPECTRAL,
-  mid = "white",
-  high = BUILDINGS_FILL_HIGH,
-  midpoint = 0,
-  limits = c(-z_lim_f_bldg, z_lim_f_bldg),
-  breaks = lt_f_bldg$breaks,
-  labels = lt_f_bldg$labels,
-  name = CONTOUR_FILL_NAME,
-  guide = CONTOUR_FILL_GUIDE
-)
-z_lim_f_civil <- max(abs(range(grid_f_civil_df$z_var)))
-brks_legend_f_civil <- scales::extended_breaks(n = 5)(c(-z_lim_f_civil, z_lim_f_civil))
-if (!0 %in% brks_legend_f_civil) {
-  brks_legend_f_civil <- sort(c(brks_legend_f_civil, 0))
-}
-lt_f_civil <- legend_ticks(brks_legend_f_civil)
-FILL_SCALE_F_CIVIL <- scale_fill_gradient2(
-  low = BLUE_SPECTRAL,
-  mid = "white",
-  high = unname(PALETTE_ENDUSE["Civil infrastructure"]),
-  midpoint = 0,
-  limits = c(-z_lim_f_civil, z_lim_f_civil),
-  breaks = lt_f_civil$breaks,
-  labels = lt_f_civil$labels,
-  name = CONTOUR_FILL_NAME,
-  guide = CONTOUR_FILL_GUIDE
-)
 
 if (USE_COMMON_FILL_SCALE) {
   FILL_SCALE_A <- FILL_SCALE_COMMON
@@ -1776,8 +1627,6 @@ if (USE_COMMON_FILL_SCALE) {
   FILL_SCALE_D <- FILL_SCALE_COMMON
   FILL_SCALE_E_FE <- FILL_SCALE_COMMON
   FILL_SCALE_E_NONFE <- FILL_SCALE_COMMON
-  FILL_SCALE_F_BLDG <- FILL_SCALE_COMMON
-  FILL_SCALE_F_CIVIL <- FILL_SCALE_COMMON
 }
 
 # Region-point layers (panels a-d only; NULL when SHOW_REGION_POINTS is
@@ -1838,7 +1687,7 @@ region_layer_d <- if (SHOW_REGION_POINTS) {
 # the project palette (PALETTE_MATERIAL_GROUPS/PALETTE_MATERIALS/PALETTE_ENDUSE,
 # the same palettes Figure 1 uses), independent of that panel's own fill-scale
 # high colour -- which substitutes a different warm hue for Non-metallic
-# minerals/Buildings (NONMET_FILL_HIGH/BUILDINGS_FILL_HIGH above) -- so the
+# minerals (NONMET_FILL_HIGH above) -- so the
 # title always matches the material's real colour elsewhere in the project.
 TITLE_COL_BIOMASS <- unname(PALETTE_MATERIAL_GROUPS["Biomass"])
 TITLE_COL_FOSSIL <- unname(PALETTE_MATERIAL_GROUPS["Fossil fuels"])
@@ -1846,8 +1695,6 @@ TITLE_COL_METAL <- unname(PALETTE_MATERIAL_GROUPS["Metal ores"])
 TITLE_COL_NONMET <- unname(PALETTE_MATERIAL_GROUPS["Non-metallic minerals"])
 TITLE_COL_FE <- unname(PALETTE_MATERIALS["Ferrous ores"])
 TITLE_COL_NONFE <- unname(PALETTE_MATERIALS["Non-ferrous ores"])
-TITLE_COL_BUILDINGS <- unname(PALETTE_ENDUSE["Buildings"])
-TITLE_COL_CIVIL <- unname(PALETTE_ENDUSE["Civil infrastructure"])
 
 # Plot ------------------------------------------------------------------
 # Panel a's Y axis: displayed in tons/person (data stays kg/person; only the
@@ -2201,104 +2048,6 @@ p_e_nonfe <- ggplot(panel_e_nonfe_contour_df, aes(x = x_var, y = y_var)) +
     plot.tag.location = "panel",
     plot.tag.position = "topright",
     plot.title = element_text(colour = TITLE_COL_NONFE)
-  )
-
-# Panel f split into Buildings / Civil infrastructure lifetime contours
-# (replacing the pooled average version + its stacked-area companion) -------
-
-p_f_bldg <- ggplot(panel_f_bldg_contour_df, aes(x = x_var, y = y_var)) +
-  geom_raster(data = grid_f_bldg_df, aes(x = x_var, y = y_var, fill = z_var), inherit.aes = FALSE) +
-  MC_POINT_LAYER +
-  geomtextpath::geom_textcontour(
-    data = grid_f_bldg_df,
-    aes(
-      x = x_var,
-      y = y_var,
-      z = z_var,
-      label = after_stat(ifelse(
-        level < 0,
-        paste0("−", sprintf("%.1f%%", abs(level * 100))),
-        paste0("+", sprintf("%.1f%%", level * 100))
-      )),
-      linewidth = after_stat(ifelse(level == 0, CONTOUR_LINEWIDTH_ZERO, CONTOUR_LINEWIDTH)),
-      # Manual label-position override (per user request) -- the +2.0% line's
-      # label moves off-centre to 0.3; every other line stays at the default
-      # 0.5 (middle).
-      hjust = after_stat(ifelse(signif(level, 8) == signif(0.02, 8), 0.3, 0.5))
-    ),
-    breaks = brks_f_bldg,
-    straight = TRUE,
-    size = CONTOUR_LABEL_SIZE,
-    fontface = "bold",
-    show.legend = FALSE
-  ) +
-  scale_colour_identity() +
-  scale_linewidth_identity() +
-  geom_point(
-    data = dplyr::filter(star_df, panel == "f_bldg"),
-    aes(x = x_var, y = y_var), shape = "★", size = STAR_OUTLINE_SIZE, colour = "black", inherit.aes = FALSE
-  ) +
-  geom_point(
-    data = dplyr::filter(star_df, panel == "f_bldg"),
-    aes(x = x_var, y = y_var), shape = "★", size = STAR_SIZE, colour = STAR_FILL, inherit.aes = FALSE
-  ) +
-  FILL_SCALE_F_BLDG +
-  X_GDP_SCALE +
-  scale_y_continuous(labels = scales::label_comma()) +
-  labs(tag = "k", title = "Buildings", x = X_LAB_CONTOUR, y = "Lifetime (years)") +
-  coord_cartesian(xlim = x_disp_rng_f_bldg, ylim = y_disp_rng_f_bldg, expand = FALSE) +
-  theme_pb_large() +
-  theme(
-    plot.tag = element_text(face = "bold"),
-    plot.tag.location = "panel",
-    plot.tag.position = "topright",
-    plot.title = element_text(colour = TITLE_COL_BUILDINGS)
-  )
-
-p_f_civil <- ggplot(panel_f_civil_contour_df, aes(x = x_var, y = y_var)) +
-  geom_raster(data = grid_f_civil_df, aes(x = x_var, y = y_var, fill = z_var), inherit.aes = FALSE) +
-  MC_POINT_LAYER +
-  geomtextpath::geom_textcontour(
-    data = grid_f_civil_df,
-    aes(
-      x = x_var,
-      y = y_var,
-      z = z_var,
-      label = after_stat(ifelse(
-        level < 0,
-        paste0("−", sprintf("%.1f%%", abs(level * 100))),
-        paste0("+", sprintf("%.1f%%", level * 100))
-      )),
-      linewidth = after_stat(ifelse(level == 0, CONTOUR_LINEWIDTH_ZERO, CONTOUR_LINEWIDTH))
-    ),
-    breaks = brks_f_civil,
-    straight = TRUE,
-    size = CONTOUR_LABEL_SIZE,
-    fontface = "bold",
-    hjust = 0.5,
-    show.legend = FALSE
-  ) +
-  scale_colour_identity() +
-  scale_linewidth_identity() +
-  geom_point(
-    data = dplyr::filter(star_df, panel == "f_civil"),
-    aes(x = x_var, y = y_var), shape = "★", size = STAR_OUTLINE_SIZE, colour = "black", inherit.aes = FALSE
-  ) +
-  geom_point(
-    data = dplyr::filter(star_df, panel == "f_civil"),
-    aes(x = x_var, y = y_var), shape = "★", size = STAR_SIZE, colour = STAR_FILL, inherit.aes = FALSE
-  ) +
-  FILL_SCALE_F_CIVIL +
-  X_GDP_SCALE +
-  scale_y_continuous(labels = scales::label_comma()) +
-  labs(tag = "l", title = "Civil infrastructure", x = X_LAB_CONTOUR, y = "Lifetime (years)") +
-  coord_cartesian(xlim = x_disp_rng_f_civil, ylim = y_disp_rng_f_civil, expand = FALSE) +
-  theme_pb_large() +
-  theme(
-    plot.tag = element_text(face = "bold"),
-    plot.tag.location = "panel",
-    plot.tag.position = "topright",
-    plot.title = element_text(colour = TITLE_COL_CIVIL)
   )
 
 # Row 1's 2 new panels: Metal ores / Non-metallic minerals STOCK intensity --
