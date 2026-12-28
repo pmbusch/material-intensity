@@ -2,7 +2,9 @@
 ## Gives every MC run a 2060 warming from its cumulative fossil CO2.
 ##
 ## 1. ScenarioMIP scenarios: cumulative fossil CO2 FIG_START-FIG_END = coal, oil and
-##    gas primary energy (EJ, World, trapezoid on the 5-year grid) x emission factor.
+##    gas primary energy (EJ, World) x emission factor, as the sum of the annual
+##    values of FIG_START to FIG_END (linear between the reported years) -- the
+##    same method as for the MC runs in 3.
 ## 2. Straight-line fit across scenarios: 2060 warming = a + b x cumulative CO2
 ##    (median, 33rd and 67th percentile GSAT).
 ## 3. MC runs: per fuel, ScenarioMIP median FIG_START primary energy x the run's
@@ -13,10 +15,10 @@
 ##         climate file, Results/MC/mc_results.parquet
 ## Writes: Parameters/Intermediate/Figure4_CO2Emulator.csv (fit per statistic)
 ##         Parameters/Intermediate/Figure4_RunCO2.csv (run_id, cum_co2_Gt, t_med)
-##         Figures/Supporting-Figures/S19_Climate_CO2Emulator.png (+ SVG, RawData)
+##         Figures/Supporting-Figures/S19_Climate_CO2Emulator.png (median only; + SVG, RawData)
 
 source("Scripts/00-Libraries.R", encoding = "UTF-8")
-pb_set_geom_defaults("wide")
+pb_set_geom_defaults("small")
 
 cat("=== Figure 4 - Prepare Data ===\n\n")
 
@@ -47,12 +49,14 @@ scen_pe <- readr::read_csv("Parameters/IIASA-Trajectories/metrics_levels_raw.csv
   dplyr::filter(region == "World", metric %in% FUELS$metric, year >= FIG_START, year <= FIG_END) |>
   dplyr::inner_join(FUELS, by = "metric")
 
-# Trapezoid on the reported years; only scenarios with the three fuels on the full grid
+# Sum of the annual values FIG_START-FIG_END (both ends included, as for the MC
+# runs), linear between the reported years = trapezoid + half of the first and
+# of the last year; only scenarios with the three fuels on the full grid
 scen_co2 <- scen_pe |>
   dplyr::arrange(year) |>
   dplyr::group_by(model, family, ssp, metric) |>
   dplyr::summarise(
-    co2_Gt = ef[1] * sum((value + dplyr::lag(value)) / 2 * (year - dplyr::lag(year)), na.rm = TRUE) / 1e3,
+    co2_Gt = ef[1] * (sum((value + dplyr::lag(value)) / 2 * (year - dplyr::lag(year)), na.rm = TRUE) + (dplyr::first(value) + dplyr::last(value)) / 2) / 1e3,
     full = min(year) == FIG_START & max(year) == FIG_END,
     .groups = "drop"
   ) |>
@@ -127,32 +131,32 @@ readr::write_csv(emulator, "Parameters/Intermediate/Figure4_CO2Emulator.csv")
 readr::write_csv(run_co2, "Parameters/Intermediate/Figure4_RunCO2.csv")
 cat("  Saved: Parameters/Intermediate/Figure4_CO2Emulator.csv, Figure4_RunCO2.csv\n")
 
-# SI figure: scenarios' 2060 warming vs cumulative fossil CO2, with the fits -----
+# SI figure: scenarios' 2060 median warming vs cumulative fossil CO2, with the fit -----
+# One panel, one column; model legend inside, in the empty lower-right corner
 
-scen_plot <- scen |> dplyr::mutate(stat = factor(STAT_LABELS[stat], levels = STAT_LABELS))
+scen_plot <- scen |> dplyr::filter(stat == "t_med")
 fit_plot <- emulator |>
+  dplyr::filter(stat == "t_med") |>
   dplyr::mutate(
-    stat = factor(STAT_LABELS[stat], levels = STAT_LABELS),
     label = paste0("T = ", sprintf("%.2f", a), " + ", sprintf("%.2f", b * 1e3), " per 1,000 Gt\nR² = ", sprintf("%.2f", r2), ", s.d. = ", sprintf("%.2f", resid_sd), " °C")
   )
 
 ggplot(scen_plot, aes(x = cum_co2_Gt, y = t)) +
   geom_abline(data = fit_plot, aes(intercept = a, slope = b), colour = "grey30", linewidth = 0.4) +
   geom_point(aes(colour = model), size = 1.2) +
-  geom_text(data = fit_plot, aes(x = -Inf, y = Inf, label = label), hjust = -0.05, vjust = 1.3, size = pb_annot_size("wide", 7), lineheight = 0.95) +
-  facet_wrap(~stat) +
-  scale_colour_brewer(palette = "Dark2", name = NULL) +
+  geom_text(data = fit_plot, aes(x = -Inf, y = Inf, label = label), hjust = -0.05, vjust = 1.3, size = pb_annot_size("small", 7), lineheight = 0.95) +
+  scale_colour_brewer(palette = "Dark2", name = NULL, labels = scales::label_wrap(24)) +
   scale_x_continuous(breaks = seq(500, 1500, 500), labels = scales::comma) +
   labs(
     x = paste0("Cumulative fossil CO₂ ", FIG_START, "–", FIG_END, " (Gt)"),
-    y = paste0("Warming in ", FIG_END, " (°C)")
+    y = paste0("Median warming in ", FIG_END, " (°C)")
   ) +
-  theme_pb("wide") +
-  theme(legend.position = "bottom", legend.key.height = grid::unit(0.3, "cm"))
-ggsave("Figures/Supporting-Figures/S19_Climate_CO2Emulator.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 17, height = 8.7, bg = "white")
-ggsave("Figures/SVG/Supporting-Figures/S19_Climate_CO2Emulator.svg", ggplot2::last_plot(), units = "cm", width = 17, height = 8.7, bg = "transparent")
+  theme_pb("small") +
+  theme(legend.position = "inside", legend.position.inside = c(0.98, 0.02), legend.justification = c(1, 0), legend.key.height = grid::unit(0.3, "cm"))
+ggsave("Figures/Supporting-Figures/S19_Climate_CO2Emulator.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7, height = 8.7, bg = "white")
+ggsave("Figures/SVG/Supporting-Figures/S19_Climate_CO2Emulator.svg", ggplot2::last_plot(), units = "cm", width = 8.7, height = 8.7, bg = "transparent")
 group_svg_layers("Figures/SVG/Supporting-Figures/S19_Climate_CO2Emulator.svg")
-readr::write_csv(scen, "Figures/Supporting-Figures/RawData/S19_scenarios.csv")
+readr::write_csv(scen_plot, "Figures/Supporting-Figures/RawData/S19_scenarios.csv")
 cat("  Saved: Figures/Supporting-Figures/S19_Climate_CO2Emulator.png\n")
 
 # EoF

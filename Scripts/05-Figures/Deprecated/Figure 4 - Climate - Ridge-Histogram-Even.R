@@ -16,7 +16,6 @@
 ##                           of its nearest ScenarioMIP scenarios (Figure 4 - Climate - PrepareData.R);
 ##                           inset = cumulative material composition per SSP; marginal densities by SSP
 ##                        b) GDP vs. material growth (moved from Figure 5; Figure5_Scatter.csv)
-##   S23_Climate_Percentiles -- panel a's scatter at the 33rd / 67th percentile warming
 ## Right-margin bars (ridge, histogram, mapped): full range of the 2060 median
 ## temperature across all of the SSP's ScenarioMIP scenarios, dot = marker median.
 ## Dashed lines: 1.5 °C / 2 °C (Paris), and FIG_START annual use growing
@@ -643,17 +642,6 @@ ggsave("Figures/Fig4 - Climate.png", fig4, units = "cm", dpi = 600, width = 8.7,
 ggsave("Figures/SVG/Fig4 - Climate.svg", fig4, units = "cm", width = 8.7, height = 19, bg = "transparent")
 clean_svg("Figures/SVG/Fig4 - Climate.svg")
 
-
-# SI: same scatter at the 33rd / 67th percentile warming -------------------------
-
-# Tags set per panel (labs(tag)), not auto-tagged, so the inset gets no letter;
-# inset and contour key in panel b only
-fig4_si <- (map_panels$t_p33 + labs(title = "33rd percentile warming", tag = "a") + theme(plot.tag = element_text(face = "bold"))) |
-  (map_panels$t_p67 + labs(title = "67th percentile warming", tag = "b") + theme(plot.tag = element_text(face = "bold")) +
-    patchwork::inset_element(p_comp, left = 0.42, bottom = 0.04, right = 1, top = 0.42, align_to = "panel"))
-ggsave("Figures/Supporting-Figures/S23_Climate_Percentiles.png", fig4_si, units = "cm", dpi = 600, width = 17, height = 9, bg = "white")
-ggsave("Figures/SVG/Supporting-Figures/S23_Climate_Percentiles.svg", fig4_si, units = "cm", width = 17, height = 9, bg = "transparent")
-clean_svg("Figures/SVG/Supporting-Figures/S23_Climate_Percentiles.svg")
 
 print(comp_df |> dplyr::select(ssp, material, share) |> tidyr::pivot_wider(names_from = material, values_from = share))
 
