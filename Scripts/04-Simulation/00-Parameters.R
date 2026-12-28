@@ -86,12 +86,6 @@ for (i in seq_len(nrow(MC_PARAMS))) {
 # weight on model growth = (year - 2024) / (N + 1) -> 0.25, 0.5, 0.75, then 1.
 STOCK_GROWTH_BLEND_YRS <- 3L
 
-# -- Per-capita ceiling on construction stock ------------------------------------
-# Share of the ceiling (STOCK_PC_CAP_CONSTRUCTION, sampled) up to which stock per
-# person is untouched; above it the stock approaches the ceiling and flattens
-# (saturate_to_ceiling(), Scripts/00-Functions/path_functions.R)
-STOCK_PC_CAP_BEND_START <- 0.8
-
 # -- MC: lifetime sampling ranges (±20% around deterministic anchor) ----------
 # One row per sub_use (8): mean lifetime and Weibull shape are each drawn
 # independently per sub_use (lifetime_mean_<sub_use>, lifetime_k_<sub_use>)

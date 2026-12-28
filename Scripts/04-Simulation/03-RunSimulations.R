@@ -67,10 +67,10 @@
 ## inflow jumps.
 ## Per-capita ceiling on construction stock (STOCK_PC_CAP_CONSTRUCTION, sampled,
 ## t per person): per run x region, the stock of non-metallic minerals in the
-## four construction sub_uses per person is untouched up to
-## STOCK_PC_CAP_BEND_START x max(ceiling, the region's 2024 value); above it it
-## approaches the ceiling and flattens (saturate_to_ceiling()). The same yearly
-## factor scales the buildings and civil stock of the metals.
+## four construction sub_uses per person follows a saturation curve that starts
+## at the region's 2024 value and flattens towards max(ceiling, the region's
+## 2024 value) (saturate_to_ceiling()). The same yearly factor scales the
+## buildings and civil stock of the metals.
 ## Output: <output folder>/cap_binding.csv (run_id, region, cap_draw, pc_2024,
 ##   pc_2060_uncapped, pc_2060_capped, f = factor in FORECAST_END)
 ## UNEP 2024 anchor: primary_consumption_Mt of each stock material is multiplied
@@ -1210,11 +1210,10 @@ run_one <- function(i) {
 
   # Per-capita ceiling on construction stock (saturation). Per region and year:
   # non-metallic minerals in buildings + civil, per person (t), without ceiling
-  # (pc_free). Ceiling = max(the run's draw, the region's 2024 value). Up to
-  # STOCK_PC_CAP_BEND_START x ceiling the stock per person is untouched; above it
-  # it approaches the ceiling and flattens (saturate_to_ceiling()). The yearly
-  # factor pc / pc_free multiplies the target stock of buildings and civil, for
-  # minerals and for all metals.
+  # (pc_free). Ceiling = max(the run's draw, the region's 2024 value). Above the
+  # region's 2024 value the stock per person approaches the ceiling and flattens
+  # (saturate_to_ceiling()). The yearly factor pc / pc_free multiplies the target
+  # stock of buildings and civil, for minerals and for all metals.
   in_cap <- stock_rows$mat_key %in% CAP_MATKEYS
   in_cap_min <- in_cap & !stock_rows$is_metal
   cap_region <- stock_rows$region[in_cap_min]
@@ -1222,7 +1221,7 @@ run_one <- function(i) {
   pc_2024 <- rowsum(stock_rows$s2024[in_cap_min], cap_region)[regions_vec, 1] * 1e6 / pop0_vec[regions_vec]
   pc_free <- rowsum(target[in_cap_min, ], cap_region)[regions_vec, ] * 1e6 / (pop0_vec[regions_vec] * pop_i[regions_vec, ])
   ceiling_pc <- pmax(stock_cap_vec[i], pc_2024)
-  cap_f <- saturate_to_ceiling(pc_free, ceiling_pc, pmax(STOCK_PC_CAP_BEND_START * ceiling_pc, pc_2024)) / pc_free
+  cap_f <- saturate_to_ceiling(pc_free, ceiling_pc, pc_2024) / pc_free
   cap_f[is.na(ceiling_pc), ] <- 1 # input matrix without a ceiling column
   target[in_cap, ] <- target[in_cap, ] * cap_f[stock_rows$region[in_cap], ]
 
