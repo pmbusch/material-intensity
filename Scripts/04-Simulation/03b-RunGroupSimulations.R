@@ -1,50 +1,46 @@
 ## =============================================================================
 ## 03b-RunGroupSimulations.R
-## Exploratory set of 300 extra runs in three groups (Optimistic / Median /
-## Pessimistic, 100 runs each). Builds its own draws and calls the Monte Carlo
-## runner (03-RunSimulations.R) with them: the model code lives only there.
-##   Optimistic = each parameter drawn in the best 10% of its range (lowest material use),
-##   Median = 45th-55th percentile, Pessimistic = worst 10%.
-##   ssp_u: full range, the same 100 values in the three groups.
-##   lifetime_k_<sub_use> (8 Weibull shapes): full range in every group (no clear direction).
+## Exploratory set of 1,000 extra runs in ten ambition deciles (100 runs each).
+## Builds its own draws and calls the Monte Carlo runner (03-RunSimulations.R)
+## with them: the model code lives only there.
+##   Decile d (1..10) = each parameter drawn inside [(d-1)/10, d/10] of its range,
+##   on the scale where low = favourable for material use (decile 1 = lowest
+##   material use, decile 10 = highest).
+##   ssp_u: full range, the same 100 values in every decile.
+##   lifetime_k_<sub_use> (8 Weibull shapes): full range in every decile (no clear direction).
 ##   lifetime_mean_<sub_use> (8 mean lifetimes): favourable at a high draw.
 ##
 ## Reads:  Parameters/Simulation/mc_input_matrix.csv (column names only)
-## Writes: Parameters/Simulation/mc_input_matrix_groups.csv (draws),
-##         Parameters/Simulation/mc_groups_run_map.csv (run_id, group),
-##         Results/MC_Groups/ (all outputs of 03-RunSimulations.R)
-## Figure: Scripts/98-Exploratory/28-GroupRunsContours.R
+## Writes: Parameters/Simulation/mc_input_matrix_ambition.csv (draws),
+##         Results/MC_Ambition/mc_ambition_run_map.csv (run_id, decile),
+##         Results/MC_Ambition/ (all outputs of 03-RunSimulations.R)
+## Figure: Scripts/98-Exploratory/29-AmbitionDeciles.R
 ## =============================================================================
 
 source("Scripts/00-Libraries.R", encoding = "UTF-8")
 source("Scripts/04-Simulation/00-Parameters.R", encoding = "UTF-8")
 
-GROUP_MATRIX <- "Parameters/Simulation/mc_input_matrix_groups.csv"
-GROUP_OUT_DIR <- "Results/MC_Groups"
+GROUP_MATRIX <- "Parameters/Simulation/mc_input_matrix_ambition.csv"
+GROUP_OUT_DIR <- "Results/MC_Ambition"
 
-# Group draws -------------------------------------------------------------------
+# Decile draws ------------------------------------------------------------------
 
-N_GROUP <- 100L # runs per group
-# Sub-range of each parameter's draw per group, on the scale where low = optimistic
-GROUP_RANGES <- tibble::tribble(
-  ~group        , ~u_lo , ~u_hi ,
-  "Optimistic"  , 0     , 0.10  ,
-  "Median"      , 0.45  , 0.55  ,
-  "Pessimistic" , 0.90  , 1
-)
+N_GROUP <- 100L # runs per decile
+# Sub-range of each parameter's draw per decile, on the scale where low = favourable
+GROUP_RANGES <- tibble::tibble(decile = 1:10, u_lo = (decile - 1) / 10, u_hi = decile / 10)
 
 # Same columns as the main matrix (01-Sampling.R)
 lhs_col_names <- setdiff(names(readr::read_csv("Parameters/Simulation/mc_input_matrix.csv", n_max = 1, show_col_types = FALSE)), "run_id")
-# Full range in every group
+# Full range in every decile
 cols_full <- c("ssp_u", lhs_col_names[stringr::str_starts(lhs_col_names, "lifetime_k_")])
 # Low draw = lower material use: intensities, the recycling convergence year and
 # the per-capita ceiling on construction stock (a low ceiling is favourable).
 # All other restricted columns (recycling, downcycling, secondary room shares,
-# ore grades, mean lifetimes) are optimistic at a HIGH draw -> 1 - draw
+# ore grades, mean lifetimes) are favourable at a HIGH draw -> 1 - draw
 cols_low_opt <- lhs_col_names[stringr::str_starts(lhs_col_names, "intensity_") | lhs_col_names %in% c("recyc_convergence_yr", "stock_pc_cap_construction")]
 
 set.seed(GLOBAL_SEED)
-ssp_u_shared <- as.numeric(lhs::randomLHS(n = N_GROUP, k = 1)) # same GDP / population draws in the three groups
+ssp_u_shared <- as.numeric(lhs::randomLHS(n = N_GROUP, k = 1)) # same GDP / population draws in every decile
 
 group_matrices <- list()
 for (i in seq_len(nrow(GROUP_RANGES))) {
@@ -55,14 +51,15 @@ for (i in seq_len(nrow(GROUP_RANGES))) {
     lhs_g[, p] <- if (p %in% cols_low_opt) u_opt else 1 - u_opt
   }
   lhs_g[, "ssp_u"] <- ssp_u_shared
-  group_matrices[[i]] <- tibble::as_tibble(lhs_g) |> dplyr::mutate(group = GROUP_RANGES$group[i])
+  group_matrices[[i]] <- tibble::as_tibble(lhs_g) |> dplyr::mutate(decile = GROUP_RANGES$decile[i])
 }
 mc_groups <- dplyr::bind_rows(group_matrices) |>
   dplyr::mutate(run_id = dplyr::row_number())
 
+dir.create(GROUP_OUT_DIR, showWarnings = FALSE, recursive = TRUE)
 readr::write_csv(mc_groups |> dplyr::select(run_id, dplyr::all_of(lhs_col_names)), GROUP_MATRIX)
-readr::write_csv(mc_groups |> dplyr::select(run_id, group), "Parameters/Simulation/mc_groups_run_map.csv")
-cat("Group draws:", nrow(mc_groups), "runs ->", GROUP_MATRIX, "\n")
+readr::write_csv(mc_groups |> dplyr::select(run_id, decile), file.path(GROUP_OUT_DIR, "mc_ambition_run_map.csv"))
+cat("Ambition-decile draws:", nrow(mc_groups), "runs ->", GROUP_MATRIX, "\n")
 
 # Run the model -----------------------------------------------------------------
 
