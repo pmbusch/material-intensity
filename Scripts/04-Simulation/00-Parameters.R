@@ -32,8 +32,7 @@ lifetime_params <- read_excel("Inputs/MC_Assumptions.xlsx", sheet = "Lifetimes")
   dplyr::select(sub_use, super_category, mean_life, weibull_k)
 
 # -- MC run control ------------------------------------------------------------
-# N_RUNS <- 10000L
-N_RUNS <- 200L # DEBUG
+N_RUNS <- 10000L
 GLOBAL_SEED <- 12062026L
 # Max relative departure of any SSP's share of runs (by ssp_label) from an
 # equal split before 03-RunSimulations.R warns (0.5 = +/-50%)
