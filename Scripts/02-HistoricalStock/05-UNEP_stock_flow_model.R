@@ -13,6 +13,8 @@
 ## Metal_OtherNonFe with each year's world metal shares (world ore DMC x 2024
 ## grade, 00-CommonParameters.R), the same in every region and sub-use (MISO2
 ## has no metal detail). Gold is excluded (it is a flow, see 04-Simulation).
+## Oceania: the ferrous ore behind the Metal_Fe inflow is held after 2016 at its
+## 2012-2016 mean.
 ##
 ## Input:
 ##   Parameters/Intermediate/UNEP_flows_subenduse.csv  -- from script 02 (8 sub-uses,
@@ -249,9 +251,16 @@ metal_ore_flows <- unep_sub %>%
   mutate(fe_share = replace_na(fe_share, 0.9)) %>%
   left_join(grade_wide, by = "year")
 
+# Oceania: ferrous ore consumption after 2016 held at its 2012-2016 mean (the
+# reported value jumps from 11.5 Mt in 2016 to 63.2 Mt in 2017). Non-Fe unchanged.
+fe_hold_oceania <- fe_share_rt %>%
+  filter(Region == "Oceania") %>%
+  transmute(Region, year, fe_hold = if_else(year > 2016L, mean(fe_Mt[year %in% 2012:2016]) / fe_Mt, 1))
+
 metal_fe <- metal_ore_flows %>%
-  mutate(material = "Metal_Fe", flow_Mt = flow_Mt * fe_share * g_Fe) %>%
-  dplyr::select(-fe_share, -g_Fe, -g_NonFe)
+  left_join(fe_hold_oceania, by = c("Region", "year")) %>%
+  mutate(material = "Metal_Fe", flow_Mt = flow_Mt * fe_share * g_Fe * coalesce(fe_hold, 1)) %>%
+  dplyr::select(-fe_share, -g_Fe, -g_NonFe, -fe_hold)
 
 # Non-Fe metal split into Cu, Al and Other with the Region x year metal shares
 metal_nonfe <- metal_ore_flows %>%
