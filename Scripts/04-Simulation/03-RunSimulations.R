@@ -63,9 +63,9 @@
 ## shared by all regions. Biomass bounds are the change in use per person,
 ## divided here by the run's GDP-per-capita index of the region in FORECAST_END;
 ## "Other biomass" stays constant per person in FORECAST_END.
-## Target-stock growth moves linearly from the historical rate (2014-2024 average)
-## to the model rate over STOCK_GROWTH_BLEND_YRS (00-Parameters.R): without it
-## the first-year inflow jumps.
+## Target-stock growth moves from the last observed rate, log(S_2024 / S_2023), to
+## the model rate with weight 1 - exp(-(year - 2024) / STOCK_GROWTH_BLEND_YRS) on
+## the model rate (00-Parameters.R): without it the first-year inflow jumps.
 ## Per-capita ceiling on construction stock (STOCK_PC_CAP_CONSTRUCTION, sampled,
 ## t per person), applied after the growth transition: per run x region, the stock of non-metallic minerals in the
 ## four construction sub_uses per person follows a saturation curve that starts
@@ -293,25 +293,24 @@ stock_2024_raw <- stock_2024_raw |>
   mutate(stock_Mt = stock_Mt - dplyr::coalesce(carve_Mt, 0)) |>
   dplyr::select(-carve_Mt)
 
-# Historical stock log-growth per year, 2014-2024 average, log(S_2024 / S_2014) / 10,
-# from the historical DSM; start rate of the growth transition (STEP 5). Civil
-# engineering and vehicles: without the power-sector stock of each year (carve_Mt,
-# carve_prev_Mt = 2014), whose build is modelled on its own -- with it, that
-# build would be counted twice
+# Last observed stock log-growth, log(S_2024 / S_2023), from the historical DSM;
+# start rate of the growth transition (STEP 5). Civil engineering and vehicles:
+# without the power-sector stock of each year (carve_Mt, carve_prev_Mt = 2023),
+# whose build is modelled on its own -- with it, that build would be counted twice
 stock_growth_hist <- readr::read_csv(
   "Parameters/Intermediate/stock_trajectory_subenduse.csv",
   show_col_types = FALSE
 ) |>
-  filter(year %in% c(2014L, 2024L)) |>
+  filter(year %in% c(2023L, 2024L)) |>
   dplyr::select(material, region = Region, sub_use, year, stock_Mt) |>
   tidyr::pivot_wider(names_from = year, values_from = stock_Mt, names_prefix = "S_") |>
   left_join(power_carveout |> dplyr::select(material, region, sub_use, carve_Mt, carve_prev_Mt), by = c("material", "region", "sub_use")) |>
-  mutate(g_hist = log((S_2024 - dplyr::coalesce(carve_Mt, 0)) / (S_2014 - dplyr::coalesce(carve_prev_Mt, 0))) / (2024L - 2014L)) |>
+  mutate(g_hist = log((S_2024 - dplyr::coalesce(carve_Mt, 0)) / (S_2023 - dplyr::coalesce(carve_prev_Mt, 0)))) |>
   filter(is.finite(g_hist))
 
-# Weight on model (Kaya) stock growth per YEARS_DSM: 0 in 2024, linear to 1
-# after STOCK_GROWTH_BLEND_YRS years
-w_growth_model <- pmin(1, (YEARS_DSM - 2024L) / STOCK_GROWTH_BLEND_YRS)
+# Weight on model (Kaya) stock growth per YEARS_DSM: 0 in 2024, approaches 1
+# exponentially (no end year)
+w_growth_model <- 1 - exp(-(YEARS_DSM - 2024L) / STOCK_GROWTH_BLEND_YRS)
 
 # Age profiles: cohorts are annual; any cohort following a gap (and the first,
 # 1900 cohort, which holds all pre-1900 stock) is spread evenly over its
@@ -909,6 +908,7 @@ grade_by_run <- split(grade_params, grade_params$run_id)
 scalar_params <- param_draws |>
   dplyr::select(
     run_id,
+    share_recovered_to_agg,
     max_secondary_build_civil,
     max_secondary_roads,
     share_concrete_buildings,
@@ -960,7 +960,8 @@ hist_flows <- readr::read_csv("Parameters/Intermediate/flow_trajectory_subenduse
     waste = pmax(0, outflow_Mt),
     is_metal = material %in% names(METAL_KEYS),
     is_eol_sector = sub_use %in% c("residential", "non_residential", "civil_engineering", "roads"),
-    rate = ifelse(is_metal | is_eol_sector, tidyr::replace_na(rate_now, 0), 0),
+    # minerals: pool = downcycling rate x SHARE_RECOVERED_TO_AGG x waste (central value in history)
+    rate = ifelse(is_metal | is_eol_sector, tidyr::replace_na(rate_now, 0), 0) * ifelse(is_metal, 1, SHARE_RECOVERED_TO_AGG_CENTRAL),
     room = demand *
       dplyr::case_when(
         is_metal ~ 1,
@@ -1307,7 +1308,7 @@ run_one <- function(i) {
   target <- stock_rows$s2024 * driver[stock_rows$region, ] * outer(stock_ratio, yr_vec, \(r, y) path_constant_rate(1, r, y, TARGET_YEAR))
 
   # Growth transition (STOCK_GROWTH_BLEND_YRS): log stock growth = w x model + (1 - w) x
-  # historical 2014-2024 rate, for the rows that have a historical rate
+  # last observed rate (2023-2024), for the rows that have a historical rate
   g_model <- t(apply(log(cbind(stock_rows$s2024, target)), 1, diff))
   g_blend <- sweep(g_model, 2, w_growth_model, "*") + outer(stock_rows$g_hist, 1 - w_growth_model)
   has_hist <- !is.na(stock_rows$g_hist)
@@ -1419,7 +1420,8 @@ run_one <- function(i) {
 
   # End-of-life (allocate_eol): only residential, non-residential, civil
   # engineering and roads give and receive. Pool = sum of downcycling rate x
-  # waste over these sectors per region x year; each sector's room caps the
+  # share_recovered_to_agg x waste over these sectors per region x year (the rest
+  # of the waste is final waste: not_recovered); each sector's room caps the
   # secondary it can absorb; secondary = min(pool, total room), split by room
   # share; surplus = pool - secondary (no trade).
   is_bldg <- nm_sr$sub_use %in% c("residential", "non_residential")
@@ -1428,7 +1430,7 @@ run_one <- function(i) {
   is_roads <- nm_sr$sub_use == "roads"
   demand_nm <- pmax(0, nm_sr$production_Mt)
   waste_nm <- pmax(0, nm_sr$waste_Mt)
-  rate_nm <- ifelse(is_bldg | is_civil | is_roads, tidyr::replace_na(nm_sr$downcycling_rate, 0), 0)
+  rate_nm <- ifelse(is_bldg | is_civil | is_roads, tidyr::replace_na(nm_sr$downcycling_rate, 0) * sc_i$share_recovered_to_agg, 0)
   room_share <- ifelse(
     is_bldg,
     sc_i$max_secondary_build_civil * sc_i$share_concrete_buildings * sc_i$share_agg_concrete,

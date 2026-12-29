@@ -49,6 +49,7 @@ MC_PARAM_NAMES <- c(
   "RECYCLING_RATE_AL",
   "RECYCLING_RATE_OTHERNONFE",
   "DOWNCYCLING",
+  "SHARE_RECOVERED_TO_AGG", # share of recovered construction waste that becomes recycled aggregate (multiplies the downcycling rate)
   "MAX_SECONDARY_BUILD_CIVIL",
   "MAX_SECONDARY_ROADS",
   "SHARE_CONCRETE_BUILDINGS",
@@ -81,10 +82,11 @@ for (i in seq_len(nrow(MC_PARAMS))) {
 }
 
 # -- Stock-growth transition ----------------------------------------------------
-# Years over which target-stock growth moves linearly from the historical rate
-# (2014-2024 average, per region x material x sub_use) to the Kaya-driven rate:
-# weight on model growth = (year - 2024) / N -> 0 in 2024, 1 in 2034.
-STOCK_GROWTH_BLEND_YRS <- 10L
+# Time constant (years) of the move of target-stock growth from the last observed
+# rate (log(S_2024 / S_2023), per region x material x sub_use) to the Kaya-driven
+# rate: weight on model growth = 1 - exp(-(year - 2024) / N) -> 0 in 2024,
+# 0.18 in 2025, 0.63 in 2029, 0.86 in 2034; no end year.
+STOCK_GROWTH_BLEND_YRS <- 5
 
 # -- MC: lifetime sampling ranges (±20% around deterministic anchor) ----------
 # One row per sub_use (8): mean lifetime and Weibull shape are each drawn

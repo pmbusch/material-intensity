@@ -337,8 +337,10 @@ cat("  Saved: Results/MC/mc_srrc.csv\n\n")
 #   metals:   1 - sum(not_recovered) / sum(waste) over all end uses   = endpoint from recycling_rate_fe / _cu / _al / _othernonfe
 #   (gold is a flow without recycling and is left out)
 #   minerals: same over the giving sectors (buildings, roads, civil eng., power) = endpoint from downcycling
+#             x the run's share_recovered_to_agg
 # Also writes Results/MC/mc_recovery_rate_world.csv: world rate achieved at FORECAST_END
-# per run x material (recovered / waste over regions), read by the figure scripts.
+# per run x material (recovered / waste over regions; minerals divided by the run's
+# share_recovered_to_agg, so it stays the downcycling rate), read by the figure scripts.
 # Tests (all region x year x material unless stated):
 #   T1 mass balance        waste = not_recovered + secondary + spilled (ore-equivalent for metals)
 #   T2 achieved = drawn    FORECAST_END achieved recovery rate vs drawn endpoint, per run x region
@@ -393,7 +395,11 @@ drawn_rate <- recovery_u |>
     hi_r = pmax(max, rate_now),
     rate_drawn = if_else(u < 0.5, rate_now + 2 * u * (mid_r - rate_now), mid_r + 2 * (u - 0.5) * (hi_r - mid_r))
   ) |>
-  dplyr::select(run_id, region, material_group, u, rate_now, rate_drawn)
+  dplyr::select(run_id, region, material_group, u, rate_now, rate_drawn) |>
+  # Minerals: share of the recovered waste that becomes recycled aggregate (1 for metals)
+  left_join(drawn |> dplyr::select(run_id, share_recovered_to_agg), by = "run_id") |>
+  mutate(share_to_pool = if_else(material_group == "nonmetallic_minerals", share_recovered_to_agg, 1)) |>
+  dplyr::select(-share_recovered_to_agg)
 
 # T1: mass balance per region x year x material
 t1 <- rec |>
@@ -411,7 +417,7 @@ t2 <- rec |>
   group_by(run_id, region, material_group) |>
   summarise(rate_achieved = 1 - sum(not_recovered_Mt) / sum(waste_Mt), .groups = "drop") |>
   left_join(drawn_rate, by = c("run_id", "region", "material_group")) |>
-  mutate(diff = rate_achieved - rate_drawn)
+  mutate(diff = rate_achieved - rate_drawn * share_to_pool)
 
 # World recovery rate achieved at FORECAST_END, one per run x material: recovered /
 # waste summed over regions (the regional endpoints differ, so this is the
@@ -419,7 +425,11 @@ t2 <- rec |>
 recovery_world <- rec |>
   filter(year == FORECAST_END, material_group != "nonmetallic_minerals" | material_key %in% GIVING_SECTORS) |>
   group_by(run_id, material_group) |>
-  summarise(rate_world = 1 - sum(not_recovered_Mt) / sum(waste_Mt), .groups = "drop")
+  summarise(rate_world = 1 - sum(not_recovered_Mt) / sum(waste_Mt), .groups = "drop") |>
+  # Minerals: back to the downcycling rate itself (pool / waste = rate x share_recovered_to_agg)
+  left_join(distinct(drawn_rate, run_id, material_group, share_to_pool), by = c("run_id", "material_group")) |>
+  mutate(rate_world = rate_world / share_to_pool) |>
+  dplyr::select(-share_to_pool)
 write_csv(recovery_world, "Results/MC/mc_recovery_rate_world.csv")
 
 # T3: secondary never exceeds demand (metal mass: inflow is metal, *_pure is metal)

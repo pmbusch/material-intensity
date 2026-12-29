@@ -311,6 +311,7 @@ label_map <- c(
   grade_ore_othernonfe = "Ore grade - Other non-Fe",
   recyc_convergence_yr = "Recycling target year",
   downcycling = "Downcycling %",
+  share_recovered_to_agg = "Recovered waste to aggregate %",
   max_secondary_build_civil = "Max secondary: Buildings & civil",
   max_secondary_roads = "Max secondary: Roads",
   share_concrete_buildings = "Concrete share: Buildings",

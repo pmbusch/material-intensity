@@ -1,11 +1,11 @@
 panel,term,hist,year_a,year_b
-All materials,Population,1.4956294752826784,1970,2024
-All materials,GDP per capita,1.7579141058563141,1970,2024
-All materials,Biomass,-0.6459704895787252,1970,2024
-All materials,Fossil fuels,-0.21194122871315582,1970,2024
-All materials,Metal ores,-0.028260262241352866,1970,2024
-All materials,Non-metallic minerals,-0.12502714067861007,1970,2024
-All materials,Total,2.242344459927148,1970,2024
+All materials,Population,1.496265355273034,1970,2024
+All materials,GDP per capita,1.7586614984579918,1970,2024
+All materials,Biomass,-0.6328754011513901,1970,2024
+All materials,Fossil fuels,-0.207644764437819,1970,2024
+All materials,Metal ores,-0.027687371313670488,1970,2024
+All materials,Non-metallic minerals,-0.057744349200317874,1970,2024
+All materials,Total,2.328974967627828,1970,2024
 Biomass,M/G: Crop Residues,-0.25518904465125714,1970,2024
 Biomass,M/G: Crops,-0.3540475960951465,1970,2024
 Biomass,M/G: Grazed biomass and fodder crops,-0.898076135623634,1970,2024
@@ -31,10 +31,10 @@ Metal ores,Stock growth,-0.0922180120795515,1970,2024
 Metal ores,Total,-0.3814588885509673,1970,2024
 Non-metallic minerals,"Absorption cap, buildings",0,1970,2024
 Non-metallic minerals,"Absorption cap, civil",0,1970,2024
-Non-metallic minerals,Downcycling rate,-0.2343848172502396,1970,2024
-Non-metallic minerals,Lifetime retirement rate,-0.18523757966164114,1970,2024
-Non-metallic minerals,S/G: Buildings,0.6330676244070785,1970,2024
-Non-metallic minerals,S/G: Civil infrastructure,0.16335611490699148,1970,2024
-Non-metallic minerals,S/G: Machinery & short-lived,5.856842207633323e-5,1970,2024
-Non-metallic minerals,Stock growth,-0.6910848696181064,1970,2024
-Non-metallic minerals,Total,-0.3142249587938406,1970,2024
+Non-metallic minerals,Downcycling rate,-0.06171824524936592,1970,2024
+Non-metallic minerals,Lifetime retirement rate,-0.18539781093255683,1970,2024
+Non-metallic minerals,S/G: Buildings,0.6336152305149731,1970,2024
+Non-metallic minerals,S/G: Civil infrastructure,0.16349741862058573,1970,2024
+Non-metallic minerals,S/G: Machinery & short-lived,5.861908400315153e-5,1970,2024
+Non-metallic minerals,Stock growth,-0.691682660882556,1970,2024
+Non-metallic minerals,Total,-0.14162744884491651,1970,2024
