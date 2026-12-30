@@ -21,7 +21,7 @@ HIST_END <- 2024L
 
 # Pathway classification colours reuse the project's Absolute decoupling
 # green (Scripts/00-CommonParameters.R PALETTE_DECOUPLING) for visual
-# consistency with Figure 3; "High growth" reuses the old "Highest 10%" red.
+# consistency with Figure 4; "High growth" reuses the old "Highest 10%" red.
 PATH_CLASS_COLORS <- c("Absolute decoupling" = "#1B7837", "High growth" = "#B2182B", "Other runs" = "grey70")
 PATH_CLASS_LEVELS <- c("Other runs", "High growth", "Absolute decoupling") # draw order: highlighted classes on top
 PATH_CLASS_ALPHA <- c("Other runs" = 0.10, "High growth" = 0.45, "Absolute decoupling" = 0.45)
@@ -299,7 +299,7 @@ SIZE_RANGE <- range(run_vars$gdp_pc_cagr, na.rm = TRUE)
 # over 2019-2024 -- not a single-year snapshot, and not a ratio of period
 # averages. Mineral lifetime has no real annual calibration anywhere in the
 # pipeline -- LIFETIME_SAMPLE_PARAMS' own central "mean_life" is used as the
-# model's deterministic anchor instead (same convention Figure 3 uses for its
+# model's deterministic anchor instead (same convention Figure 4 uses for its
 # own lifetime/grade stars).
 
 gdp_world_hist <- gdp_region_hist |>

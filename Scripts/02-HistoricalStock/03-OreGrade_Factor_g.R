@@ -166,29 +166,30 @@ global_g_long <- global_g %>%
   pivot_longer(c(g_Fe, g_nF), names_to = "group", values_to = "g") %>%
   mutate(group = recode(group, g_Fe = "Ferrous", g_nF = "Non-ferrous"))
 
-ggplot(global_g_long, aes(year, g, colour = group)) +
-  # geom_hline(yintercept = 0, linetype = "dashed", colour = "grey55", linewidth = 0.4) +
-  # geom_hline(yintercept = 1, linetype = "dashed", colour = "grey55", linewidth = 0.4) +
-  geom_line(linewidth = 0.75) +
-  geom_point(size = 1.5) +
-  facet_wrap(~group, scales = "free", ncol = 2) +
-  scale_colour_manual(values = GROUP_COLORS, guide = "none") +
-  scale_x_continuous(breaks = seq(min(WINDOW_YEARS), max(WINDOW_YEARS), by = 5)) +
-  labs(
-    title = "Ore-to-metal conversion factor g (global)",
-    x = NULL,
-    y = "g  (metal mass per unit ore mass)"
-  ) +
-  coord_cartesian(expand = FALSE, clip = "off") +
-  theme_pb_large() +
-  theme(panel.spacing = unit(0.8, "lines"))
+# One plot per group, side by side: each panel keeps its own y axis title and labels
+p_g <- list()
+for (grp in unique(global_g_long$group)) {
+  p_g[[grp]] <- ggplot(global_g_long |> filter(group == grp), aes(year, g, colour = group)) +
+    # geom_hline(yintercept = 0, linetype = "dashed", colour = "grey55", linewidth = 0.4) +
+    # geom_hline(yintercept = 1, linetype = "dashed", colour = "grey55", linewidth = 0.4) +
+    geom_line(linewidth = 0.75) +
+    geom_point(size = 1.5) +
+    facet_wrap(~group, scales = "free", ncol = 2) +
+    scale_colour_manual(values = GROUP_COLORS, guide = "none") +
+    scale_x_continuous(breaks = seq(min(WINDOW_YEARS), max(WINDOW_YEARS), by = 5)) +
+    labs(x = NULL, y = "g  (metal mass per unit ore mass)") +
+    coord_cartesian(expand = FALSE, clip = "off") +
+    theme_pb_large()
+}
+patchwork::wrap_plots(p_g, nrow = 1) +
+  patchwork::plot_annotation(title = "Ore-to-metal conversion factor g (global)", theme = theme(plot.title = theme_pb_large()$plot.title))
 
 # fmt: skip
-ggsave("Figures/Supporting-Figures/S03_OreGrade_g_Global.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7)
-ggsave("Figures/SVG/Supporting-Figures/S03_OreGrade_g_Global.svg", ggplot2::last_plot(), units = "cm", width = 8.7 * 2, height = 8.7)
-clean_svg("Figures/SVG/Supporting-Figures/S03_OreGrade_g_Global.svg")
+ggsave("Figures/Supporting-Figures/S16_OreGrade_g_Global.png", ggplot2::last_plot(), units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7)
+ggsave("Figures/SVG/Supporting-Figures/S16_OreGrade_g_Global.svg", ggplot2::last_plot(), units = "cm", width = 8.7 * 2, height = 8.7)
+clean_svg("Figures/SVG/Supporting-Figures/S16_OreGrade_g_Global.svg")
 dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-readr::write_csv(global_g_long, "Figures/Supporting-Figures/RawData/S03_OreGrade_g_Global.csv")
+readr::write_csv(global_g_long, "Figures/Supporting-Figures/RawData/S16_OreGrade_g_Global.csv")
 cat("  Saved: ore_grade_g_global.png\n")
 
 

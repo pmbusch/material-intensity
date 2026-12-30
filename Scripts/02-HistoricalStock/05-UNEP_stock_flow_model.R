@@ -33,7 +33,7 @@
 ##   Parameters/Intermediate/nonprimary_share_2024.csv
 ##   Parameters/MISO-Stock/stock_2024_age_profile.csv   -- cohort-level stock at 2024
 ##   Parameters/MISO-Stock/stock_2024_total.csv         -- calibrated total stock at 2024
-##   Figures/Supporting-Figures/S09_StockTrajectory_1970_2024.png
+##   Parameters/Intermediate/stock_trajectory_calibration.csv -- calibrated and MISO2 stock by region x material (data of ExtFig01 a-b)
 ##   Figures/Stocks/stock_trajectory_endUSE_1970_2024.png
 ##   Figures/Stocks/outflow_trajectory.png
 ## =============================================================================
@@ -659,77 +659,21 @@ miso_traj <- miso_stock %>% rename(stock_Mt = value_Mt)
 
 library(geomtextpath)
 
-# Anchor of the "Calibrated stock" label: Europe & Russia's calibrated stock in 1985
-calib_label <- dsm_calibrated %>%
-  mutate(material = if_else(str_starts(material, "Metal_"), "Metal ores", material)) |>
-  filter(Region == "Europe & Russia", year == 1985) %>%
-  group_by(material, year) %>%
-  summarise(stock_Gt = sum(stock_Mt, na.rm = TRUE) / 1e3, .groups = "drop")
-
-p_traj <- dsm_calibrated %>%
+# Calibrated stock and MISO2 stock by region and material: data of Extended Data
+# Figure 1 panels a-b, drawn in Scripts/05-Figures/Ext-Data-Figures/ExtFig01 - StockTrajectory.R
+traj_calib <- dsm_calibrated %>%
   mutate(material = if_else(str_starts(material, "Metal_"), "Metal ores", material)) |>
   group_by(Region, material, year) %>%
-  summarise(stock_Mt = sum(stock_Mt, na.rm = TRUE), .groups = "drop") %>%
-  ggplot(aes(x = year, y = stock_Mt / 1e3, colour = Region)) +
-  geom_line(linewidth = 0.4) +
-  geom_point(
-    data = miso_traj %>%
-      group_by(Region, material, year) %>%
-      summarise(stock_Mt = sum(stock_Mt, na.rm = TRUE), .groups = "drop"),
-    aes(x = year, y = stock_Mt / 1e3),
-    shape = 1, size = 0.5
-  ) +
-  geom_textline(
-    aes(label = Region),
-    linewidth = 0,
-    size = 2,
-    fontface = "bold",
-    hjust = 0.95,
-    offset = unit(3, "pt"),
-    show.legend = FALSE
-  ) +
-  geom_text(
-    data = data.frame(
-      material = c("Metal ores", "Non-metallic minerals"),
-      year     = 1905,
-      stock_Gt = c(2, 50),
-      label    = "MISO2\nstock estimates"
-    ),
-    aes(x = year, y = stock_Gt, label = label),
-    inherit.aes = FALSE,
-    colour = "black", size = 2.5, hjust = 0, fontface = "bold"
-  ) +
-  # Label of the solid lines, below the Europe & Russia line with a thin leader to it
-  geom_segment(
-    data = calib_label,
-    aes(x = 1978.5, y = stock_Gt * 1.27, xend = year, yend = stock_Gt),
-    inherit.aes = FALSE, colour = "black", linewidth = 0.2
-  ) +
-  geom_text(
-    data = calib_label,
-    aes(x = 1978, y = stock_Gt * 1.25, label = "Calibrated stock\n(solid line)"),
-    inherit.aes = FALSE,
-    colour = "black", size = 2.5, hjust = 1, vjust = 0, lineheight = 0.9, fontface = "bold"
-  ) +
-  facet_wrap(~material, scales = "free_y") +
-  scale_colour_manual(values = PALETTE_REGIONS, na.value = "#999999") +
-  coord_cartesian(expand = F, clip = "off") +
-  labs(x = "Year", y = "In-use stock (Gt)") +
-  theme_pb_large() +
-  theme(legend.position = "none")
-p_traj
-
-# fmt: skip
-ggsave("Figures/Supporting-Figures/S09_StockTrajectory_1970_2024.png", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
-ggsave("Figures/SVG/Supporting-Figures/S09_StockTrajectory_1970_2024.svg", ggplot2::last_plot(), units = 'cm', width = 8.7*2, height = 8.7)
-clean_svg("Figures/SVG/Supporting-Figures/S09_StockTrajectory_1970_2024.svg")
-dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
+  summarise(stock_Mt = sum(stock_Mt, na.rm = TRUE), .groups = "drop")
+traj_miso <- miso_traj %>%
+  group_by(Region, material, year) %>%
+  summarise(stock_Mt = sum(stock_Mt, na.rm = TRUE), .groups = "drop")
 readr::write_csv(
   bind_rows(
-    p_traj$data |> mutate(source = "Calibrated DSM"),
-    p_traj$layers[[2]]$data |> mutate(source = "MISO2")
+    traj_calib |> mutate(source = "Calibrated DSM"),
+    traj_miso |> mutate(source = "MISO2")
   ),
-  "Figures/Supporting-Figures/RawData/S09_StockTrajectory_1970_2024.csv"
+  "Parameters/Intermediate/stock_trajectory_calibration.csv"
 )
 
 SUPER_LABELS <- c(

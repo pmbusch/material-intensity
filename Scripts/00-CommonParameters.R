@@ -200,7 +200,7 @@ SSP_COLORS <- c("SSP1" = "#2d7d46", "SSP2" = "#8db84e", "SSP3" = "#e8a628", "SSP
 SSP_SAMPLED <- c("SSP1", "SSP2", "SSP3", "SSP5")
 
 # ── Decoupling classification (4 levels) ──────────────────────────────────────
-# Used by 19-Decoupling.R, 19b-Decoupling-ScenarioDiscovery.R and Figure 3.
+# Used by 19-Decoupling.R, 19b-Decoupling-ScenarioDiscovery.R and Figure 4.
 # "Peak decoupling": per-capita material consumption peaks before TARGET_YEAR
 # and is declining by TARGET_YEAR, but the endpoint-to-endpoint CAGR is still
 # >= 0 (net level at TARGET_YEAR still above BASE_YEAR) -- distinct from

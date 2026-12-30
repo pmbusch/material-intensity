@@ -143,7 +143,7 @@ metrics_wide <- ssp_wide %>%
     floor_com_pc = `Building Stock|Commercial|Floor Space|Gross` * 1000 / Population,
 
     # Fossil primary energy levels (EJ/yr): cumulative fossil CO2 in
-    # Figure 4 - Climate - PrepareData.R. Resource|Extraction|Coal/Gas/Oil is
+    # Figure 5 - Climate - PrepareData.R. Resource|Extraction|Coal/Gas/Oil is
     # NOT turned into metrics: it fails the Step 2b guard (extraction vs primary
     # energy at World level), so no extraction variable is available downstream.
     pe_coal_total = `Primary Energy|Coal`,

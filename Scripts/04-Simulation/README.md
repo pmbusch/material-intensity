@@ -203,7 +203,7 @@ All metal groups (gold included) are pooled into metal ores.
 
 ## `05-Decoupling.R`: decoupling classification
 
-**Goal**: classify each run, for the total and for each material group, by how world per-capita primary consumption moves against GDP per capita: absolute decoupling (consumption falls), peak, relative (consumption grows slower than GDP) or none. Figures 3 and 5 and S12 use these classes.
+**Goal**: classify each run, for the total and for each material group, by how world per-capita primary consumption moves against GDP per capita: absolute decoupling (consumption falls), peak, relative (consumption grows slower than GDP) or none. Figures 3 and 4 and S12 use these classes.
 
 1. Loads primary consumption 2025-2060, with all metals (Fe, Cu, Al, other non-Fe, gold) merged into metal ores.
 2. Rebuilds each run's regional population and GDP from its SSP blend: GDP = GDP_2024 × population index × GDP-per-capita index.
@@ -222,7 +222,7 @@ Variants:
 |---|---|---|
 | `main_actual` | 2040-2060 | actual |
 | `window_2030_2060` | 2030-2060 | actual |
-| `window_2025_2060` | 2025-2060 | actual (used by Figures 3 and 5) |
+| `window_2025_2060` | 2025-2060 | actual (used by Figures 3 and 4) |
 | `main_fixed2025w` | 2040-2060 | fixed 2025 |
 | `main_2050` | 2025-2050 | actual |
 

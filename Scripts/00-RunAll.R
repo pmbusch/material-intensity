@@ -50,7 +50,7 @@ scripts <- c(
   "Scripts/04-Simulation/03-RunSimulations.R",
   "Scripts/04-Simulation/04-Diagnostics.R",
   "Scripts/04-Simulation/05-Decoupling.R",
-  "Scripts/04-Simulation/03c-RunRecoverySimulations.R", # extra runs for ExtFig10 (-> Results/MC_Recovery)
+  "Scripts/04-Simulation/03c-RunRecoverySimulations.R", # extra runs for ExtFig09 (-> Results/MC_Recovery)
 
   # Stage 5: main figures and table (-> Figures/)
   "Scripts/05-Figures/Figure 1 - HistoricalTimeseries.R",
@@ -58,41 +58,40 @@ scripts <- c(
   "Scripts/05-Figures/Figure 2 Detail - Material.R",
   "Scripts/05-Figures/Figure 2 Detail - Region.R",
   "Scripts/05-Figures/Figure 2 Detail - Region Summary.R",
-  "Scripts/05-Figures/Figure 3 - Contours-GrowthRate.R",
-  "Scripts/05-Figures/Figure 4 - Climate - PrepareData.R",
-  "Scripts/05-Figures/Figure 5 - Sensitivity - PrepareData.R", # before Figure 4: its panel a reads Figure5_Scatter.csv
-  "Scripts/05-Figures/Figure 4 - Climate.R",
-  "Scripts/05-Figures/Figure 5 - Sensitivity.R",
-  "Scripts/05-Figures/Figure 5 - Alt1 - PrepareData.R",
-  "Scripts/05-Figures/Figure 5 - Alt1.R",
-  "Scripts/05-Figures/Figure 5 - Historical - PrepareData.R",
-  "Scripts/05-Figures/Figure 5 - Drivers.R",
+  "Scripts/05-Figures/Figure 4 - Contours-GrowthRate.R",
+  "Scripts/05-Figures/Figure 5 - Climate - PrepareData.R",
+  "Scripts/05-Figures/Figure 3 - Sensitivity - PrepareData.R", # before Figure 5: its panel a reads Figure5_Scatter.csv
+  "Scripts/05-Figures/Figure 5 - Climate.R",
+  "Scripts/05-Figures/Figure 3 - Sensitivity.R",
+  "Scripts/05-Figures/Figure 3 - Alt1 - PrepareData.R",
+  "Scripts/05-Figures/Figure 3 - Alt1.R",
+  "Scripts/05-Figures/Figure 3 - Historical - PrepareData.R",
+  "Scripts/05-Figures/Figure 3 - Decomposition.R",
   "Scripts/05-Figures/Table 1 - Results.R",
   "Scripts/05-Figures/Manuscript_Numbers.R", # after the figure scripts: reads their prepared data
 
   # Stage 6: figures not produced above (-> Figures/Supporting-Figures, Figures/Ext-Data-Figures, Figures/<category>)
-  "Scripts/05-Figures/Ext-Data-Figures/ExtFig01 - CumulativeIntensityCurve.R",
-  "Scripts/05-Figures/Ext-Data-Figures/ExtFig02 - SamplingBounds.R",
-  "Scripts/05-Figures/Ext-Data-Figures/ExtFig02 - SamplingBounds_Table.R",
+  "Scripts/05-Figures/Ext-Data-Figures/ExtFig01 - StockTrajectory.R",
+  "Scripts/05-Figures/Supporting-Figures/S02 - CumulativeIntensityCurve.R",
+  "Scripts/05-Figures/Ext-Data-Figures/ExtFig10 - SamplingBounds.R",
+  "Scripts/05-Figures/Ext-Data-Figures/ExtFig10 - SamplingBounds_Table.R",
   "Scripts/05-Figures/Other-Figures/FlowTimeSeries.R",
   "Scripts/05-Figures/Other-Figures/TimeSeriesProjection.R",
-  "Scripts/05-Figures/Supporting-Figures/S10 - MaterialContribution.R",
   "Scripts/05-Figures/Other-Figures/RegionContribution.R",
   "Scripts/05-Figures/Other-Figures/Density.R",
-  "Scripts/05-Figures/Ext-Data-Figures/ExtFig07 - RegionalAnalysis.R",
+  "Scripts/05-Figures/Ext-Data-Figures/ExtFig04 - RegionalAnalysis.R",
   "Scripts/05-Figures/Other-Figures/CumulativeExtraction.R",
-  "Scripts/05-Figures/Supporting-Figures/S05-S07 - RegionalTimeseries.R",
-  "Scripts/05-Figures/Ext-Data-Figures/ExtFig10 - CircularityStockGrowth.R",
-  "Scripts/05-Figures/Supporting-Figures/S17 - MetalOreExtraction.R",
+  "Scripts/05-Figures/Ext-Data-Figures/ExtFig02 - RegionalTimeseries.R",
+  "Scripts/05-Figures/Ext-Data-Figures/ExtFig09 - CircularityStockGrowth.R",
+  "Scripts/05-Figures/Supporting-Figures/S12 - MetalOreExtraction.R",
   "Scripts/05-Figures/Other-Figures/MaterialGroupExtraction.R",
   "Scripts/05-Figures/Other-Figures/PhaseSpaceProjection.R", # reads Figure 1's RawData
   "Scripts/05-Figures/Other-Figures/AssumptionsSpaghetti.R",
-  "Scripts/05-Figures/Supporting-Figures/S02 - EndUseShares8.R",
-  "Scripts/05-Figures/Supporting-Figures/S04 - GradeCurves.R",
-  "Scripts/05-Figures/Supporting-Figures/S16 - MetalStockIntensity.R",
-  "Scripts/05-Figures/Supporting-Figures/S15 - StockIntensityRegion.R",
-  "Scripts/05-Figures/Supporting-Figures/S18 - RecoveredSurplus.R",
-  "Scripts/05-Figures/Supporting-Figures/S20 - CeilingLifetime_Minerals.R"
+  "Scripts/05-Figures/Supporting-Figures/S15 - EndUseShares8.R",
+  "Scripts/05-Figures/Supporting-Figures/S17 - GradeCurves.R",
+  "Scripts/05-Figures/Supporting-Figures/S11 - MetalStockIntensity.R",
+  "Scripts/05-Figures/Supporting-Figures/S10 - StockIntensityRegion.R",
+  "Scripts/05-Figures/Supporting-Figures/S13 - RecoveredSurplus.R"
 )
 
 start_from <- if (length(commandArgs(TRUE)) > 0) as.integer(commandArgs(TRUE)[1]) else 1L

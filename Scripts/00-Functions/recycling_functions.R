@@ -3,7 +3,7 @@
 ## Recycling and downcycling rates: the 2024 regional table, the sampled 2060
 ## endpoint and the pooling of rates over regions and metals. Shared by the
 ## simulation (04-Simulation/03-RunSimulations.R) and the figures
-## (05-Figures/Figure 3 - Contours-GrowthRate.R), so both use the same rates.
+## (05-Figures/Figure 4 - Contours-GrowthRate.R), so both use the same rates.
 ##
 ## Functions exported:
 ##   read_recycling_now(file)

@@ -9,7 +9,8 @@
 ## Every other runner (03b-RunGroupSimulations.R, 03c-RunRecoverySimulations.R)
 ## builds its own draws and calls this script with these two arguments, so there
 ## is one copy of the model. Optional column recovery_rate_forced (03c only): the
-## 2060 recycling and downcycling rate of every region, replacing the sampled one.
+## 2060 recycling and downcycling rate of every region, replacing the sampled one
+## (share_recovered_to_agg is then 1).
 ##
 ## Flow model:         biomass and fossil fuels, one equation: 2024 mass x
 ##                     population index x GDP-per-capita index x intensity index
@@ -769,7 +770,7 @@ stopifnot(all(abs(tapply(run_ev_weights$w, paste(run_ev_weights$run_id, run_ev_w
 ev_w_by_run <- split(run_ev_weights, run_ev_weights$run_id)
 
 # World fossil index per run: regional index weighted to the world, blended over
-# the run's two SSPs (warming is not computed here: Figure 4 - Climate - PrepareData.R)
+# the run's two SSPs (warming is not computed here: Figure 5 - Climate - PrepareData.R)
 run_power_link <- run_fossil_side |>
   group_by(run_id, side, ssp, side_share) |>
   summarise(fossil_index = sum(world_weight * fossil_index), .groups = "drop") |>
@@ -916,6 +917,11 @@ scalar_params <- param_draws |>
     share_agg_concrete,
     share_granular_road
   )
+# Runs of 03c-RunRecoverySimulations.R: all recovered construction waste goes to the
+# pool, so the forced rate is the recovered share itself (Extended Data Figure 9)
+if ("recovery_rate_forced" %in% names(mc_input_matrix)) {
+  scalar_params <- scalar_params |> mutate(share_recovered_to_agg = 1)
+}
 scalar_by_run <- split(scalar_params, scalar_params$run_id)
 
 # -- Per-capita ceiling on construction stock (t per person; NA = no ceiling) ----

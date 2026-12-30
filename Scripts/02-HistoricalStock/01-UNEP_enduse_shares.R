@@ -352,11 +352,11 @@ p_world <- patchwork::wrap_plots(p_world_a, p_world_b)
 p_world
 
 # fmt: skip
-ggsave("Figures/Supporting-Figures/S01_EndUseShares_World.png", p_world, units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
-ggsave("Figures/SVG/Supporting-Figures/S01_EndUseShares_World.svg", p_world, units = 'cm', width = 8.7*2, height = 8.7)
-clean_svg("Figures/SVG/Supporting-Figures/S01_EndUseShares_World.svg")
+ggsave("Figures/Supporting-Figures/S14_EndUseShares_World.png", p_world, units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
+ggsave("Figures/SVG/Supporting-Figures/S14_EndUseShares_World.svg", p_world, units = 'cm', width = 8.7*2, height = 8.7)
+clean_svg("Figures/SVG/Supporting-Figures/S14_EndUseShares_World.svg")
 dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-readr::write_csv(world_shares,"Figures/Supporting-Figures/RawData/S01_EndUseShares_World.csv")
+readr::write_csv(world_shares,"Figures/Supporting-Figures/RawData/S14_EndUseShares_World.csv")
 
 # ── Fig 10b: By region — facet_grid(Region ~ material) ───────────────────────
 

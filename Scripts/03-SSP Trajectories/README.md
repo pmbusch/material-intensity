@@ -4,7 +4,7 @@ Prepares the future-scenario inputs for the Monte Carlo simulation.
 
 1. **SSP drivers** (`01`): population and GDP per capita by model region, 2024-2100, indexed to 2024 = 1.
 2. **ScenarioMIP intensity ratios** (`02`, `03`, `08`): for each material, the 2060/2025 ratio of material intensity (per GDP) across the CMIP7 ScenarioMIP integrated assessment model runs, summarised as min-max bounds per region × SSP. These are the sampling bounds of the flow intensities (biomass and fossil fuels).
-3. **Exploratory figures** (`04`-`07`, `09`): trajectories of ScenarioMIP variables. Only `08` writes a supporting figure (S08).
+3. **Exploratory figures** (`04`-`07`, `09`): trajectories of ScenarioMIP variables. Only `08` writes a supporting figure (S03).
 
 Run the scripts in order of their number. ScenarioMIP regions are the IIASA R10 regions plus World. They are mapped to model regions later, in `04-Simulation/01-Sampling.R`.
 
@@ -67,10 +67,10 @@ Exploratory figures with a shared design: every run is a line coloured by SSP (m
 1. For every per-GDP metric, region and SSP: per-run ratio = value 2060 / value 2025 (runs with a 2025 value ≤ 0 are dropped). Summarised as N, min, max and 5th-95th percentile.
 2. **Fix (SSP4)**: SSP4 has a single run, so it takes the SSP2 bounds of the same variable × region.
 3. Raw min/max and the applied fix are kept in the output.
-4. Figure S08: min-max bars of the ratio for 8 variables. Rows are SSPs; World and R10 regions are sorted by GDP per capita; open circles mark the marker run.
+4. Figure S03: min-max bars of the ratio for 8 variables. Rows are SSPs; World and R10 regions are sorted by GDP per capita; open circles mark the marker run.
 
 - **Inputs**: `Parameters/IIASA-Trajectories/metrics_levels_raw.csv`, `metric_units.csv`.
-- **Outputs**: `Parameters/IIASA-Trajectories/summary_ratio_2060_2025.csv` (Variable, Region, SSP, N, Min, Max, CI90_Lo, CI90_Hi, Min_raw, Max_raw, Fix); figure S08.
+- **Outputs**: `Parameters/IIASA-Trajectories/summary_ratio_2060_2025.csv` (Variable, Region, SSP, N, Min, Max, CI90_Lo, CI90_Hi, Min_raw, Max_raw, Fix); figure S03.
 
 **Use in the simulation**:
 - `04-Simulation/01-Sampling.R` keeps the R10 rows of the six flow variables for SSP1, 2, 3 and 5:
@@ -79,11 +79,11 @@ Exploratory figures with a shared design: every run is a line coloured by SSP (m
 - It turns them into model-region bounds: the GDP-weighted mean of the R10 min and of the R10 max (see 04-Simulation).
 - In each run, a draw u gives ratio = min + u × (max − min). The run's intensity moves from its 2024 value to 2024 intensity × ratio by the run's target year (sampled, central 2050), then stays flat to 2060.
 - Note: the ratio is defined as 2060/2025 but applied to the 2024 intensity, reached at the target year.
-- `05-Figures/Figure 4 - Climate - PrepareData.R` uses the World rows.
+- `05-Figures/Figure 5 - Climate - PrepareData.R` uses the World rows.
 
 ## `09-climate_figures.R`: ScenarioMIP climate outcomes
 
-Shows the climate outcomes (forcing, warming, emissions) of the ScenarioMIP runs whose intensities set the sampling bounds. Readers can see which warming levels the sampled scenario space spans. The script makes figures only: no script reads `climate_summary_2060.csv` (`04-Simulation/02-PowerSector.R` and Figure 4 read the raw climate file).
+Shows the climate outcomes (forcing, warming, emissions) of the ScenarioMIP runs whose intensities set the sampling bounds. Readers can see which warming levels the sampled scenario space spans. The script makes figures only: no script reads `climate_summary_2060.csv` (`04-Simulation/02-PowerSector.R` and Figure 5 read the raw climate file).
 
 1. Reads the World climate assessment (MAGICC), annual 2020-2060, and parses family, SSP and marker.
 2. For forcing, temperature (33rd/median/67th percentile) and emissions (CO₂, CH₄, N₂O, Kyoto gases), plots all runs coloured by SSP and, separately, by forcing family.

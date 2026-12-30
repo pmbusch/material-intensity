@@ -35,7 +35,7 @@
 ##   Parameters/Intermediate/historical_secondary_flows.csv
 ##     columns: Region, material_group, year, primary_Mt, secondary_Mt,
 ##       waste_Mt, recovered_Mt
-##     waste_Mt/recovered_Mt (added for Figure 5's contour version, panels
+##     waste_Mt/recovered_Mt (added for Figure 3's contour version, panels
 ##     c/d's historical recycling/downcycling anchor) are the pre-ore-grade-
 ##     conversion mass pair recovered_Mt/waste_Mt already computed in Step 5
 ##     below (secondary_Mt_carrier/waste_Mt) -- i.e. real recovered-outflow
@@ -259,7 +259,7 @@ secondary_super <- secondary_super %>%
 # Step 7: Aggregate to Region x material_group x year -------------------------
 # waste_Mt/recovered_Mt are also carried through here (pre-ore-grade-
 # conversion mass, i.e. Step 5's own units) so the recovered/total-outflow
-# ratio survives aggregation intact -- Figure 5's contour version uses this
+# ratio survives aggregation intact -- Figure 3's contour version uses this
 # ratio directly as its historical recycling/downcycling rate.
 
 cat("\nSTEP 7: Aggregate secondary flow to Region x material_group x year\n")

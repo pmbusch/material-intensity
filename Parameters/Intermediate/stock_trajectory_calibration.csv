@@ -1,0 +1,2753 @@
+Region,material,year,stock_Mt,source
+East Asia,Metal ores,1970,756.0472083301272,Calibrated DSM
+East Asia,Metal ores,1971,856.9347116656926,Calibrated DSM
+East Asia,Metal ores,1972,963.6093199932537,Calibrated DSM
+East Asia,Metal ores,1973,1077.5812229407934,Calibrated DSM
+East Asia,Metal ores,1974,1183.8479304077182,Calibrated DSM
+East Asia,Metal ores,1975,1272.8790431357183,Calibrated DSM
+East Asia,Metal ores,1976,1357.4106251416783,Calibrated DSM
+East Asia,Metal ores,1977,1446.989304327214,Calibrated DSM
+East Asia,Metal ores,1978,1544.9637945414127,Calibrated DSM
+East Asia,Metal ores,1979,1650.891184217156,Calibrated DSM
+East Asia,Metal ores,1980,1746.4309517907257,Calibrated DSM
+East Asia,Metal ores,1981,1836.35403165444,Calibrated DSM
+East Asia,Metal ores,1982,1929.000801536218,Calibrated DSM
+East Asia,Metal ores,1983,2026.6433745385057,Calibrated DSM
+East Asia,Metal ores,1984,2132.0823019416925,Calibrated DSM
+East Asia,Metal ores,1985,2241.637232498028,Calibrated DSM
+East Asia,Metal ores,1986,2344.665771655055,Calibrated DSM
+East Asia,Metal ores,1987,2460.6410344511078,Calibrated DSM
+East Asia,Metal ores,1988,2592.2335587341104,Calibrated DSM
+East Asia,Metal ores,1989,2726.125154153896,Calibrated DSM
+East Asia,Metal ores,1990,2860.630596164637,Calibrated DSM
+East Asia,Metal ores,1991,2994.86172842985,Calibrated DSM
+East Asia,Metal ores,1992,3146.1298507209726,Calibrated DSM
+East Asia,Metal ores,1993,3325.3689125332107,Calibrated DSM
+East Asia,Metal ores,1994,3493.734630589681,Calibrated DSM
+East Asia,Metal ores,1995,3663.7921543532957,Calibrated DSM
+East Asia,Metal ores,1996,3853.8397791500233,Calibrated DSM
+East Asia,Metal ores,1997,4054.2986027527977,Calibrated DSM
+East Asia,Metal ores,1998,4205.414709104585,Calibrated DSM
+East Asia,Metal ores,1999,4374.629987848662,Calibrated DSM
+East Asia,Metal ores,2000,4558.999619187866,Calibrated DSM
+East Asia,Metal ores,2001,4758.51560167953,Calibrated DSM
+East Asia,Metal ores,2002,4988.197444995856,Calibrated DSM
+East Asia,Metal ores,2003,5250.41996303983,Calibrated DSM
+East Asia,Metal ores,2004,5542.640749845057,Calibrated DSM
+East Asia,Metal ores,2005,5901.451153143629,Calibrated DSM
+East Asia,Metal ores,2006,6279.072126656706,Calibrated DSM
+East Asia,Metal ores,2007,6703.417384212567,Calibrated DSM
+East Asia,Metal ores,2008,7161.562814404127,Calibrated DSM
+East Asia,Metal ores,2009,7643.382318871159,Calibrated DSM
+East Asia,Metal ores,2010,8212.050682046756,Calibrated DSM
+East Asia,Metal ores,2011,8806.277188831977,Calibrated DSM
+East Asia,Metal ores,2012,9417.7201481936,Calibrated DSM
+East Asia,Metal ores,2013,10109.878327039354,Calibrated DSM
+East Asia,Metal ores,2014,10776.234041715468,Calibrated DSM
+East Asia,Metal ores,2015,11386.73080258502,Calibrated DSM
+East Asia,Metal ores,2016,12024.082880700507,Calibrated DSM
+East Asia,Metal ores,2017,12671.558407906687,Calibrated DSM
+East Asia,Metal ores,2018,13172.664342719216,Calibrated DSM
+East Asia,Metal ores,2019,13702.666751009268,Calibrated DSM
+East Asia,Metal ores,2020,14241.518144455842,Calibrated DSM
+East Asia,Metal ores,2021,14821.729891065046,Calibrated DSM
+East Asia,Metal ores,2022,15423.77037434394,Calibrated DSM
+East Asia,Metal ores,2023,16054.04411916749,Calibrated DSM
+East Asia,Metal ores,2024,16716.11823803323,Calibrated DSM
+East Asia,Non-metallic minerals,1970,14983.458984385796,Calibrated DSM
+East Asia,Non-metallic minerals,1971,16360.91802128612,Calibrated DSM
+East Asia,Non-metallic minerals,1972,17867.61986095991,Calibrated DSM
+East Asia,Non-metallic minerals,1973,19523.809092447456,Calibrated DSM
+East Asia,Non-metallic minerals,1974,21147.152882579117,Calibrated DSM
+East Asia,Non-metallic minerals,1975,22749.11581499622,Calibrated DSM
+East Asia,Non-metallic minerals,1976,24555.426759550868,Calibrated DSM
+East Asia,Non-metallic minerals,1977,26503.667244218857,Calibrated DSM
+East Asia,Non-metallic minerals,1978,28680.219746524428,Calibrated DSM
+East Asia,Non-metallic minerals,1979,30952.60508718142,Calibrated DSM
+East Asia,Non-metallic minerals,1980,33295.54909135167,Calibrated DSM
+East Asia,Non-metallic minerals,1981,35646.22536563182,Calibrated DSM
+East Asia,Non-metallic minerals,1982,38047.1624273619,Calibrated DSM
+East Asia,Non-metallic minerals,1983,40778.10967452838,Calibrated DSM
+East Asia,Non-metallic minerals,1984,43773.6746978876,Calibrated DSM
+East Asia,Non-metallic minerals,1985,46997.31180388011,Calibrated DSM
+East Asia,Non-metallic minerals,1986,50728.77582162547,Calibrated DSM
+East Asia,Non-metallic minerals,1987,54805.39787194427,Calibrated DSM
+East Asia,Non-metallic minerals,1988,59443.513840502295,Calibrated DSM
+East Asia,Non-metallic minerals,1989,64193.410134375714,Calibrated DSM
+East Asia,Non-metallic minerals,1990,68919.99762503365,Calibrated DSM
+East Asia,Non-metallic minerals,1991,74096.86786282917,Calibrated DSM
+East Asia,Non-metallic minerals,1992,80342.36516896595,Calibrated DSM
+East Asia,Non-metallic minerals,1993,87244.98152886526,Calibrated DSM
+East Asia,Non-metallic minerals,1994,94768.8989676248,Calibrated DSM
+East Asia,Non-metallic minerals,1995,102892.01942343228,Calibrated DSM
+East Asia,Non-metallic minerals,1996,111301.24868280634,Calibrated DSM
+East Asia,Non-metallic minerals,1997,119892.93856541772,Calibrated DSM
+East Asia,Non-metallic minerals,1998,128103.91553005535,Calibrated DSM
+East Asia,Non-metallic minerals,1999,136545.49303708816,Calibrated DSM
+East Asia,Non-metallic minerals,2000,145387.95261599834,Calibrated DSM
+East Asia,Non-metallic minerals,2001,154562.54537084562,Calibrated DSM
+East Asia,Non-metallic minerals,2002,164318.54522182516,Calibrated DSM
+East Asia,Non-metallic minerals,2003,175077.0882726004,Calibrated DSM
+East Asia,Non-metallic minerals,2004,186639.5239212211,Calibrated DSM
+East Asia,Non-metallic minerals,2005,198759.9273540973,Calibrated DSM
+East Asia,Non-metallic minerals,2006,211904.40891240147,Calibrated DSM
+East Asia,Non-metallic minerals,2007,225980.21194751933,Calibrated DSM
+East Asia,Non-metallic minerals,2008,240219.1034975058,Calibrated DSM
+East Asia,Non-metallic minerals,2009,256138.6102162052,Calibrated DSM
+East Asia,Non-metallic minerals,2010,273982.79519606277,Calibrated DSM
+East Asia,Non-metallic minerals,2011,293247.91810823244,Calibrated DSM
+East Asia,Non-metallic minerals,2012,314094.42650308495,Calibrated DSM
+East Asia,Non-metallic minerals,2013,336325.34076671413,Calibrated DSM
+East Asia,Non-metallic minerals,2014,359528.95946296374,Calibrated DSM
+East Asia,Non-metallic minerals,2015,381893.0787262461,Calibrated DSM
+East Asia,Non-metallic minerals,2016,404944.9723052553,Calibrated DSM
+East Asia,Non-metallic minerals,2017,427372.06920114317,Calibrated DSM
+East Asia,Non-metallic minerals,2018,449187.8522596149,Calibrated DSM
+East Asia,Non-metallic minerals,2019,471686.799950245,Calibrated DSM
+East Asia,Non-metallic minerals,2020,494747.8981259045,Calibrated DSM
+East Asia,Non-metallic minerals,2021,518555.7431251904,Calibrated DSM
+East Asia,Non-metallic minerals,2022,542822.3422484862,Calibrated DSM
+East Asia,Non-metallic minerals,2023,567822.6160147351,Calibrated DSM
+East Asia,Non-metallic minerals,2024,593679.1375537419,Calibrated DSM
+Europe & Russia,Metal ores,1970,3450.472936895746,Calibrated DSM
+Europe & Russia,Metal ores,1971,3669.445091501821,Calibrated DSM
+Europe & Russia,Metal ores,1972,3906.712661928155,Calibrated DSM
+Europe & Russia,Metal ores,1973,4165.44049508475,Calibrated DSM
+Europe & Russia,Metal ores,1974,4416.960909090301,Calibrated DSM
+Europe & Russia,Metal ores,1975,4631.298020549836,Calibrated DSM
+Europe & Russia,Metal ores,1976,4863.389328247521,Calibrated DSM
+Europe & Russia,Metal ores,1977,5088.850062154149,Calibrated DSM
+Europe & Russia,Metal ores,1978,5330.333633876048,Calibrated DSM
+Europe & Russia,Metal ores,1979,5565.004592978748,Calibrated DSM
+Europe & Russia,Metal ores,1980,5769.629850760799,Calibrated DSM
+Europe & Russia,Metal ores,1981,5970.505084645218,Calibrated DSM
+Europe & Russia,Metal ores,1982,6146.623673689387,Calibrated DSM
+Europe & Russia,Metal ores,1983,6333.100535609,Calibrated DSM
+Europe & Russia,Metal ores,1984,6527.097878519925,Calibrated DSM
+Europe & Russia,Metal ores,1985,6704.392561147362,Calibrated DSM
+Europe & Russia,Metal ores,1986,6880.104330669865,Calibrated DSM
+Europe & Russia,Metal ores,1987,7054.374025836598,Calibrated DSM
+Europe & Russia,Metal ores,1988,7249.697276910388,Calibrated DSM
+Europe & Russia,Metal ores,1989,7434.0997325718945,Calibrated DSM
+Europe & Russia,Metal ores,1990,7593.907601002622,Calibrated DSM
+Europe & Russia,Metal ores,1991,7731.758271253276,Calibrated DSM
+Europe & Russia,Metal ores,1992,7819.260460344112,Calibrated DSM
+Europe & Russia,Metal ores,1993,7867.283175645277,Calibrated DSM
+Europe & Russia,Metal ores,1994,7923.856070848522,Calibrated DSM
+Europe & Russia,Metal ores,1995,8000.444620922359,Calibrated DSM
+Europe & Russia,Metal ores,1996,8022.995544200273,Calibrated DSM
+Europe & Russia,Metal ores,1997,8047.198944216687,Calibrated DSM
+Europe & Russia,Metal ores,1998,8097.165390218553,Calibrated DSM
+Europe & Russia,Metal ores,1999,8137.3382932139675,Calibrated DSM
+Europe & Russia,Metal ores,2000,8189.231746930235,Calibrated DSM
+Europe & Russia,Metal ores,2001,8227.789423362841,Calibrated DSM
+Europe & Russia,Metal ores,2002,8275.374292227569,Calibrated DSM
+Europe & Russia,Metal ores,2003,8330.130322011852,Calibrated DSM
+Europe & Russia,Metal ores,2004,8396.336635479376,Calibrated DSM
+Europe & Russia,Metal ores,2005,8469.324869847185,Calibrated DSM
+Europe & Russia,Metal ores,2006,8564.455580207192,Calibrated DSM
+Europe & Russia,Metal ores,2007,8697.452711321443,Calibrated DSM
+Europe & Russia,Metal ores,2008,8797.119342354923,Calibrated DSM
+Europe & Russia,Metal ores,2009,8779.962398004309,Calibrated DSM
+Europe & Russia,Metal ores,2010,8842.146062124482,Calibrated DSM
+Europe & Russia,Metal ores,2011,8894.406746676974,Calibrated DSM
+Europe & Russia,Metal ores,2012,8919.879903806095,Calibrated DSM
+Europe & Russia,Metal ores,2013,8972.470647549251,Calibrated DSM
+Europe & Russia,Metal ores,2014,9021.818467850528,Calibrated DSM
+Europe & Russia,Metal ores,2015,9053.691334412399,Calibrated DSM
+Europe & Russia,Metal ores,2016,9109.591261432894,Calibrated DSM
+Europe & Russia,Metal ores,2017,9174.499542491714,Calibrated DSM
+Europe & Russia,Metal ores,2018,9243.587951332396,Calibrated DSM
+Europe & Russia,Metal ores,2019,9317.487363892466,Calibrated DSM
+Europe & Russia,Metal ores,2020,9394.51500764939,Calibrated DSM
+Europe & Russia,Metal ores,2021,9486.287335619725,Calibrated DSM
+Europe & Russia,Metal ores,2022,9583.709281078329,Calibrated DSM
+Europe & Russia,Metal ores,2023,9686.570102481399,Calibrated DSM
+Europe & Russia,Metal ores,2024,9799.935634451795,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1970,73194.3340733461,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1971,77545.49649759373,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1972,82016.51580048911,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1973,86800.56442706725,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1974,91429.53625992982,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1975,95988.42146523755,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1976,100619.31092962707,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1977,105258.48542241941,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1978,109920.54217856363,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1979,114539.23213516886,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1980,119192.85721108253,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1981,123575.35244549277,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1982,127815.4474367694,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1983,132049.31526876782,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1984,136183.76384077448,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1985,140406.9531300853,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1986,144778.4391445972,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1987,149298.79159075127,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1988,153992.87921986464,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1989,158705.8841806925,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1990,163215.5145146112,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1991,167221.98973202286,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1992,171180.74784682813,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1993,174954.02688779528,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1994,178644.52963428228,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1995,182244.09885356805,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1996,185484.83881504572,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1997,188728.89185757024,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1998,192525.96751206982,Calibrated DSM
+Europe & Russia,Non-metallic minerals,1999,196679.47305186032,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2000,200844.83525517926,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2001,204748.54956046675,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2002,208608.42088850494,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2003,212577.24082228568,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2004,216747.53932351203,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2005,221075.77001853028,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2006,225774.38820569945,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2007,230823.16184977637,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2008,235399.1038168827,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2009,238974.026313495,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2010,242685.16657619318,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2011,246856.6500339233,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2012,250479.86381565782,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2013,254153.47977717005,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2014,257732.21945518907,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2015,261355.36683307323,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2016,264653.24368587165,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2017,267661.0897010347,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2018,271336.32771680644,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2019,274937.31942712393,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2020,278460.3819687313,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2021,282473.6202199764,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2022,286541.36756437237,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2023,290749.69260771974,Calibrated DSM
+Europe & Russia,Non-metallic minerals,2024,295213.8326725605,Calibrated DSM
+Latin America,Metal ores,1970,194.67418918097977,Calibrated DSM
+Latin America,Metal ores,1971,211.02419353106714,Calibrated DSM
+Latin America,Metal ores,1972,229.34481814070134,Calibrated DSM
+Latin America,Metal ores,1973,247.1390417579005,Calibrated DSM
+Latin America,Metal ores,1974,271.0781408126381,Calibrated DSM
+Latin America,Metal ores,1975,295.5546067265658,Calibrated DSM
+Latin America,Metal ores,1976,320.86981098182673,Calibrated DSM
+Latin America,Metal ores,1977,346.0719250248265,Calibrated DSM
+Latin America,Metal ores,1978,370.0214369167815,Calibrated DSM
+Latin America,Metal ores,1979,399.7557695473709,Calibrated DSM
+Latin America,Metal ores,1980,440.53088003334744,Calibrated DSM
+Latin America,Metal ores,1981,468.0466516815066,Calibrated DSM
+Latin America,Metal ores,1982,485.95418724311725,Calibrated DSM
+Latin America,Metal ores,1983,507.4722175730797,Calibrated DSM
+Latin America,Metal ores,1984,530.0462249469309,Calibrated DSM
+Latin America,Metal ores,1985,556.8293558316176,Calibrated DSM
+Latin America,Metal ores,1986,592.7610264810135,Calibrated DSM
+Latin America,Metal ores,1987,619.9665612797801,Calibrated DSM
+Latin America,Metal ores,1988,641.095178486831,Calibrated DSM
+Latin America,Metal ores,1989,665.6415071773448,Calibrated DSM
+Latin America,Metal ores,1990,689.0183650906573,Calibrated DSM
+Latin America,Metal ores,1991,711.430023995907,Calibrated DSM
+Latin America,Metal ores,1992,736.7535095619875,Calibrated DSM
+Latin America,Metal ores,1993,759.930288169895,Calibrated DSM
+Latin America,Metal ores,1994,795.4585850995163,Calibrated DSM
+Latin America,Metal ores,1995,831.3395902972583,Calibrated DSM
+Latin America,Metal ores,1996,869.6321615901835,Calibrated DSM
+Latin America,Metal ores,1997,915.686532589607,Calibrated DSM
+Latin America,Metal ores,1998,959.2444346361876,Calibrated DSM
+Latin America,Metal ores,1999,1003.634767295123,Calibrated DSM
+Latin America,Metal ores,2000,1049.4225933467783,Calibrated DSM
+Latin America,Metal ores,2001,1085.8685231023685,Calibrated DSM
+Latin America,Metal ores,2002,1122.0978793400566,Calibrated DSM
+Latin America,Metal ores,2003,1169.2830653522137,Calibrated DSM
+Latin America,Metal ores,2004,1211.358945555963,Calibrated DSM
+Latin America,Metal ores,2005,1252.8405584468362,Calibrated DSM
+Latin America,Metal ores,2006,1305.6555068256596,Calibrated DSM
+Latin America,Metal ores,2007,1366.3435719162417,Calibrated DSM
+Latin America,Metal ores,2008,1416.3179749727215,Calibrated DSM
+Latin America,Metal ores,2009,1450.0959765097907,Calibrated DSM
+Latin America,Metal ores,2010,1493.829000380439,Calibrated DSM
+Latin America,Metal ores,2011,1578.1261240625527,Calibrated DSM
+Latin America,Metal ores,2012,1650.5136653937539,Calibrated DSM
+Latin America,Metal ores,2013,1675.766550077806,Calibrated DSM
+Latin America,Metal ores,2014,1744.1346110002592,Calibrated DSM
+Latin America,Metal ores,2015,1807.3122892786198,Calibrated DSM
+Latin America,Metal ores,2016,1848.1100220926692,Calibrated DSM
+Latin America,Metal ores,2017,1896.5823832883545,Calibrated DSM
+Latin America,Metal ores,2018,1945.1924837549645,Calibrated DSM
+Latin America,Metal ores,2019,1990.7178903476138,Calibrated DSM
+Latin America,Metal ores,2020,2032.3915064581242,Calibrated DSM
+Latin America,Metal ores,2021,2077.1841738716216,Calibrated DSM
+Latin America,Metal ores,2022,2124.347736405311,Calibrated DSM
+Latin America,Metal ores,2023,2173.9135945067032,Calibrated DSM
+Latin America,Metal ores,2024,2226.004117249161,Calibrated DSM
+Latin America,Non-metallic minerals,1970,7184.846619979946,Calibrated DSM
+Latin America,Non-metallic minerals,1971,7516.526751246242,Calibrated DSM
+Latin America,Non-metallic minerals,1972,7848.290572662639,Calibrated DSM
+Latin America,Non-metallic minerals,1973,8217.671167001377,Calibrated DSM
+Latin America,Non-metallic minerals,1974,8612.4026174011,Calibrated DSM
+Latin America,Non-metallic minerals,1975,9041.141130893608,Calibrated DSM
+Latin America,Non-metallic minerals,1976,9576.29165165452,Calibrated DSM
+Latin America,Non-metallic minerals,1977,10136.493980448622,Calibrated DSM
+Latin America,Non-metallic minerals,1978,10837.036334572886,Calibrated DSM
+Latin America,Non-metallic minerals,1979,11542.66917590327,Calibrated DSM
+Latin America,Non-metallic minerals,1980,12335.593519820639,Calibrated DSM
+Latin America,Non-metallic minerals,1981,13180.16661417461,Calibrated DSM
+Latin America,Non-metallic minerals,1982,13941.314995799512,Calibrated DSM
+Latin America,Non-metallic minerals,1983,14571.189293124797,Calibrated DSM
+Latin America,Non-metallic minerals,1984,15194.675606087843,Calibrated DSM
+Latin America,Non-metallic minerals,1985,15873.852801846626,Calibrated DSM
+Latin America,Non-metallic minerals,1986,16624.984067110934,Calibrated DSM
+Latin America,Non-metallic minerals,1987,17430.472719562385,Calibrated DSM
+Latin America,Non-metallic minerals,1988,18243.819676661533,Calibrated DSM
+Latin America,Non-metallic minerals,1989,19018.466407026714,Calibrated DSM
+Latin America,Non-metallic minerals,1990,19865.237660452316,Calibrated DSM
+Latin America,Non-metallic minerals,1991,20739.988505485955,Calibrated DSM
+Latin America,Non-metallic minerals,1992,21693.77474642088,Calibrated DSM
+Latin America,Non-metallic minerals,1993,22649.407048487796,Calibrated DSM
+Latin America,Non-metallic minerals,1994,23675.038319034134,Calibrated DSM
+Latin America,Non-metallic minerals,1995,24651.69930486189,Calibrated DSM
+Latin America,Non-metallic minerals,1996,25720.695144644156,Calibrated DSM
+Latin America,Non-metallic minerals,1997,26865.32943981414,Calibrated DSM
+Latin America,Non-metallic minerals,1998,28077.309752234265,Calibrated DSM
+Latin America,Non-metallic minerals,1999,29280.80903180169,Calibrated DSM
+Latin America,Non-metallic minerals,2000,30500.332838230453,Calibrated DSM
+Latin America,Non-metallic minerals,2001,31686.383286113756,Calibrated DSM
+Latin America,Non-metallic minerals,2002,32831.04681142464,Calibrated DSM
+Latin America,Non-metallic minerals,2003,33910.622608905185,Calibrated DSM
+Latin America,Non-metallic minerals,2004,35099.70619921208,Calibrated DSM
+Latin America,Non-metallic minerals,2005,36385.526751568075,Calibrated DSM
+Latin America,Non-metallic minerals,2006,37758.55758328801,Calibrated DSM
+Latin America,Non-metallic minerals,2007,39254.24363274065,Calibrated DSM
+Latin America,Non-metallic minerals,2008,40770.25411204655,Calibrated DSM
+Latin America,Non-metallic minerals,2009,42210.35414444983,Calibrated DSM
+Latin America,Non-metallic minerals,2010,43771.9852987161,Calibrated DSM
+Latin America,Non-metallic minerals,2011,45806.7578517004,Calibrated DSM
+Latin America,Non-metallic minerals,2012,48034.7157746488,Calibrated DSM
+Latin America,Non-metallic minerals,2013,50262.55987833482,Calibrated DSM
+Latin America,Non-metallic minerals,2014,52309.05342213038,Calibrated DSM
+Latin America,Non-metallic minerals,2015,54250.0447647045,Calibrated DSM
+Latin America,Non-metallic minerals,2016,56113.55850146893,Calibrated DSM
+Latin America,Non-metallic minerals,2017,57958.25774839123,Calibrated DSM
+Latin America,Non-metallic minerals,2018,59833.70563134155,Calibrated DSM
+Latin America,Non-metallic minerals,2019,61748.41399339032,Calibrated DSM
+Latin America,Non-metallic minerals,2020,63580.80682697585,Calibrated DSM
+Latin America,Non-metallic minerals,2021,65579.95727602983,Calibrated DSM
+Latin America,Non-metallic minerals,2022,67647.33618848711,Calibrated DSM
+Latin America,Non-metallic minerals,2023,69791.44662551305,Calibrated DSM
+Latin America,Non-metallic minerals,2024,71992.90154362611,Calibrated DSM
+Middle East & North Africa,Metal ores,1970,83.19982055830474,Calibrated DSM
+Middle East & North Africa,Metal ores,1971,89.14171278589981,Calibrated DSM
+Middle East & North Africa,Metal ores,1972,99.57861615496931,Calibrated DSM
+Middle East & North Africa,Metal ores,1973,112.12598555545351,Calibrated DSM
+Middle East & North Africa,Metal ores,1974,125.10078511586306,Calibrated DSM
+Middle East & North Africa,Metal ores,1975,142.05017347907355,Calibrated DSM
+Middle East & North Africa,Metal ores,1976,164.0149574323833,Calibrated DSM
+Middle East & North Africa,Metal ores,1977,188.8189623510381,Calibrated DSM
+Middle East & North Africa,Metal ores,1978,208.71716332249179,Calibrated DSM
+Middle East & North Africa,Metal ores,1979,231.32944357776609,Calibrated DSM
+Middle East & North Africa,Metal ores,1980,255.9282454683379,Calibrated DSM
+Middle East & North Africa,Metal ores,1981,281.0803943427693,Calibrated DSM
+Middle East & North Africa,Metal ores,1982,306.00958012993925,Calibrated DSM
+Middle East & North Africa,Metal ores,1983,335.40505275631955,Calibrated DSM
+Middle East & North Africa,Metal ores,1984,361.36151633827603,Calibrated DSM
+Middle East & North Africa,Metal ores,1985,385.12667021516,Calibrated DSM
+Middle East & North Africa,Metal ores,1986,402.82217996252604,Calibrated DSM
+Middle East & North Africa,Metal ores,1987,415.9566097554173,Calibrated DSM
+Middle East & North Africa,Metal ores,1988,432.07168491244164,Calibrated DSM
+Middle East & North Africa,Metal ores,1989,448.2067799567141,Calibrated DSM
+Middle East & North Africa,Metal ores,1990,464.68520132988334,Calibrated DSM
+Middle East & North Africa,Metal ores,1991,480.6273234284652,Calibrated DSM
+Middle East & North Africa,Metal ores,1992,500.15463749276165,Calibrated DSM
+Middle East & North Africa,Metal ores,1993,527.1797869833446,Calibrated DSM
+Middle East & North Africa,Metal ores,1994,545.1940417688475,Calibrated DSM
+Middle East & North Africa,Metal ores,1995,566.6480533957679,Calibrated DSM
+Middle East & North Africa,Metal ores,1996,591.2813249705839,Calibrated DSM
+Middle East & North Africa,Metal ores,1997,613.280642583521,Calibrated DSM
+Middle East & North Africa,Metal ores,1998,643.6410831586389,Calibrated DSM
+Middle East & North Africa,Metal ores,1999,673.3462694613306,Calibrated DSM
+Middle East & North Africa,Metal ores,2000,699.3097356159839,Calibrated DSM
+Middle East & North Africa,Metal ores,2001,731.3007115938912,Calibrated DSM
+Middle East & North Africa,Metal ores,2002,765.6064789495758,Calibrated DSM
+Middle East & North Africa,Metal ores,2003,803.1398833879563,Calibrated DSM
+Middle East & North Africa,Metal ores,2004,844.4551811050457,Calibrated DSM
+Middle East & North Africa,Metal ores,2005,901.6917414252508,Calibrated DSM
+Middle East & North Africa,Metal ores,2006,947.3318105947432,Calibrated DSM
+Middle East & North Africa,Metal ores,2007,1016.4474801434219,Calibrated DSM
+Middle East & North Africa,Metal ores,2008,1103.9525881577306,Calibrated DSM
+Middle East & North Africa,Metal ores,2009,1160.2461363826073,Calibrated DSM
+Middle East & North Africa,Metal ores,2010,1227.1174242348657,Calibrated DSM
+Middle East & North Africa,Metal ores,2011,1286.02348912438,Calibrated DSM
+Middle East & North Africa,Metal ores,2012,1370.3714875662372,Calibrated DSM
+Middle East & North Africa,Metal ores,2013,1429.7850904018464,Calibrated DSM
+Middle East & North Africa,Metal ores,2014,1504.1430826567967,Calibrated DSM
+Middle East & North Africa,Metal ores,2015,1589.113502424,Calibrated DSM
+Middle East & North Africa,Metal ores,2016,1661.2378780938197,Calibrated DSM
+Middle East & North Africa,Metal ores,2017,1733.3209969593402,Calibrated DSM
+Middle East & North Africa,Metal ores,2018,1826.0917113954774,Calibrated DSM
+Middle East & North Africa,Metal ores,2019,1915.317253591064,Calibrated DSM
+Middle East & North Africa,Metal ores,2020,2003.8486611955004,Calibrated DSM
+Middle East & North Africa,Metal ores,2021,2096.905018479802,Calibrated DSM
+Middle East & North Africa,Metal ores,2022,2197.168731305146,Calibrated DSM
+Middle East & North Africa,Metal ores,2023,2303.045003703362,Calibrated DSM
+Middle East & North Africa,Metal ores,2024,2415.211692026108,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1970,4827.239156792839,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1971,5041.628567860408,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1972,5305.428122693323,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1973,5593.525179294381,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1974,5953.198104259526,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1975,6367.496334335321,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1976,6889.768168520873,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1977,7468.947270954086,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1978,8220.43468410549,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1979,9007.812436703447,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1980,9804.989671167421,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1981,10656.488728358478,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1982,11595.079697827818,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1983,12686.270059539063,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1984,13795.477851448677,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1985,14847.194424504363,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1986,15792.192548126975,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1987,16774.854021121613,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1988,17735.187049228633,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1989,18717.537669276724,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1990,19776.206663536785,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1991,20838.96666647522,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1992,22007.21460037929,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1993,23260.78929086237,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1994,24480.292283720024,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1995,25740.06968539593,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1996,27082.530246431612,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1997,28409.42998790271,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1998,29799.48502948665,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,1999,31227.280031510658,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2000,32693.894828891127,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2001,34251.33430614269,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2002,36027.695773115134,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2003,37881.75180171274,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2004,39812.551755503984,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2005,41875.0232307184,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2006,44158.90904564542,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2007,46637.016336367225,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2008,49342.86991097055,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2009,52103.5368191955,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2010,54855.37563512198,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2011,57586.746535618106,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2012,60398.666416296626,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2013,63032.0911236641,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2014,65636.81822055005,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2015,68244.9799873454,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2016,70971.58471489565,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2017,73834.6618669189,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2018,76727.5209756124,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2019,79679.55482832628,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2020,82564.71710093367,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2021,85627.35335402502,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2022,88949.06398343609,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2023,92409.3106006622,Calibrated DSM
+Middle East & North Africa,Non-metallic minerals,2024,96046.9020056012,Calibrated DSM
+North America,Metal ores,1970,2503.538309479688,Calibrated DSM
+North America,Metal ores,1971,2602.983544893045,Calibrated DSM
+North America,Metal ores,1972,2704.4388274185435,Calibrated DSM
+North America,Metal ores,1973,2825.4449561015904,Calibrated DSM
+North America,Metal ores,1974,2938.71710726015,Calibrated DSM
+North America,Metal ores,1975,3034.9328247658063,Calibrated DSM
+North America,Metal ores,1976,3138.1640392529353,Calibrated DSM
+North America,Metal ores,1977,3219.3552085531787,Calibrated DSM
+North America,Metal ores,1978,3322.8459392248906,Calibrated DSM
+North America,Metal ores,1979,3428.258863285465,Calibrated DSM
+North America,Metal ores,1980,3522.4597094823007,Calibrated DSM
+North America,Metal ores,1981,3617.3309505885018,Calibrated DSM
+North America,Metal ores,1982,3645.151350559375,Calibrated DSM
+North America,Metal ores,1983,3690.466001834306,Calibrated DSM
+North America,Metal ores,1984,3767.581967703925,Calibrated DSM
+North America,Metal ores,1985,3837.2714222335976,Calibrated DSM
+North America,Metal ores,1986,3880.5094302328193,Calibrated DSM
+North America,Metal ores,1987,3926.7724585727133,Calibrated DSM
+North America,Metal ores,1988,3992.0401187690904,Calibrated DSM
+North America,Metal ores,1989,4055.8747082957457,Calibrated DSM
+North America,Metal ores,1990,4108.372842338776,Calibrated DSM
+North America,Metal ores,1991,4141.310641259714,Calibrated DSM
+North America,Metal ores,1992,4179.32847103555,Calibrated DSM
+North America,Metal ores,1993,4221.597853210016,Calibrated DSM
+North America,Metal ores,1994,4277.228773526139,Calibrated DSM
+North America,Metal ores,1995,4328.354134826705,Calibrated DSM
+North America,Metal ores,1996,4389.491971502841,Calibrated DSM
+North America,Metal ores,1997,4452.699233641728,Calibrated DSM
+North America,Metal ores,1998,4522.586971456799,Calibrated DSM
+North America,Metal ores,1999,4586.118059601191,Calibrated DSM
+North America,Metal ores,2000,4663.046129669007,Calibrated DSM
+North America,Metal ores,2001,4710.753784569913,Calibrated DSM
+North America,Metal ores,2002,4776.439228606398,Calibrated DSM
+North America,Metal ores,2003,4811.78391474721,Calibrated DSM
+North America,Metal ores,2004,4882.316235403087,Calibrated DSM
+North America,Metal ores,2005,4944.2795096069685,Calibrated DSM
+North America,Metal ores,2006,5067.087869349247,Calibrated DSM
+North America,Metal ores,2007,5159.33022660843,Calibrated DSM
+North America,Metal ores,2008,5155.62188004438,Calibrated DSM
+North America,Metal ores,2009,5150.741511043433,Calibrated DSM
+North America,Metal ores,2010,5201.571529786283,Calibrated DSM
+North America,Metal ores,2011,5230.502768856689,Calibrated DSM
+North America,Metal ores,2012,5266.559131419324,Calibrated DSM
+North America,Metal ores,2013,5301.944775399054,Calibrated DSM
+North America,Metal ores,2014,5351.542914915039,Calibrated DSM
+North America,Metal ores,2015,5388.470095502999,Calibrated DSM
+North America,Metal ores,2016,5415.985494449418,Calibrated DSM
+North America,Metal ores,2017,5447.3035940788,Calibrated DSM
+North America,Metal ores,2018,5474.8889668800475,Calibrated DSM
+North America,Metal ores,2019,5514.243457771209,Calibrated DSM
+North America,Metal ores,2020,5543.213328297393,Calibrated DSM
+North America,Metal ores,2021,5580.574433647801,Calibrated DSM
+North America,Metal ores,2022,5624.66942192192,Calibrated DSM
+North America,Metal ores,2023,5673.794439297781,Calibrated DSM
+North America,Metal ores,2024,5726.7270552200125,Calibrated DSM
+North America,Non-metallic minerals,1970,43420.808310240835,Calibrated DSM
+North America,Non-metallic minerals,1971,45677.062573728785,Calibrated DSM
+North America,Non-metallic minerals,1972,48007.40883494652,Calibrated DSM
+North America,Non-metallic minerals,1973,50545.75394295117,Calibrated DSM
+North America,Non-metallic minerals,1974,53074.002430879555,Calibrated DSM
+North America,Non-metallic minerals,1975,55207.79685323064,Calibrated DSM
+North America,Non-metallic minerals,1976,57316.0271596341,Calibrated DSM
+North America,Non-metallic minerals,1977,59629.63766192494,Calibrated DSM
+North America,Non-metallic minerals,1978,62224.813140307015,Calibrated DSM
+North America,Non-metallic minerals,1979,64806.1051738673,Calibrated DSM
+North America,Non-metallic minerals,1980,67005.58536531049,Calibrated DSM
+North America,Non-metallic minerals,1981,68892.04800614866,Calibrated DSM
+North America,Non-metallic minerals,1982,70560.10837004297,Calibrated DSM
+North America,Non-metallic minerals,1983,72422.05398265828,Calibrated DSM
+North America,Non-metallic minerals,1984,74464.84499846479,Calibrated DSM
+North America,Non-metallic minerals,1985,76760.88588631028,Calibrated DSM
+North America,Non-metallic minerals,1986,79095.75293189922,Calibrated DSM
+North America,Non-metallic minerals,1987,81681.21330592387,Calibrated DSM
+North America,Non-metallic minerals,1988,84320.73294927123,Calibrated DSM
+North America,Non-metallic minerals,1989,86748.8336013254,Calibrated DSM
+North America,Non-metallic minerals,1990,89187.3858696865,Calibrated DSM
+North America,Non-metallic minerals,1991,91309.8907472558,Calibrated DSM
+North America,Non-metallic minerals,1992,93449.80018260243,Calibrated DSM
+North America,Non-metallic minerals,1993,95733.36422937633,Calibrated DSM
+North America,Non-metallic minerals,1994,98175.66516279918,Calibrated DSM
+North America,Non-metallic minerals,1995,100667.67779152228,Calibrated DSM
+North America,Non-metallic minerals,1996,103107.43296147422,Calibrated DSM
+North America,Non-metallic minerals,1997,105757.42026705618,Calibrated DSM
+North America,Non-metallic minerals,1998,108533.93039074265,Calibrated DSM
+North America,Non-metallic minerals,1999,111414.49606785421,Calibrated DSM
+North America,Non-metallic minerals,2000,114293.56444494273,Calibrated DSM
+North America,Non-metallic minerals,2001,117035.24727848693,Calibrated DSM
+North America,Non-metallic minerals,2002,119701.88140923054,Calibrated DSM
+North America,Non-metallic minerals,2003,122305.33075362022,Calibrated DSM
+North America,Non-metallic minerals,2004,125162.29897523885,Calibrated DSM
+North America,Non-metallic minerals,2005,128231.35708236712,Calibrated DSM
+North America,Non-metallic minerals,2006,131190.60970846654,Calibrated DSM
+North America,Non-metallic minerals,2007,133719.4253538047,Calibrated DSM
+North America,Non-metallic minerals,2008,135813.7978261273,Calibrated DSM
+North America,Non-metallic minerals,2009,137258.1596360675,Calibrated DSM
+North America,Non-metallic minerals,2010,138774.49493250815,Calibrated DSM
+North America,Non-metallic minerals,2011,140273.69467546872,Calibrated DSM
+North America,Non-metallic minerals,2012,141835.9589697146,Calibrated DSM
+North America,Non-metallic minerals,2013,143350.72109266606,Calibrated DSM
+North America,Non-metallic minerals,2014,144876.9377759995,Calibrated DSM
+North America,Non-metallic minerals,2015,146518.78823808974,Calibrated DSM
+North America,Non-metallic minerals,2016,148196.71139353357,Calibrated DSM
+North America,Non-metallic minerals,2017,149875.81422927268,Calibrated DSM
+North America,Non-metallic minerals,2018,151533.3090447694,Calibrated DSM
+North America,Non-metallic minerals,2019,153104.60067283653,Calibrated DSM
+North America,Non-metallic minerals,2020,154606.4306943289,Calibrated DSM
+North America,Non-metallic minerals,2021,156171.44208940666,Calibrated DSM
+North America,Non-metallic minerals,2022,157787.8486505246,Calibrated DSM
+North America,Non-metallic minerals,2023,159428.1146824905,Calibrated DSM
+North America,Non-metallic minerals,2024,161071.33842889144,Calibrated DSM
+Oceania,Metal ores,1970,68.97078745528457,Calibrated DSM
+Oceania,Metal ores,1971,84.30685128535869,Calibrated DSM
+Oceania,Metal ores,1972,100.58585308953592,Calibrated DSM
+Oceania,Metal ores,1973,106.46995649536377,Calibrated DSM
+Oceania,Metal ores,1974,112.89157447912791,Calibrated DSM
+Oceania,Metal ores,1975,118.85931583464907,Calibrated DSM
+Oceania,Metal ores,1976,123.32064683109506,Calibrated DSM
+Oceania,Metal ores,1977,129.8551977803632,Calibrated DSM
+Oceania,Metal ores,1978,132.77345740151642,Calibrated DSM
+Oceania,Metal ores,1979,138.16417754567274,Calibrated DSM
+Oceania,Metal ores,1980,144.6224595091796,Calibrated DSM
+Oceania,Metal ores,1981,153.185383333366,Calibrated DSM
+Oceania,Metal ores,1982,163.3461666671927,Calibrated DSM
+Oceania,Metal ores,1983,163.39651361156032,Calibrated DSM
+Oceania,Metal ores,1984,165.0736794036322,Calibrated DSM
+Oceania,Metal ores,1985,174.88232745485797,Calibrated DSM
+Oceania,Metal ores,1986,185.75252071831383,Calibrated DSM
+Oceania,Metal ores,1987,203.9013656437085,Calibrated DSM
+Oceania,Metal ores,1988,203.4861539276491,Calibrated DSM
+Oceania,Metal ores,1989,204.90389961364326,Calibrated DSM
+Oceania,Metal ores,1990,218.49251038015726,Calibrated DSM
+Oceania,Metal ores,1991,220.89854323626494,Calibrated DSM
+Oceania,Metal ores,1992,223.57018865683105,Calibrated DSM
+Oceania,Metal ores,1993,226.2205563536371,Calibrated DSM
+Oceania,Metal ores,1994,227.82115253156803,Calibrated DSM
+Oceania,Metal ores,1995,231.777273024045,Calibrated DSM
+Oceania,Metal ores,1996,241.06510483754155,Calibrated DSM
+Oceania,Metal ores,1997,241.97601159155144,Calibrated DSM
+Oceania,Metal ores,1998,249.83839477977028,Calibrated DSM
+Oceania,Metal ores,1999,252.0317377898749,Calibrated DSM
+Oceania,Metal ores,2000,254.7248719397407,Calibrated DSM
+Oceania,Metal ores,2001,261.1654155892482,Calibrated DSM
+Oceania,Metal ores,2002,266.16799395134575,Calibrated DSM
+Oceania,Metal ores,2003,271.52526912998303,Calibrated DSM
+Oceania,Metal ores,2004,276.8708525859594,Calibrated DSM
+Oceania,Metal ores,2005,281.573622087221,Calibrated DSM
+Oceania,Metal ores,2006,287.68771280621763,Calibrated DSM
+Oceania,Metal ores,2007,296.40145855219333,Calibrated DSM
+Oceania,Metal ores,2008,303.1129148910277,Calibrated DSM
+Oceania,Metal ores,2009,304.25603480762317,Calibrated DSM
+Oceania,Metal ores,2010,311.5363805242821,Calibrated DSM
+Oceania,Metal ores,2011,322.95674209241844,Calibrated DSM
+Oceania,Metal ores,2012,327.2040367781355,Calibrated DSM
+Oceania,Metal ores,2013,334.6355597810219,Calibrated DSM
+Oceania,Metal ores,2014,336.312967062716,Calibrated DSM
+Oceania,Metal ores,2015,343.06816521116974,Calibrated DSM
+Oceania,Metal ores,2016,351.74500447298027,Calibrated DSM
+Oceania,Metal ores,2017,356.869045121813,Calibrated DSM
+Oceania,Metal ores,2018,362.77885115019126,Calibrated DSM
+Oceania,Metal ores,2019,369.1867824744552,Calibrated DSM
+Oceania,Metal ores,2020,375.35585248561495,Calibrated DSM
+Oceania,Metal ores,2021,382.21603750832185,Calibrated DSM
+Oceania,Metal ores,2022,389.4959882920099,Calibrated DSM
+Oceania,Metal ores,2023,397.11833515957835,Calibrated DSM
+Oceania,Metal ores,2024,405.11529361681977,Calibrated DSM
+Oceania,Non-metallic minerals,1970,909.3876881099618,Calibrated DSM
+Oceania,Non-metallic minerals,1971,998.124158984834,Calibrated DSM
+Oceania,Non-metallic minerals,1972,1089.4400482842668,Calibrated DSM
+Oceania,Non-metallic minerals,1973,1186.08613964202,Calibrated DSM
+Oceania,Non-metallic minerals,1974,1289.9038099104719,Calibrated DSM
+Oceania,Non-metallic minerals,1975,1389.6723495913868,Calibrated DSM
+Oceania,Non-metallic minerals,1976,1485.9354757132612,Calibrated DSM
+Oceania,Non-metallic minerals,1977,1581.8894730800546,Calibrated DSM
+Oceania,Non-metallic minerals,1978,1678.029524323922,Calibrated DSM
+Oceania,Non-metallic minerals,1979,1777.6303435007342,Calibrated DSM
+Oceania,Non-metallic minerals,1980,1897.0298779054035,Calibrated DSM
+Oceania,Non-metallic minerals,1981,2013.3931274377837,Calibrated DSM
+Oceania,Non-metallic minerals,1982,2130.6227467986987,Calibrated DSM
+Oceania,Non-metallic minerals,1983,2248.0177236390937,Calibrated DSM
+Oceania,Non-metallic minerals,1984,2379.7518780157416,Calibrated DSM
+Oceania,Non-metallic minerals,1985,2502.5642119228364,Calibrated DSM
+Oceania,Non-metallic minerals,1986,2606.714422914547,Calibrated DSM
+Oceania,Non-metallic minerals,1987,2709.015359009517,Calibrated DSM
+Oceania,Non-metallic minerals,1988,2809.2210727925435,Calibrated DSM
+Oceania,Non-metallic minerals,1989,2912.208675718909,Calibrated DSM
+Oceania,Non-metallic minerals,1990,3015.0244204657583,Calibrated DSM
+Oceania,Non-metallic minerals,1991,3114.801828421297,Calibrated DSM
+Oceania,Non-metallic minerals,1992,3214.594090535739,Calibrated DSM
+Oceania,Non-metallic minerals,1993,3322.371134175087,Calibrated DSM
+Oceania,Non-metallic minerals,1994,3427.884308963151,Calibrated DSM
+Oceania,Non-metallic minerals,1995,3535.571266905791,Calibrated DSM
+Oceania,Non-metallic minerals,1996,3643.3955417051766,Calibrated DSM
+Oceania,Non-metallic minerals,1997,3751.770312520167,Calibrated DSM
+Oceania,Non-metallic minerals,1998,3858.0061414794513,Calibrated DSM
+Oceania,Non-metallic minerals,1999,3963.540498773725,Calibrated DSM
+Oceania,Non-metallic minerals,2000,4068.653707388993,Calibrated DSM
+Oceania,Non-metallic minerals,2001,4180.836208675446,Calibrated DSM
+Oceania,Non-metallic minerals,2002,4288.615253768385,Calibrated DSM
+Oceania,Non-metallic minerals,2003,4401.86174899026,Calibrated DSM
+Oceania,Non-metallic minerals,2004,4530.077570883638,Calibrated DSM
+Oceania,Non-metallic minerals,2005,4653.396571068208,Calibrated DSM
+Oceania,Non-metallic minerals,2006,4779.908756065966,Calibrated DSM
+Oceania,Non-metallic minerals,2007,4918.742790623189,Calibrated DSM
+Oceania,Non-metallic minerals,2008,5052.634754519621,Calibrated DSM
+Oceania,Non-metallic minerals,2009,5200.289212373553,Calibrated DSM
+Oceania,Non-metallic minerals,2010,5317.747151140534,Calibrated DSM
+Oceania,Non-metallic minerals,2011,5444.937358431625,Calibrated DSM
+Oceania,Non-metallic minerals,2012,5566.801808834233,Calibrated DSM
+Oceania,Non-metallic minerals,2013,5686.428122138112,Calibrated DSM
+Oceania,Non-metallic minerals,2014,5856.114511605974,Calibrated DSM
+Oceania,Non-metallic minerals,2015,6011.846785328594,Calibrated DSM
+Oceania,Non-metallic minerals,2016,6147.478728244991,Calibrated DSM
+Oceania,Non-metallic minerals,2017,6301.984952739348,Calibrated DSM
+Oceania,Non-metallic minerals,2018,6466.152638618556,Calibrated DSM
+Oceania,Non-metallic minerals,2019,6631.486924872813,Calibrated DSM
+Oceania,Non-metallic minerals,2020,6795.500997043968,Calibrated DSM
+Oceania,Non-metallic minerals,2021,6963.693724406501,Calibrated DSM
+Oceania,Non-metallic minerals,2022,7137.747610394465,Calibrated DSM
+Oceania,Non-metallic minerals,2023,7315.644187724388,Calibrated DSM
+Oceania,Non-metallic minerals,2024,7497.412255414773,Calibrated DSM
+South Asia,Metal ores,1970,101.74658039204324,Calibrated DSM
+South Asia,Metal ores,1971,108.28249152161898,Calibrated DSM
+South Asia,Metal ores,1972,115.06813013210144,Calibrated DSM
+South Asia,Metal ores,1973,121.45006932236602,Calibrated DSM
+South Asia,Metal ores,1974,126.87923154678646,Calibrated DSM
+South Asia,Metal ores,1975,133.78175323157922,Calibrated DSM
+South Asia,Metal ores,1976,140.7776294151905,Calibrated DSM
+South Asia,Metal ores,1977,147.9918256906905,Calibrated DSM
+South Asia,Metal ores,1978,156.781823870034,Calibrated DSM
+South Asia,Metal ores,1979,162.94254548537253,Calibrated DSM
+South Asia,Metal ores,1980,169.9979223034601,Calibrated DSM
+South Asia,Metal ores,1981,181.64631731430907,Calibrated DSM
+South Asia,Metal ores,1982,191.16158690116066,Calibrated DSM
+South Asia,Metal ores,1983,201.0821092957507,Calibrated DSM
+South Asia,Metal ores,1984,209.82496600625478,Calibrated DSM
+South Asia,Metal ores,1985,218.08511277391852,Calibrated DSM
+South Asia,Metal ores,1986,233.5456371787657,Calibrated DSM
+South Asia,Metal ores,1987,245.67645017848744,Calibrated DSM
+South Asia,Metal ores,1988,255.90929452476115,Calibrated DSM
+South Asia,Metal ores,1989,265.1604461519184,Calibrated DSM
+South Asia,Metal ores,1990,277.1619436209583,Calibrated DSM
+South Asia,Metal ores,1991,289.9543064138972,Calibrated DSM
+South Asia,Metal ores,1992,305.32741661781614,Calibrated DSM
+South Asia,Metal ores,1993,318.2011455418019,Calibrated DSM
+South Asia,Metal ores,1994,333.7933480624048,Calibrated DSM
+South Asia,Metal ores,1995,347.4516444560968,Calibrated DSM
+South Asia,Metal ores,1996,370.95084378985024,Calibrated DSM
+South Asia,Metal ores,1997,389.4647178431006,Calibrated DSM
+South Asia,Metal ores,1998,405.80644340203946,Calibrated DSM
+South Asia,Metal ores,1999,425.70008015142895,Calibrated DSM
+South Asia,Metal ores,2000,443.8626923752036,Calibrated DSM
+South Asia,Metal ores,2001,463.87436131135314,Calibrated DSM
+South Asia,Metal ores,2002,475.02673083865176,Calibrated DSM
+South Asia,Metal ores,2003,498.0066712037092,Calibrated DSM
+South Asia,Metal ores,2004,527.1738560216031,Calibrated DSM
+South Asia,Metal ores,2005,547.8656622634716,Calibrated DSM
+South Asia,Metal ores,2006,579.8615035414164,Calibrated DSM
+South Asia,Metal ores,2007,632.0941608695143,Calibrated DSM
+South Asia,Metal ores,2008,694.3223699713988,Calibrated DSM
+South Asia,Metal ores,2009,741.1295087738642,Calibrated DSM
+South Asia,Metal ores,2010,772.8805363732881,Calibrated DSM
+South Asia,Metal ores,2011,835.6699318173465,Calibrated DSM
+South Asia,Metal ores,2012,892.9147196148497,Calibrated DSM
+South Asia,Metal ores,2013,956.5550320841455,Calibrated DSM
+South Asia,Metal ores,2014,1003.761928863296,Calibrated DSM
+South Asia,Metal ores,2015,1076.162066155375,Calibrated DSM
+South Asia,Metal ores,2016,1157.602007930704,Calibrated DSM
+South Asia,Metal ores,2017,1236.4250498143049,Calibrated DSM
+South Asia,Metal ores,2018,1332.3767232642056,Calibrated DSM
+South Asia,Metal ores,2019,1433.1188788293966,Calibrated DSM
+South Asia,Metal ores,2020,1509.0300381888776,Calibrated DSM
+South Asia,Metal ores,2021,1593.4674197151526,Calibrated DSM
+South Asia,Metal ores,2022,1685.6669029640036,Calibrated DSM
+South Asia,Metal ores,2023,1785.2948997201177,Calibrated DSM
+South Asia,Metal ores,2024,1892.9936188129125,Calibrated DSM
+South Asia,Non-metallic minerals,1970,7883.944990021414,Calibrated DSM
+South Asia,Non-metallic minerals,1971,8263.03682528549,Calibrated DSM
+South Asia,Non-metallic minerals,1972,8657.762557846581,Calibrated DSM
+South Asia,Non-metallic minerals,1973,9061.95958417568,Calibrated DSM
+South Asia,Non-metallic minerals,1974,9459.275722641114,Calibrated DSM
+South Asia,Non-metallic minerals,1975,9868.924315010805,Calibrated DSM
+South Asia,Non-metallic minerals,1976,10309.56859812459,Calibrated DSM
+South Asia,Non-metallic minerals,1977,10775.681663948712,Calibrated DSM
+South Asia,Non-metallic minerals,1978,11268.312075771539,Calibrated DSM
+South Asia,Non-metallic minerals,1979,11769.083986785354,Calibrated DSM
+South Asia,Non-metallic minerals,1980,12281.844520533385,Calibrated DSM
+South Asia,Non-metallic minerals,1981,12827.349337943924,Calibrated DSM
+South Asia,Non-metallic minerals,1982,13398.245075168928,Calibrated DSM
+South Asia,Non-metallic minerals,1983,13987.743890450618,Calibrated DSM
+South Asia,Non-metallic minerals,1984,14607.96484411192,Calibrated DSM
+South Asia,Non-metallic minerals,1985,15276.575940745113,Calibrated DSM
+South Asia,Non-metallic minerals,1986,15985.91699893251,Calibrated DSM
+South Asia,Non-metallic minerals,1987,16711.06015126999,Calibrated DSM
+South Asia,Non-metallic minerals,1988,17493.177064232885,Calibrated DSM
+South Asia,Non-metallic minerals,1989,18327.026378768045,Calibrated DSM
+South Asia,Non-metallic minerals,1990,19186.484025283604,Calibrated DSM
+South Asia,Non-metallic minerals,1991,20080.656823259098,Calibrated DSM
+South Asia,Non-metallic minerals,1992,20993.034925399566,Calibrated DSM
+South Asia,Non-metallic minerals,1993,21934.473362237353,Calibrated DSM
+South Asia,Non-metallic minerals,1994,22913.12255799873,Calibrated DSM
+South Asia,Non-metallic minerals,1995,23960.60478529164,Calibrated DSM
+South Asia,Non-metallic minerals,1996,25111.356947079494,Calibrated DSM
+South Asia,Non-metallic minerals,1997,26302.001369444934,Calibrated DSM
+South Asia,Non-metallic minerals,1998,27581.61262002818,Calibrated DSM
+South Asia,Non-metallic minerals,1999,28892.51631857541,Calibrated DSM
+South Asia,Non-metallic minerals,2000,30241.286008578943,Calibrated DSM
+South Asia,Non-metallic minerals,2001,31662.047210825967,Calibrated DSM
+South Asia,Non-metallic minerals,2002,33187.558697340544,Calibrated DSM
+South Asia,Non-metallic minerals,2003,34767.78353273395,Calibrated DSM
+South Asia,Non-metallic minerals,2004,36411.03284913346,Calibrated DSM
+South Asia,Non-metallic minerals,2005,38207.887495969255,Calibrated DSM
+South Asia,Non-metallic minerals,2006,40158.00691869697,Calibrated DSM
+South Asia,Non-metallic minerals,2007,42236.67073386064,Calibrated DSM
+South Asia,Non-metallic minerals,2008,44461.57273047128,Calibrated DSM
+South Asia,Non-metallic minerals,2009,46856.05207058715,Calibrated DSM
+South Asia,Non-metallic minerals,2010,49372.878588283544,Calibrated DSM
+South Asia,Non-metallic minerals,2011,52287.81547818309,Calibrated DSM
+South Asia,Non-metallic minerals,2012,55407.12035241814,Calibrated DSM
+South Asia,Non-metallic minerals,2013,58536.51172827399,Calibrated DSM
+South Asia,Non-metallic minerals,2014,61237.382569877016,Calibrated DSM
+South Asia,Non-metallic minerals,2015,64203.4355230256,Calibrated DSM
+South Asia,Non-metallic minerals,2016,67462.72163364319,Calibrated DSM
+South Asia,Non-metallic minerals,2017,70784.22984523105,Calibrated DSM
+South Asia,Non-metallic minerals,2018,74256.82921790058,Calibrated DSM
+South Asia,Non-metallic minerals,2019,77847.29484143412,Calibrated DSM
+South Asia,Non-metallic minerals,2020,81240.98234045992,Calibrated DSM
+South Asia,Non-metallic minerals,2021,84877.54237741978,Calibrated DSM
+South Asia,Non-metallic minerals,2022,88784.09311854227,Calibrated DSM
+South Asia,Non-metallic minerals,2023,92939.63689922525,Calibrated DSM
+South Asia,Non-metallic minerals,2024,97369.65343767678,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1970,104.83686435580013,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1971,114.5969902021157,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1972,122.06150564344777,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1973,134.4484203088396,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1974,147.0634233477438,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1975,158.41646565813022,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1976,171.01285755282564,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1977,184.30189976277396,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1978,192.95746426106112,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1979,205.3603367697985,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1980,215.68711368791594,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1981,225.3952995116627,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1982,239.094808028512,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1983,244.37592980793173,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1984,248.67470824574235,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1985,264.19641570740924,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1986,275.37743562199904,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1987,285.207037006975,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1988,296.3508797054484,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1989,307.03414061239647,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1990,316.82595364649376,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1991,325.8932897322673,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1992,331.46490000412774,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1993,339.1165909503365,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1994,346.13481318087685,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1995,348.5466314093821,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1996,353.2215380395872,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1997,363.8150927820493,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1998,372.9514724439638,Calibrated DSM
+Sub-Saharan Africa,Metal ores,1999,379.0531372073024,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2000,383.47903215374345,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2001,388.81665329203406,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2002,394.82559598191705,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2003,402.06863218016565,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2004,412.0750506654988,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2005,420.9598469953174,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2006,446.2887723544316,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2007,452.8746675377635,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2008,473.77146229132364,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2009,497.3849336221538,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2010,517.5294914863999,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2011,541.8512795101647,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2012,565.8555196730871,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2013,598.1340373593775,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2014,633.8349018609136,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2015,655.8610193109936,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2016,675.765273295918,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2017,697.9048310736569,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2018,720.8098548183889,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2019,740.1597525383278,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2020,751.1297971796463,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2021,763.7072483460155,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2022,777.7824528899088,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2023,793.1828908577896,Calibrated DSM
+Sub-Saharan Africa,Metal ores,2024,810.2139913227371,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1970,2307.459033079024,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1971,2512.300997150823,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1972,2723.7577801232546,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1973,2948.272088607172,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1974,3173.707017581645,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1975,3402.7652332021958,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1976,3628.930717809228,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1977,3879.9931467677716,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1978,4137.613919598811,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1979,4401.944275196186,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1980,4670.585279132205,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1981,4960.0048700325715,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1982,5255.042305719316,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1983,5554.800633024895,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1984,5843.969828652147,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1985,6126.782866581742,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1986,6415.398626606269,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1987,6706.938084175649,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1988,7007.776394271763,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1989,7298.022854119765,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1990,7592.626577575601,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1991,7886.670829957965,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1992,8173.242346331551,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1993,8466.675374095832,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1994,8762.362651076457,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1995,9102.254183942472,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1996,9457.268061313605,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1997,9820.536253280874,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1998,10245.085858126915,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,1999,10634.865941371456,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2000,11021.088567374489,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2001,11446.734484568406,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2002,11893.292896596204,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2003,12346.031062683887,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2004,12833.683234493263,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2005,13378.62255566996,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2006,13994.555028003762,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2007,14662.85432527632,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2008,15348.057936093814,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2009,15955.363815344683,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2010,16605.919182739402,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2011,17298.986163332873,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2012,18189.346643531077,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2013,19144.103891194238,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2014,20063.792327771025,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2015,21014.4621116539,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2016,21843.25037159193,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2017,22579.59050729121,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2018,23599.67203691443,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2019,24623.7971197342,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2020,25579.44798102999,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2021,26591.23087030387,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2022,27637.562144724063,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2023,28699.72386855274,Calibrated DSM
+Sub-Saharan Africa,Non-metallic minerals,2024,29810.960225252336,Calibrated DSM
+East Asia,Metal ores,1900,2.7178176367963567,MISO2
+East Asia,Metal ores,1901,3.4572979692991987,MISO2
+East Asia,Metal ores,1902,4.212044566751504,MISO2
+East Asia,Metal ores,1903,5.015980776720711,MISO2
+East Asia,Metal ores,1904,5.854552927295922,MISO2
+East Asia,Metal ores,1905,6.707584689615974,MISO2
+East Asia,Metal ores,1906,7.6206228377712035,MISO2
+East Asia,Metal ores,1907,8.565986867925172,MISO2
+East Asia,Metal ores,1908,9.495789808018166,MISO2
+East Asia,Metal ores,1909,10.473622938211715,MISO2
+East Asia,Metal ores,1910,11.544001228879454,MISO2
+East Asia,Metal ores,1911,12.628837949541811,MISO2
+East Asia,Metal ores,1912,13.860815329684895,MISO2
+East Asia,Metal ores,1913,15.186878676059187,MISO2
+East Asia,Metal ores,1914,16.597804007230387,MISO2
+East Asia,Metal ores,1915,18.136179725833742,MISO2
+East Asia,Metal ores,1916,19.707219400031143,MISO2
+East Asia,Metal ores,1917,21.30761107953268,MISO2
+East Asia,Metal ores,1918,23.010065299039983,MISO2
+East Asia,Metal ores,1919,24.79972911696591,MISO2
+East Asia,Metal ores,1920,26.567146751095596,MISO2
+East Asia,Metal ores,1921,28.386739445194927,MISO2
+East Asia,Metal ores,1922,30.29265391770809,MISO2
+East Asia,Metal ores,1923,32.24499071909008,MISO2
+East Asia,Metal ores,1924,34.313228835724296,MISO2
+East Asia,Metal ores,1925,36.55678751667867,MISO2
+East Asia,Metal ores,1926,39.028754167169495,MISO2
+East Asia,Metal ores,1927,41.6088552652124,MISO2
+East Asia,Metal ores,1928,44.44020222120205,MISO2
+East Asia,Metal ores,1929,47.30138870983475,MISO2
+East Asia,Metal ores,1930,50.387054210050124,MISO2
+East Asia,Metal ores,1931,53.308919098323216,MISO2
+East Asia,Metal ores,1932,56.49363907254258,MISO2
+East Asia,Metal ores,1933,60.209711744376186,MISO2
+East Asia,Metal ores,1934,64.40436934789433,MISO2
+East Asia,Metal ores,1935,69.20717970095843,MISO2
+East Asia,Metal ores,1936,74.59441242801822,MISO2
+East Asia,Metal ores,1937,80.62351160518001,MISO2
+East Asia,Metal ores,1938,87.2841240766744,MISO2
+East Asia,Metal ores,1939,94.27759377943033,MISO2
+East Asia,Metal ores,1940,101.44260161779602,MISO2
+East Asia,Metal ores,1941,108.90724488702386,MISO2
+East Asia,Metal ores,1942,116.41560680481557,MISO2
+East Asia,Metal ores,1943,123.84951350218472,MISO2
+East Asia,Metal ores,1944,130.32791133407682,MISO2
+East Asia,Metal ores,1945,133.6505441491531,MISO2
+East Asia,Metal ores,1946,136.25356811281546,MISO2
+East Asia,Metal ores,1947,139.46654637778758,MISO2
+East Asia,Metal ores,1948,142.6762496099347,MISO2
+East Asia,Metal ores,1949,146.86047691361594,MISO2
+East Asia,Metal ores,1950,152.40744642817845,MISO2
+East Asia,Metal ores,1951,159.2959858030559,MISO2
+East Asia,Metal ores,1952,167.04645389980107,MISO2
+East Asia,Metal ores,1953,176.1342058491635,MISO2
+East Asia,Metal ores,1954,186.13895919631392,MISO2
+East Asia,Metal ores,1955,197.58787754101485,MISO2
+East Asia,Metal ores,1956,211.44166238540987,MISO2
+East Asia,Metal ores,1957,227.61896894058182,MISO2
+East Asia,Metal ores,1958,250.43085351300124,MISO2
+East Asia,Metal ores,1959,284.4780780010316,MISO2
+East Asia,Metal ores,1960,327.8560258815723,MISO2
+East Asia,Metal ores,1961,363.9381567959066,MISO2
+East Asia,Metal ores,1962,395.8301578961567,MISO2
+East Asia,Metal ores,1963,429.13085961149403,MISO2
+East Asia,Metal ores,1964,470.0251870081293,MISO2
+East Asia,Metal ores,1965,511.1941267150133,MISO2
+East Asia,Metal ores,1966,561.7372950592884,MISO2
+East Asia,Metal ores,1967,595.1732583264205,MISO2
+East Asia,Metal ores,1968,646.1720679328553,MISO2
+East Asia,Metal ores,1969,735.3882970678696,MISO2
+East Asia,Metal ores,1970,845.4843768729527,MISO2
+East Asia,Metal ores,1971,941.2969517193309,MISO2
+East Asia,Metal ores,1972,1040.8551963616485,MISO2
+East Asia,Metal ores,1973,1159.9937259026187,MISO2
+East Asia,Metal ores,1974,1257.6875386452293,MISO2
+East Asia,Metal ores,1975,1348.1891313364883,MISO2
+East Asia,Metal ores,1976,1433.0175040472732,MISO2
+East Asia,Metal ores,1977,1519.8211578395624,MISO2
+East Asia,Metal ores,1978,1620.3651653538354,MISO2
+East Asia,Metal ores,1979,1728.7192494894527,MISO2
+East Asia,Metal ores,1980,1831.5577251083937,MISO2
+East Asia,Metal ores,1981,1917.7553102360669,MISO2
+East Asia,Metal ores,1982,2005.4085108826825,MISO2
+East Asia,Metal ores,1983,2098.339482669331,MISO2
+East Asia,Metal ores,1984,2197.5723337662,MISO2
+East Asia,Metal ores,1985,2314.901634380006,MISO2
+East Asia,Metal ores,1986,2429.582885893782,MISO2
+East Asia,Metal ores,1987,2539.993768380058,MISO2
+East Asia,Metal ores,1988,2660.239085481906,MISO2
+East Asia,Metal ores,1989,2790.6419955402,MISO2
+East Asia,Metal ores,1990,2927.144500448956,MISO2
+East Asia,Metal ores,1991,3068.978387588348,MISO2
+East Asia,Metal ores,1992,3206.8074897330766,MISO2
+East Asia,Metal ores,1993,3383.03141034905,MISO2
+East Asia,Metal ores,1994,3560.502567875283,MISO2
+East Asia,Metal ores,1995,3736.6209714643965,MISO2
+East Asia,Metal ores,1996,3922.390964442341,MISO2
+East Asia,Metal ores,1997,4108.8636444717595,MISO2
+East Asia,Metal ores,1998,4258.478024082261,MISO2
+East Asia,Metal ores,1999,4428.975754679627,MISO2
+East Asia,Metal ores,2000,4610.242160895662,MISO2
+East Asia,Metal ores,2001,4803.6324706773285,MISO2
+East Asia,Metal ores,2002,5030.735471377632,MISO2
+East Asia,Metal ores,2003,5300.5876478155005,MISO2
+East Asia,Metal ores,2004,5591.8434551125865,MISO2
+East Asia,Metal ores,2005,5940.390355266471,MISO2
+East Asia,Metal ores,2006,6308.629308259344,MISO2
+East Asia,Metal ores,2007,6727.638278910515,MISO2
+East Asia,Metal ores,2008,7163.149852348574,MISO2
+East Asia,Metal ores,2009,7662.4038554645795,MISO2
+East Asia,Metal ores,2010,8214.666365069756,MISO2
+East Asia,Metal ores,2011,8807.302089647126,MISO2
+East Asia,Metal ores,2012,9420.589175712119,MISO2
+East Asia,Metal ores,2013,10098.901248053942,MISO2
+East Asia,Metal ores,2014,10766.794861690589,MISO2
+East Asia,Metal ores,2015,11386.970789753661,MISO2
+East Asia,Metal ores,2016,12024.082880700507,MISO2
+East Asia,Non-metallic minerals,1900,8384.887693462815,MISO2
+East Asia,Non-metallic minerals,1901,8443.672926678793,MISO2
+East Asia,Non-metallic minerals,1902,8502.48478196153,MISO2
+East Asia,Non-metallic minerals,1903,8561.490665463796,MISO2
+East Asia,Non-metallic minerals,1904,8621.272718082268,MISO2
+East Asia,Non-metallic minerals,1905,8680.62962575121,MISO2
+East Asia,Non-metallic minerals,1906,8741.1470667217,MISO2
+East Asia,Non-metallic minerals,1907,8802.409813078375,MISO2
+East Asia,Non-metallic minerals,1908,8864.011844831313,MISO2
+East Asia,Non-metallic minerals,1909,8926.12447844414,MISO2
+East Asia,Non-metallic minerals,1910,8988.754124971925,MISO2
+East Asia,Non-metallic minerals,1911,9052.776759964916,MISO2
+East Asia,Non-metallic minerals,1912,9118.0306758248,MISO2
+East Asia,Non-metallic minerals,1913,9186.354434038964,MISO2
+East Asia,Non-metallic minerals,1914,9256.979950055334,MISO2
+East Asia,Non-metallic minerals,1915,9329.619151997276,MISO2
+East Asia,Non-metallic minerals,1916,9404.033594178096,MISO2
+East Asia,Non-metallic minerals,1917,9479.912974122668,MISO2
+East Asia,Non-metallic minerals,1918,9556.076844571151,MISO2
+East Asia,Non-metallic minerals,1919,9634.029850980056,MISO2
+East Asia,Non-metallic minerals,1920,9714.487500846464,MISO2
+East Asia,Non-metallic minerals,1921,9795.906349055356,MISO2
+East Asia,Non-metallic minerals,1922,9881.26834848728,MISO2
+East Asia,Non-metallic minerals,1923,9970.080897095684,MISO2
+East Asia,Non-metallic minerals,1924,10058.895006723447,MISO2
+East Asia,Non-metallic minerals,1925,10151.552665651809,MISO2
+East Asia,Non-metallic minerals,1926,10249.364272460725,MISO2
+East Asia,Non-metallic minerals,1927,10350.380471838718,MISO2
+East Asia,Non-metallic minerals,1928,10455.4885181661,MISO2
+East Asia,Non-metallic minerals,1929,10565.623998045761,MISO2
+East Asia,Non-metallic minerals,1930,10673.351892062423,MISO2
+East Asia,Non-metallic minerals,1931,10779.448656912562,MISO2
+East Asia,Non-metallic minerals,1932,10886.013389966693,MISO2
+East Asia,Non-metallic minerals,1933,10995.570238131224,MISO2
+East Asia,Non-metallic minerals,1934,11108.632789645117,MISO2
+East Asia,Non-metallic minerals,1935,11231.531843118204,MISO2
+East Asia,Non-metallic minerals,1936,11355.625376801214,MISO2
+East Asia,Non-metallic minerals,1937,11482.70725090143,MISO2
+East Asia,Non-metallic minerals,1938,11609.189228324014,MISO2
+East Asia,Non-metallic minerals,1939,11729.948760140962,MISO2
+East Asia,Non-metallic minerals,1940,11844.810725583287,MISO2
+East Asia,Non-metallic minerals,1941,11953.100872636905,MISO2
+East Asia,Non-metallic minerals,1942,12053.39184517359,MISO2
+East Asia,Non-metallic minerals,1943,12146.986432989921,MISO2
+East Asia,Non-metallic minerals,1944,12234.878044753506,MISO2
+East Asia,Non-metallic minerals,1945,12311.304831713918,MISO2
+East Asia,Non-metallic minerals,1946,12381.831036799216,MISO2
+East Asia,Non-metallic minerals,1947,12448.098312490343,MISO2
+East Asia,Non-metallic minerals,1948,12521.480109530094,MISO2
+East Asia,Non-metallic minerals,1949,12606.322748916615,MISO2
+East Asia,Non-metallic minerals,1950,12706.679026623968,MISO2
+East Asia,Non-metallic minerals,1951,12833.695044462518,MISO2
+East Asia,Non-metallic minerals,1952,12974.729663574044,MISO2
+East Asia,Non-metallic minerals,1953,13143.452828997744,MISO2
+East Asia,Non-metallic minerals,1954,13341.437826765483,MISO2
+East Asia,Non-metallic minerals,1955,13546.018192389622,MISO2
+East Asia,Non-metallic minerals,1956,13785.219877914025,MISO2
+East Asia,Non-metallic minerals,1957,14056.92320307436,MISO2
+East Asia,Non-metallic minerals,1958,14366.373932075317,MISO2
+East Asia,Non-metallic minerals,1959,14742.597237934715,MISO2
+East Asia,Non-metallic minerals,1960,15158.583608444469,MISO2
+East Asia,Non-metallic minerals,1961,15596.989342066307,MISO2
+East Asia,Non-metallic minerals,1962,16098.340554671568,MISO2
+East Asia,Non-metallic minerals,1963,16651.347449782417,MISO2
+East Asia,Non-metallic minerals,1964,17284.01472473811,MISO2
+East Asia,Non-metallic minerals,1965,17984.992632149642,MISO2
+East Asia,Non-metallic minerals,1966,18744.518911509866,MISO2
+East Asia,Non-metallic minerals,1967,19600.887461244223,MISO2
+East Asia,Non-metallic minerals,1968,20594.501746000133,MISO2
+East Asia,Non-metallic minerals,1969,21688.091332111027,MISO2
+East Asia,Non-metallic minerals,1970,22954.186508905637,MISO2
+East Asia,Non-metallic minerals,1971,24362.769511498223,MISO2
+East Asia,Non-metallic minerals,1972,25928.029060184355,MISO2
+East Asia,Non-metallic minerals,1973,27694.632526803503,MISO2
+East Asia,Non-metallic minerals,1974,29391.203025207065,MISO2
+East Asia,Non-metallic minerals,1975,31109.46688938559,MISO2
+East Asia,Non-metallic minerals,1976,32944.51587168362,MISO2
+East Asia,Non-metallic minerals,1977,34965.14928451494,MISO2
+East Asia,Non-metallic minerals,1978,37200.3582597574,MISO2
+East Asia,Non-metallic minerals,1979,39579.29918441451,MISO2
+East Asia,Non-metallic minerals,1980,42085.83668347827,MISO2
+East Asia,Non-metallic minerals,1981,44581.65108768037,MISO2
+East Asia,Non-metallic minerals,1982,47207.92651029409,MISO2
+East Asia,Non-metallic minerals,1983,50008.27819556883,MISO2
+East Asia,Non-metallic minerals,1984,53056.08184750109,MISO2
+East Asia,Non-metallic minerals,1985,56349.00131720845,MISO2
+East Asia,Non-metallic minerals,1986,60103.399448523065,MISO2
+East Asia,Non-metallic minerals,1987,64166.353093318015,MISO2
+East Asia,Non-metallic minerals,1988,68737.01667841987,MISO2
+East Asia,Non-metallic minerals,1989,73402.59508850664,MISO2
+East Asia,Non-metallic minerals,1990,78110.54328484349,MISO2
+East Asia,Non-metallic minerals,1991,83172.25771064917,MISO2
+East Asia,Non-metallic minerals,1992,88998.40196957349,MISO2
+East Asia,Non-metallic minerals,1993,95556.01624452227,MISO2
+East Asia,Non-metallic minerals,1994,102948.79686208657,MISO2
+East Asia,Non-metallic minerals,1995,110939.10814422811,MISO2
+East Asia,Non-metallic minerals,1996,118979.35686706117,MISO2
+East Asia,Non-metallic minerals,1997,127109.96324960506,MISO2
+East Asia,Non-metallic minerals,1998,135237.87946307726,MISO2
+East Asia,Non-metallic minerals,1999,143385.09101449483,MISO2
+East Asia,Non-metallic minerals,2000,151692.7384571574,MISO2
+East Asia,Non-metallic minerals,2001,160099.3727526955,MISO2
+East Asia,Non-metallic minerals,2002,169023.69471700027,MISO2
+East Asia,Non-metallic minerals,2003,178838.11158508123,MISO2
+East Asia,Non-metallic minerals,2004,190069.10861869573,MISO2
+East Asia,Non-metallic minerals,2005,202014.5800505605,MISO2
+East Asia,Non-metallic minerals,2006,215265.32639911887,MISO2
+East Asia,Non-metallic minerals,2007,229174.35711977768,MISO2
+East Asia,Non-metallic minerals,2008,243228.5593212807,MISO2
+East Asia,Non-metallic minerals,2009,259235.32081833284,MISO2
+East Asia,Non-metallic minerals,2010,277345.91604216665,MISO2
+East Asia,Non-metallic minerals,2011,296769.0767036425,MISO2
+East Asia,Non-metallic minerals,2012,316736.846811993,MISO2
+East Asia,Non-metallic minerals,2013,338501.0502215306,MISO2
+East Asia,Non-metallic minerals,2014,361297.43442249874,MISO2
+East Asia,Non-metallic minerals,2015,383362.4953945946,MISO2
+East Asia,Non-metallic minerals,2016,404944.97230525524,MISO2
+Europe & Russia,Metal ores,1900,410.00547529615784,MISO2
+Europe & Russia,Metal ores,1901,425.71734281287615,MISO2
+Europe & Russia,Metal ores,1902,443.4361758254779,MISO2
+Europe & Russia,Metal ores,1903,463.10566605113206,MISO2
+Europe & Russia,Metal ores,1904,483.0528325766049,MISO2
+Europe & Russia,Metal ores,1905,504.7721103484785,MISO2
+Europe & Russia,Metal ores,1906,528.5514295303453,MISO2
+Europe & Russia,Metal ores,1907,553.5128753694252,MISO2
+Europe & Russia,Metal ores,1908,576.192450256176,MISO2
+Europe & Russia,Metal ores,1909,600.901956588686,MISO2
+Europe & Russia,Metal ores,1910,628.8738316991883,MISO2
+Europe & Russia,Metal ores,1911,658.4464606053731,MISO2
+Europe & Russia,Metal ores,1912,691.4422569759586,MISO2
+Europe & Russia,Metal ores,1913,731.1015135258784,MISO2
+Europe & Russia,Metal ores,1914,758.2567400258539,MISO2
+Europe & Russia,Metal ores,1915,780.8513821728216,MISO2
+Europe & Russia,Metal ores,1916,806.4945475169453,MISO2
+Europe & Russia,Metal ores,1917,830.1066813570304,MISO2
+Europe & Russia,Metal ores,1918,850.6133492988374,MISO2
+Europe & Russia,Metal ores,1919,861.9188334875143,MISO2
+Europe & Russia,Metal ores,1920,874.8841552841724,MISO2
+Europe & Russia,Metal ores,1921,882.6080141867137,MISO2
+Europe & Russia,Metal ores,1922,897.054612629567,MISO2
+Europe & Russia,Metal ores,1923,909.6341908256738,MISO2
+Europe & Russia,Metal ores,1924,928.7475748140326,MISO2
+Europe & Russia,Metal ores,1925,950.2050927937735,MISO2
+Europe & Russia,Metal ores,1926,970.1905923350644,MISO2
+Europe & Russia,Metal ores,1927,1001.3101516556067,MISO2
+Europe & Russia,Metal ores,1928,1032.1836078899323,MISO2
+Europe & Russia,Metal ores,1929,1067.4370974973388,MISO2
+Europe & Russia,Metal ores,1930,1093.91514625671,MISO2
+Europe & Russia,Metal ores,1931,1111.7223246733836,MISO2
+Europe & Russia,Metal ores,1932,1123.926088719692,MISO2
+Europe & Russia,Metal ores,1933,1141.8668120088669,MISO2
+Europe & Russia,Metal ores,1934,1168.8379466857434,MISO2
+Europe & Russia,Metal ores,1935,1202.984739260807,MISO2
+Europe & Russia,Metal ores,1936,1245.22982867763,MISO2
+Europe & Russia,Metal ores,1937,1292.9181056103657,MISO2
+Europe & Russia,Metal ores,1938,1336.4031035510227,MISO2
+Europe & Russia,Metal ores,1939,1384.4847899746997,MISO2
+Europe & Russia,Metal ores,1940,1421.9624439635845,MISO2
+Europe & Russia,Metal ores,1941,1456.2601562757109,MISO2
+Europe & Russia,Metal ores,1942,1485.917472980365,MISO2
+Europe & Russia,Metal ores,1943,1521.3888542212999,MISO2
+Europe & Russia,Metal ores,1944,1551.0037715147673,MISO2
+Europe & Russia,Metal ores,1945,1576.2883415821575,MISO2
+Europe & Russia,Metal ores,1946,1591.5348839796739,MISO2
+Europe & Russia,Metal ores,1947,1610.7865599854558,MISO2
+Europe & Russia,Metal ores,1948,1641.8701081494655,MISO2
+Europe & Russia,Metal ores,1949,1682.2095964350258,MISO2
+Europe & Russia,Metal ores,1950,1728.8953940940207,MISO2
+Europe & Russia,Metal ores,1951,1783.6231931782993,MISO2
+Europe & Russia,Metal ores,1952,1845.3817335753545,MISO2
+Europe & Russia,Metal ores,1953,1909.332537516448,MISO2
+Europe & Russia,Metal ores,1954,1979.8117192630061,MISO2
+Europe & Russia,Metal ores,1955,2062.640038181875,MISO2
+Europe & Russia,Metal ores,1956,2152.450631594456,MISO2
+Europe & Russia,Metal ores,1957,2247.5183182042256,MISO2
+Europe & Russia,Metal ores,1958,2343.4922981872264,MISO2
+Europe & Russia,Metal ores,1959,2449.03405363084,MISO2
+Europe & Russia,Metal ores,1960,2571.472998913319,MISO2
+Europe & Russia,Metal ores,1961,2695.9487218168615,MISO2
+Europe & Russia,Metal ores,1962,2821.0164947676208,MISO2
+Europe & Russia,Metal ores,1963,2951.552763638572,MISO2
+Europe & Russia,Metal ores,1964,3097.521194461501,MISO2
+Europe & Russia,Metal ores,1965,3248.2465631579234,MISO2
+Europe & Russia,Metal ores,1966,3400.84264450587,MISO2
+Europe & Russia,Metal ores,1967,3574.2813095179367,MISO2
+Europe & Russia,Metal ores,1968,3749.942264939137,MISO2
+Europe & Russia,Metal ores,1969,3936.834067995096,MISO2
+Europe & Russia,Metal ores,1970,4131.317009177382,MISO2
+Europe & Russia,Metal ores,1971,4315.362383042058,MISO2
+Europe & Russia,Metal ores,1972,4514.802883945611,MISO2
+Europe & Russia,Metal ores,1973,4727.515002719073,MISO2
+Europe & Russia,Metal ores,1974,4945.6440259506035,MISO2
+Europe & Russia,Metal ores,1975,5140.76425345397,MISO2
+Europe & Russia,Metal ores,1976,5350.150547007832,MISO2
+Europe & Russia,Metal ores,1977,5543.329391400302,MISO2
+Europe & Russia,Metal ores,1978,5736.4645356191995,MISO2
+Europe & Russia,Metal ores,1979,5936.242781679583,MISO2
+Europe & Russia,Metal ores,1980,6126.390263529828,MISO2
+Europe & Russia,Metal ores,1981,6295.951350956304,MISO2
+Europe & Russia,Metal ores,1982,6453.671289382482,MISO2
+Europe & Russia,Metal ores,1983,6608.583572394469,MISO2
+Europe & Russia,Metal ores,1984,6767.397802139484,MISO2
+Europe & Russia,Metal ores,1985,6922.051619271433,MISO2
+Europe & Russia,Metal ores,1986,7080.692423603366,MISO2
+Europe & Russia,Metal ores,1987,7237.1276486437255,MISO2
+Europe & Russia,Metal ores,1988,7405.105782202084,MISO2
+Europe & Russia,Metal ores,1989,7568.0058810785285,MISO2
+Europe & Russia,Metal ores,1990,7714.820815410558,MISO2
+Europe & Russia,Metal ores,1991,7826.051457797987,MISO2
+Europe & Russia,Metal ores,1992,7915.307767920372,MISO2
+Europe & Russia,Metal ores,1993,7964.969935478338,MISO2
+Europe & Russia,Metal ores,1994,8003.28368351053,MISO2
+Europe & Russia,Metal ores,1995,8052.118465619424,MISO2
+Europe & Russia,Metal ores,1996,8084.478037183105,MISO2
+Europe & Russia,Metal ores,1997,8124.822043922972,MISO2
+Europe & Russia,Metal ores,1998,8163.521443726999,MISO2
+Europe & Russia,Metal ores,1999,8201.873419669495,MISO2
+Europe & Russia,Metal ores,2000,8250.182954685142,MISO2
+Europe & Russia,Metal ores,2001,8292.151407911822,MISO2
+Europe & Russia,Metal ores,2002,8325.954227353894,MISO2
+Europe & Russia,Metal ores,2003,8368.269315830988,MISO2
+Europe & Russia,Metal ores,2004,8427.032261747348,MISO2
+Europe & Russia,Metal ores,2005,8486.742920457922,MISO2
+Europe & Russia,Metal ores,2006,8577.69519924608,MISO2
+Europe & Russia,Metal ores,2007,8691.171522442171,MISO2
+Europe & Russia,Metal ores,2008,8776.524198391959,MISO2
+Europe & Russia,Metal ores,2009,8781.363440050887,MISO2
+Europe & Russia,Metal ores,2010,8829.720715074589,MISO2
+Europe & Russia,Metal ores,2011,8889.984044389272,MISO2
+Europe & Russia,Metal ores,2012,8925.657171929672,MISO2
+Europe & Russia,Metal ores,2013,8958.467140612258,MISO2
+Europe & Russia,Metal ores,2014,9003.127939509905,MISO2
+Europe & Russia,Metal ores,2015,9048.305312623805,MISO2
+Europe & Russia,Metal ores,2016,9109.591261432892,MISO2
+Europe & Russia,Non-metallic minerals,1900,11525.09506654932,MISO2
+Europe & Russia,Non-metallic minerals,1901,11797.26791061912,MISO2
+Europe & Russia,Non-metallic minerals,1902,12072.484623457372,MISO2
+Europe & Russia,Non-metallic minerals,1903,12348.895583542677,MISO2
+Europe & Russia,Non-metallic minerals,1904,12629.03882963749,MISO2
+Europe & Russia,Non-metallic minerals,1905,12900.624363088415,MISO2
+Europe & Russia,Non-metallic minerals,1906,13179.398148519254,MISO2
+Europe & Russia,Non-metallic minerals,1907,13463.076714380777,MISO2
+Europe & Russia,Non-metallic minerals,1908,13748.392361722748,MISO2
+Europe & Russia,Non-metallic minerals,1909,14039.580143599109,MISO2
+Europe & Russia,Non-metallic minerals,1910,14336.070996595738,MISO2
+Europe & Russia,Non-metallic minerals,1911,14632.657604082988,MISO2
+Europe & Russia,Non-metallic minerals,1912,14932.619420636865,MISO2
+Europe & Russia,Non-metallic minerals,1913,15237.414205862728,MISO2
+Europe & Russia,Non-metallic minerals,1914,15529.068977663563,MISO2
+Europe & Russia,Non-metallic minerals,1915,15808.982116859748,MISO2
+Europe & Russia,Non-metallic minerals,1916,16079.497714892905,MISO2
+Europe & Russia,Non-metallic minerals,1917,16333.559163390957,MISO2
+Europe & Russia,Non-metallic minerals,1918,16556.939962036457,MISO2
+Europe & Russia,Non-metallic minerals,1919,16769.889604287913,MISO2
+Europe & Russia,Non-metallic minerals,1920,16970.964347353343,MISO2
+Europe & Russia,Non-metallic minerals,1921,17191.823664614203,MISO2
+Europe & Russia,Non-metallic minerals,1922,17436.6222241484,MISO2
+Europe & Russia,Non-metallic minerals,1923,17686.6192790034,MISO2
+Europe & Russia,Non-metallic minerals,1924,17965.490986146637,MISO2
+Europe & Russia,Non-metallic minerals,1925,18278.73452370741,MISO2
+Europe & Russia,Non-metallic minerals,1926,18613.638887384663,MISO2
+Europe & Russia,Non-metallic minerals,1927,18978.421329767007,MISO2
+Europe & Russia,Non-metallic minerals,1928,19362.65872504768,MISO2
+Europe & Russia,Non-metallic minerals,1929,19782.640962081652,MISO2
+Europe & Russia,Non-metallic minerals,1930,20210.773558586752,MISO2
+Europe & Russia,Non-metallic minerals,1931,20632.851982368178,MISO2
+Europe & Russia,Non-metallic minerals,1932,21032.55379731609,MISO2
+Europe & Russia,Non-metallic minerals,1933,21440.370893313222,MISO2
+Europe & Russia,Non-metallic minerals,1934,21898.89923021404,MISO2
+Europe & Russia,Non-metallic minerals,1935,22387.620602857663,MISO2
+Europe & Russia,Non-metallic minerals,1936,22907.243359192576,MISO2
+Europe & Russia,Non-metallic minerals,1937,23463.292367041937,MISO2
+Europe & Russia,Non-metallic minerals,1938,24058.527990774455,MISO2
+Europe & Russia,Non-metallic minerals,1939,24644.2225661674,MISO2
+Europe & Russia,Non-metallic minerals,1940,25222.278376868788,MISO2
+Europe & Russia,Non-metallic minerals,1941,25796.855157841863,MISO2
+Europe & Russia,Non-metallic minerals,1942,26401.22780698047,MISO2
+Europe & Russia,Non-metallic minerals,1943,27008.2901333548,MISO2
+Europe & Russia,Non-metallic minerals,1944,27606.0878828969,MISO2
+Europe & Russia,Non-metallic minerals,1945,28090.936159893776,MISO2
+Europe & Russia,Non-metallic minerals,1946,28556.733365248896,MISO2
+Europe & Russia,Non-metallic minerals,1947,29016.879531934872,MISO2
+Europe & Russia,Non-metallic minerals,1948,29563.706732913943,MISO2
+Europe & Russia,Non-metallic minerals,1949,30190.241729744514,MISO2
+Europe & Russia,Non-metallic minerals,1950,30895.10806445186,MISO2
+Europe & Russia,Non-metallic minerals,1951,31692.90759323452,MISO2
+Europe & Russia,Non-metallic minerals,1952,32553.41359322981,MISO2
+Europe & Russia,Non-metallic minerals,1953,33513.428600512256,MISO2
+Europe & Russia,Non-metallic minerals,1954,34590.46532982153,MISO2
+Europe & Russia,Non-metallic minerals,1955,35815.933129527286,MISO2
+Europe & Russia,Non-metallic minerals,1956,37174.86672912564,MISO2
+Europe & Russia,Non-metallic minerals,1957,38665.79561254403,MISO2
+Europe & Russia,Non-metallic minerals,1958,40283.400345733055,MISO2
+Europe & Russia,Non-metallic minerals,1959,42130.18813810387,MISO2
+Europe & Russia,Non-metallic minerals,1960,44200.70099060584,MISO2
+Europe & Russia,Non-metallic minerals,1961,46499.08967778578,MISO2
+Europe & Russia,Non-metallic minerals,1962,49001.96909468713,MISO2
+Europe & Russia,Non-metallic minerals,1963,51718.519899339735,MISO2
+Europe & Russia,Non-metallic minerals,1964,54774.62020923772,MISO2
+Europe & Russia,Non-metallic minerals,1965,58011.64237531753,MISO2
+Europe & Russia,Non-metallic minerals,1966,61461.678254317296,MISO2
+Europe & Russia,Non-metallic minerals,1967,65187.63678224427,MISO2
+Europe & Russia,Non-metallic minerals,1968,69164.77679847613,MISO2
+Europe & Russia,Non-metallic minerals,1969,73355.00332583206,MISO2
+Europe & Russia,Non-metallic minerals,1970,77873.43688788291,MISO2
+Europe & Russia,Non-metallic minerals,1971,82702.20354022612,MISO2
+Europe & Russia,Non-metallic minerals,1972,87784.2782254739,MISO2
+Europe & Russia,Non-metallic minerals,1973,93125.01928531438,MISO2
+Europe & Russia,Non-metallic minerals,1974,98327.54464345159,MISO2
+Europe & Russia,Non-metallic minerals,1975,103594.65451857694,MISO2
+Europe & Russia,Non-metallic minerals,1976,108834.10048711736,MISO2
+Europe & Russia,Non-metallic minerals,1977,114173.04989970071,MISO2
+Europe & Russia,Non-metallic minerals,1978,119840.21274259019,MISO2
+Europe & Russia,Non-metallic minerals,1979,125630.20353166589,MISO2
+Europe & Russia,Non-metallic minerals,1980,131527.62520725,MISO2
+Europe & Russia,Non-metallic minerals,1981,136877.40878774461,MISO2
+Europe & Russia,Non-metallic minerals,1982,141821.73670677663,MISO2
+Europe & Russia,Non-metallic minerals,1983,146602.34042261582,MISO2
+Europe & Russia,Non-metallic minerals,1984,151189.2548696419,MISO2
+Europe & Russia,Non-metallic minerals,1985,155538.8721350726,MISO2
+Europe & Russia,Non-metallic minerals,1986,159991.2902611719,MISO2
+Europe & Russia,Non-metallic minerals,1987,164636.422270821,MISO2
+Europe & Russia,Non-metallic minerals,1988,169573.97049998463,MISO2
+Europe & Russia,Non-metallic minerals,1989,174609.91565078104,MISO2
+Europe & Russia,Non-metallic minerals,1990,179526.70853336793,MISO2
+Europe & Russia,Non-metallic minerals,1991,184173.1666618207,MISO2
+Europe & Russia,Non-metallic minerals,1992,188045.8482567974,MISO2
+Europe & Russia,Non-metallic minerals,1993,191545.32708362222,MISO2
+Europe & Russia,Non-metallic minerals,1994,194889.54690318616,MISO2
+Europe & Russia,Non-metallic minerals,1995,198185.0009590597,MISO2
+Europe & Russia,Non-metallic minerals,1996,201229.94204832235,MISO2
+Europe & Russia,Non-metallic minerals,1997,204304.01803219382,MISO2
+Europe & Russia,Non-metallic minerals,1998,207566.0960206331,MISO2
+Europe & Russia,Non-metallic minerals,1999,210901.83055642544,MISO2
+Europe & Russia,Non-metallic minerals,2000,214268.07102674886,MISO2
+Europe & Russia,Non-metallic minerals,2001,217546.62655033506,MISO2
+Europe & Russia,Non-metallic minerals,2002,220831.61558063512,MISO2
+Europe & Russia,Non-metallic minerals,2003,224179.3341634321,MISO2
+Europe & Russia,Non-metallic minerals,2004,227641.73558924868,MISO2
+Europe & Russia,Non-metallic minerals,2005,231236.73103069037,MISO2
+Europe & Russia,Non-metallic minerals,2006,235077.98415254487,MISO2
+Europe & Russia,Non-metallic minerals,2007,239055.84243251753,MISO2
+Europe & Russia,Non-metallic minerals,2008,242731.52290650926,MISO2
+Europe & Russia,Non-metallic minerals,2009,245603.6129126052,MISO2
+Europe & Russia,Non-metallic minerals,2010,248479.68157410066,MISO2
+Europe & Russia,Non-metallic minerals,2011,251475.47325141254,MISO2
+Europe & Russia,Non-metallic minerals,2012,254195.51265578042,MISO2
+Europe & Russia,Non-metallic minerals,2013,256883.3242523072,MISO2
+Europe & Russia,Non-metallic minerals,2014,259445.4104278225,MISO2
+Europe & Russia,Non-metallic minerals,2015,262068.31173919392,MISO2
+Europe & Russia,Non-metallic minerals,2016,264653.2436858717,MISO2
+Latin America,Metal ores,1900,2.863562743814502,MISO2
+Latin America,Metal ores,1901,3.6617304531080976,MISO2
+Latin America,Metal ores,1902,4.504557581486507,MISO2
+Latin America,Metal ores,1903,5.395248809361603,MISO2
+Latin America,Metal ores,1904,6.31316415417589,MISO2
+Latin America,Metal ores,1905,7.305687788533725,MISO2
+Latin America,Metal ores,1906,8.370483123261145,MISO2
+Latin America,Metal ores,1907,9.460323816264866,MISO2
+Latin America,Metal ores,1908,10.53246702789785,MISO2
+Latin America,Metal ores,1909,11.681630682659208,MISO2
+Latin America,Metal ores,1910,12.874810746217914,MISO2
+Latin America,Metal ores,1911,14.05789975035387,MISO2
+Latin America,Metal ores,1912,15.308388064749314,MISO2
+Latin America,Metal ores,1913,16.595201622443664,MISO2
+Latin America,Metal ores,1914,17.714384620291817,MISO2
+Latin America,Metal ores,1915,18.641759476415885,MISO2
+Latin America,Metal ores,1916,19.717278578172884,MISO2
+Latin America,Metal ores,1917,20.77970413773876,MISO2
+Latin America,Metal ores,1918,21.80484349220684,MISO2
+Latin America,Metal ores,1919,22.86107073531288,MISO2
+Latin America,Metal ores,1920,24.042616106402726,MISO2
+Latin America,Metal ores,1921,24.991819714277597,MISO2
+Latin America,Metal ores,1922,26.120607448961167,MISO2
+Latin America,Metal ores,1923,27.342423911407,MISO2
+Latin America,Metal ores,1924,28.624358818572667,MISO2
+Latin America,Metal ores,1925,30.091885868463596,MISO2
+Latin America,Metal ores,1926,31.614442521757336,MISO2
+Latin America,Metal ores,1927,33.20125592807283,MISO2
+Latin America,Metal ores,1928,34.901598931486006,MISO2
+Latin America,Metal ores,1929,36.715417026854716,MISO2
+Latin America,Metal ores,1930,38.38197260662829,MISO2
+Latin America,Metal ores,1931,39.86901938138375,MISO2
+Latin America,Metal ores,1932,41.19528862818633,MISO2
+Latin America,Metal ores,1933,42.49005600630431,MISO2
+Latin America,Metal ores,1934,43.832845288861016,MISO2
+Latin America,Metal ores,1935,45.19953654719707,MISO2
+Latin America,Metal ores,1936,46.671979043505516,MISO2
+Latin America,Metal ores,1937,48.40947874780098,MISO2
+Latin America,Metal ores,1938,50.02774400722983,MISO2
+Latin America,Metal ores,1939,51.707746163488544,MISO2
+Latin America,Metal ores,1940,53.358380718682135,MISO2
+Latin America,Metal ores,1941,55.129634481275254,MISO2
+Latin America,Metal ores,1942,57.017457957022124,MISO2
+Latin America,Metal ores,1943,59.00554679196514,MISO2
+Latin America,Metal ores,1944,60.993536016589246,MISO2
+Latin America,Metal ores,1945,63.06369299383379,MISO2
+Latin America,Metal ores,1946,65.2023182604588,MISO2
+Latin America,Metal ores,1947,67.52774750187977,MISO2
+Latin America,Metal ores,1948,69.95701561102874,MISO2
+Latin America,Metal ores,1949,72.52259799438565,MISO2
+Latin America,Metal ores,1950,75.09008625720644,MISO2
+Latin America,Metal ores,1951,78.00735598058633,MISO2
+Latin America,Metal ores,1952,81.08459862219367,MISO2
+Latin America,Metal ores,1953,84.35797932634047,MISO2
+Latin America,Metal ores,1954,88.03528639554908,MISO2
+Latin America,Metal ores,1955,92.02044660196225,MISO2
+Latin America,Metal ores,1956,96.50397983307407,MISO2
+Latin America,Metal ores,1957,101.52609353684582,MISO2
+Latin America,Metal ores,1958,106.54831326831642,MISO2
+Latin America,Metal ores,1959,112.30542015015757,MISO2
+Latin America,Metal ores,1960,119.14456271332344,MISO2
+Latin America,Metal ores,1961,126.51104878191389,MISO2
+Latin America,Metal ores,1962,134.46722478659353,MISO2
+Latin America,Metal ores,1963,142.66755964180874,MISO2
+Latin America,Metal ores,1964,152.07738403043905,MISO2
+Latin America,Metal ores,1965,162.0102985626437,MISO2
+Latin America,Metal ores,1966,172.46895877995036,MISO2
+Latin America,Metal ores,1967,183.1090916242005,MISO2
+Latin America,Metal ores,1968,195.43339505774438,MISO2
+Latin America,Metal ores,1969,209.43310857757913,MISO2
+Latin America,Metal ores,1970,223.82349172013753,MISO2
+Latin America,Metal ores,1971,239.52040366803544,MISO2
+Latin America,Metal ores,1972,256.0659839057439,MISO2
+Latin America,Metal ores,1973,274.693579482665,MISO2
+Latin America,Metal ores,1974,297.9368337882648,MISO2
+Latin America,Metal ores,1975,320.4341433822523,MISO2
+Latin America,Metal ores,1976,341.3797599404437,MISO2
+Latin America,Metal ores,1977,365.8697337573583,MISO2
+Latin America,Metal ores,1978,390.8092878399138,MISO2
+Latin America,Metal ores,1979,418.50792553889,MISO2
+Latin America,Metal ores,1980,449.59415391593063,MISO2
+Latin America,Metal ores,1981,478.58756785677286,MISO2
+Latin America,Metal ores,1982,501.65522003675267,MISO2
+Latin America,Metal ores,1983,519.2351478725626,MISO2
+Latin America,Metal ores,1984,542.2541957213919,MISO2
+Latin America,Metal ores,1985,569.8322250263191,MISO2
+Latin America,Metal ores,1986,596.9989604612866,MISO2
+Latin America,Metal ores,1987,623.3730392762019,MISO2
+Latin America,Metal ores,1988,646.2552642615891,MISO2
+Latin America,Metal ores,1989,669.4758753347245,MISO2
+Latin America,Metal ores,1990,690.4207824974624,MISO2
+Latin America,Metal ores,1991,713.5155417935316,MISO2
+Latin America,Metal ores,1992,740.5032221679548,MISO2
+Latin America,Metal ores,1993,765.8199418441473,MISO2
+Latin America,Metal ores,1994,795.6476269455748,MISO2
+Latin America,Metal ores,1995,822.9840038322092,MISO2
+Latin America,Metal ores,1996,874.7163254079203,MISO2
+Latin America,Metal ores,1997,922.9779646986323,MISO2
+Latin America,Metal ores,1998,969.4086022554532,MISO2
+Latin America,Metal ores,1999,1012.7434245319325,MISO2
+Latin America,Metal ores,2000,1052.8798696216998,MISO2
+Latin America,Metal ores,2001,1097.7936503580127,MISO2
+Latin America,Metal ores,2002,1141.114759507529,MISO2
+Latin America,Metal ores,2003,1181.6229007875327,MISO2
+Latin America,Metal ores,2004,1223.9386495214817,MISO2
+Latin America,Metal ores,2005,1271.0206018401577,MISO2
+Latin America,Metal ores,2006,1321.517548336941,MISO2
+Latin America,Metal ores,2007,1374.4536692889412,MISO2
+Latin America,Metal ores,2008,1430.6768393924085,MISO2
+Latin America,Metal ores,2009,1465.7793779892368,MISO2
+Latin America,Metal ores,2010,1517.8717969284476,MISO2
+Latin America,Metal ores,2011,1576.6968553747404,MISO2
+Latin America,Metal ores,2012,1636.8230305148063,MISO2
+Latin America,Metal ores,2013,1696.1966664454656,MISO2
+Latin America,Metal ores,2014,1750.3448670639616,MISO2
+Latin America,Metal ores,2015,1799.6583698729396,MISO2
+Latin America,Metal ores,2016,1848.1100220926692,MISO2
+Latin America,Non-metallic minerals,1900,213.2782312023879,MISO2
+Latin America,Non-metallic minerals,1901,227.25302402661785,MISO2
+Latin America,Non-metallic minerals,1902,241.4274324485583,MISO2
+Latin America,Non-metallic minerals,1903,256.201626119105,MISO2
+Latin America,Non-metallic minerals,1904,271.4820388636745,MISO2
+Latin America,Non-metallic minerals,1905,287.2962129961891,MISO2
+Latin America,Non-metallic minerals,1906,303.8404188976599,MISO2
+Latin America,Non-metallic minerals,1907,320.7591471690351,MISO2
+Latin America,Non-metallic minerals,1908,337.86030467811827,MISO2
+Latin America,Non-metallic minerals,1909,355.56050896051516,MISO2
+Latin America,Non-metallic minerals,1910,374.2545566302697,MISO2
+Latin America,Non-metallic minerals,1911,393.53586727857373,MISO2
+Latin America,Non-metallic minerals,1912,414.0318590137632,MISO2
+Latin America,Non-metallic minerals,1913,435.7763078129025,MISO2
+Latin America,Non-metallic minerals,1914,456.50021617716976,MISO2
+Latin America,Non-metallic minerals,1915,477.1425986064555,MISO2
+Latin America,Non-metallic minerals,1916,497.43277595508573,MISO2
+Latin America,Non-metallic minerals,1917,517.5959788673447,MISO2
+Latin America,Non-metallic minerals,1918,537.5723928522102,MISO2
+Latin America,Non-metallic minerals,1919,558.196331068355,MISO2
+Latin America,Non-metallic minerals,1920,581.7153778087446,MISO2
+Latin America,Non-metallic minerals,1921,606.1519915126854,MISO2
+Latin America,Non-metallic minerals,1922,632.1218423626354,MISO2
+Latin America,Non-metallic minerals,1923,658.6375177607549,MISO2
+Latin America,Non-metallic minerals,1924,687.7048281348751,MISO2
+Latin America,Non-metallic minerals,1925,717.3829193963238,MISO2
+Latin America,Non-metallic minerals,1926,748.4296879375698,MISO2
+Latin America,Non-metallic minerals,1927,782.2098351292613,MISO2
+Latin America,Non-metallic minerals,1928,818.9473809473541,MISO2
+Latin America,Non-metallic minerals,1929,859.8004554429568,MISO2
+Latin America,Non-metallic minerals,1930,898.1000917542971,MISO2
+Latin America,Non-metallic minerals,1931,929.7641777356348,MISO2
+Latin America,Non-metallic minerals,1932,958.3995932017364,MISO2
+Latin America,Non-metallic minerals,1933,987.6108088332123,MISO2
+Latin America,Non-metallic minerals,1934,1020.9664813419171,MISO2
+Latin America,Non-metallic minerals,1935,1057.4504219018866,MISO2
+Latin America,Non-metallic minerals,1936,1097.4981289088166,MISO2
+Latin America,Non-metallic minerals,1937,1143.157130708894,MISO2
+Latin America,Non-metallic minerals,1938,1190.6823468548284,MISO2
+Latin America,Non-metallic minerals,1939,1241.2437003609898,MISO2
+Latin America,Non-metallic minerals,1940,1294.6154626988707,MISO2
+Latin America,Non-metallic minerals,1941,1350.9337171909588,MISO2
+Latin America,Non-metallic minerals,1942,1409.2038006778384,MISO2
+Latin America,Non-metallic minerals,1943,1470.081058100826,MISO2
+Latin America,Non-metallic minerals,1944,1536.0756131085632,MISO2
+Latin America,Non-metallic minerals,1945,1602.7426775540505,MISO2
+Latin America,Non-metallic minerals,1946,1674.186193930408,MISO2
+Latin America,Non-metallic minerals,1947,1751.9561440829166,MISO2
+Latin America,Non-metallic minerals,1948,1835.5493295696208,MISO2
+Latin America,Non-metallic minerals,1949,1925.5313137631897,MISO2
+Latin America,Non-metallic minerals,1950,2027.8789257510864,MISO2
+Latin America,Non-metallic minerals,1951,2145.470781137453,MISO2
+Latin America,Non-metallic minerals,1952,2277.375535362807,MISO2
+Latin America,Non-metallic minerals,1953,2408.5128086811637,MISO2
+Latin America,Non-metallic minerals,1954,2547.353916827951,MISO2
+Latin America,Non-metallic minerals,1955,2700.5086077262013,MISO2
+Latin America,Non-metallic minerals,1956,2873.1213037625325,MISO2
+Latin America,Non-metallic minerals,1957,3090.0902682569786,MISO2
+Latin America,Non-metallic minerals,1958,3355.9293176890824,MISO2
+Latin America,Non-metallic minerals,1959,3613.0114831160868,MISO2
+Latin America,Non-metallic minerals,1960,3894.8696133283,MISO2
+Latin America,Non-metallic minerals,1961,4196.086647426184,MISO2
+Latin America,Non-metallic minerals,1962,4512.82536841966,MISO2
+Latin America,Non-metallic minerals,1963,4816.889484908322,MISO2
+Latin America,Non-metallic minerals,1964,5156.74649776146,MISO2
+Latin America,Non-metallic minerals,1965,5514.512803934126,MISO2
+Latin America,Non-metallic minerals,1966,5923.166372363566,MISO2
+Latin America,Non-metallic minerals,1967,6364.595360757662,MISO2
+Latin America,Non-metallic minerals,1968,6869.895732723145,MISO2
+Latin America,Non-metallic minerals,1969,7420.980849921189,MISO2
+Latin America,Non-metallic minerals,1970,8000.001005626088,MISO2
+Latin America,Non-metallic minerals,1971,8604.402204642987,MISO2
+Latin America,Non-metallic minerals,1972,9257.813273511643,MISO2
+Latin America,Non-metallic minerals,1973,9907.323480584559,MISO2
+Latin America,Non-metallic minerals,1974,10520.302652612641,MISO2
+Latin America,Non-metallic minerals,1975,11132.179802302571,MISO2
+Latin America,Non-metallic minerals,1976,11824.312118882788,MISO2
+Latin America,Non-metallic minerals,1977,12549.97049373716,MISO2
+Latin America,Non-metallic minerals,1978,13379.6976467735,MISO2
+Latin America,Non-metallic minerals,1979,14279.064040443218,MISO2
+Latin America,Non-metallic minerals,1980,15191.146222890437,MISO2
+Latin America,Non-metallic minerals,1981,16121.2784574835,MISO2
+Latin America,Non-metallic minerals,1982,17030.717062367294,MISO2
+Latin America,Non-metallic minerals,1983,17824.00301934926,MISO2
+Latin America,Non-metallic minerals,1984,18623.393112114256,MISO2
+Latin America,Non-metallic minerals,1985,19458.08189985831,MISO2
+Latin America,Non-metallic minerals,1986,20346.283112837355,MISO2
+Latin America,Non-metallic minerals,1987,21276.483453439534,MISO2
+Latin America,Non-metallic minerals,1988,22212.206326334865,MISO2
+Latin America,Non-metallic minerals,1989,23112.697936146833,MISO2
+Latin America,Non-metallic minerals,1990,23998.095808539594,MISO2
+Latin America,Non-metallic minerals,1991,24893.94095500584,MISO2
+Latin America,Non-metallic minerals,1992,25773.47535999596,MISO2
+Latin America,Non-metallic minerals,1993,26677.28628281108,MISO2
+Latin America,Non-metallic minerals,1994,27652.565134982047,MISO2
+Latin America,Non-metallic minerals,1995,28588.65646267776,MISO2
+Latin America,Non-metallic minerals,1996,29544.19346246991,MISO2
+Latin America,Non-metallic minerals,1997,30588.51447627035,MISO2
+Latin America,Non-metallic minerals,1998,31712.010463721494,MISO2
+Latin America,Non-metallic minerals,1999,32830.973191902536,MISO2
+Latin America,Non-metallic minerals,2000,33966.56154749544,MISO2
+Latin America,Non-metallic minerals,2001,35055.464677525386,MISO2
+Latin America,Non-metallic minerals,2002,36107.07027652548,MISO2
+Latin America,Non-metallic minerals,2003,37113.57992496594,MISO2
+Latin America,Non-metallic minerals,2004,38199.25495264771,MISO2
+Latin America,Non-metallic minerals,2005,39396.54399113051,MISO2
+Latin America,Non-metallic minerals,2006,40644.70425579428,MISO2
+Latin America,Non-metallic minerals,2007,42028.86749140265,MISO2
+Latin America,Non-metallic minerals,2008,43439.25112183735,MISO2
+Latin America,Non-metallic minerals,2009,44828.55893948724,MISO2
+Latin America,Non-metallic minerals,2010,46317.595428213615,MISO2
+Latin America,Non-metallic minerals,2011,47887.5454421476,MISO2
+Latin America,Non-metallic minerals,2012,49511.85506648278,MISO2
+Latin America,Non-metallic minerals,2013,51171.86132086821,MISO2
+Latin America,Non-metallic minerals,2014,52875.0942724459,MISO2
+Latin America,Non-metallic minerals,2015,54534.80800873675,MISO2
+Latin America,Non-metallic minerals,2016,56113.558501468935,MISO2
+Middle East & North Africa,Metal ores,1900,0.5424388970895886,MISO2
+Middle East & North Africa,Metal ores,1901,1.089853351278087,MISO2
+Middle East & North Africa,Metal ores,1902,1.671492562356864,MISO2
+Middle East & North Africa,Metal ores,1903,2.275710273889005,MISO2
+Middle East & North Africa,Metal ores,1904,2.895672352624559,MISO2
+Middle East & North Africa,Metal ores,1905,3.5604897725413753,MISO2
+Middle East & North Africa,Metal ores,1906,4.261679213308343,MISO2
+Middle East & North Africa,Metal ores,1907,4.9801700939401945,MISO2
+Middle East & North Africa,Metal ores,1908,5.683667575541482,MISO2
+Middle East & North Africa,Metal ores,1909,6.412255332132256,MISO2
+Middle East & North Africa,Metal ores,1910,7.183138563925293,MISO2
+Middle East & North Africa,Metal ores,1911,7.978901606833981,MISO2
+Middle East & North Africa,Metal ores,1912,8.822924280074337,MISO2
+Middle East & North Africa,Metal ores,1913,9.696445564771444,MISO2
+Middle East & North Africa,Metal ores,1914,10.447668403538325,MISO2
+Middle East & North Africa,Metal ores,1915,11.068130640627558,MISO2
+Middle East & North Africa,Metal ores,1916,11.77382357302355,MISO2
+Middle East & North Africa,Metal ores,1917,12.449174188929609,MISO2
+Middle East & North Africa,Metal ores,1918,13.057025024589818,MISO2
+Middle East & North Africa,Metal ores,1919,13.730588358600341,MISO2
+Middle East & North Africa,Metal ores,1920,14.463173764041784,MISO2
+Middle East & North Africa,Metal ores,1921,15.091487335956137,MISO2
+Middle East & North Africa,Metal ores,1922,15.832237941710908,MISO2
+Middle East & North Africa,Metal ores,1923,16.62741537278278,MISO2
+Middle East & North Africa,Metal ores,1924,17.495519056637058,MISO2
+Middle East & North Africa,Metal ores,1925,18.43548911782982,MISO2
+Middle East & North Africa,Metal ores,1926,19.41683147168295,MISO2
+Middle East & North Africa,Metal ores,1927,20.46294218632551,MISO2
+Middle East & North Africa,Metal ores,1928,21.55312256738591,MISO2
+Middle East & North Africa,Metal ores,1929,22.719890362875564,MISO2
+Middle East & North Africa,Metal ores,1930,23.79337970881361,MISO2
+Middle East & North Africa,Metal ores,1931,24.730017937809464,MISO2
+Middle East & North Africa,Metal ores,1932,25.536093443083136,MISO2
+Middle East & North Africa,Metal ores,1933,26.31859440655686,MISO2
+Middle East & North Africa,Metal ores,1934,27.13982863379548,MISO2
+Middle East & North Africa,Metal ores,1935,27.990080953135624,MISO2
+Middle East & North Africa,Metal ores,1936,28.8806375989793,MISO2
+Middle East & North Africa,Metal ores,1937,29.915993955679458,MISO2
+Middle East & North Africa,Metal ores,1938,30.765846935856345,MISO2
+Middle East & North Africa,Metal ores,1939,31.609182054048762,MISO2
+Middle East & North Africa,Metal ores,1940,32.46560128717482,MISO2
+Middle East & North Africa,Metal ores,1941,33.326058328159576,MISO2
+Middle East & North Africa,Metal ores,1942,34.19733407303439,MISO2
+Middle East & North Africa,Metal ores,1943,35.090620835893375,MISO2
+Middle East & North Africa,Metal ores,1944,36.002206132273635,MISO2
+Middle East & North Africa,Metal ores,1945,36.93932376071789,MISO2
+Middle East & North Africa,Metal ores,1946,37.8993284309826,MISO2
+Middle East & North Africa,Metal ores,1947,38.887516758568964,MISO2
+Middle East & North Africa,Metal ores,1948,39.905089435806076,MISO2
+Middle East & North Africa,Metal ores,1949,40.95112877472796,MISO2
+Middle East & North Africa,Metal ores,1950,42.02827413887256,MISO2
+Middle East & North Africa,Metal ores,1951,43.24136151768285,MISO2
+Middle East & North Africa,Metal ores,1952,44.52346954260743,MISO2
+Middle East & North Africa,Metal ores,1953,45.84708578594539,MISO2
+Middle East & North Africa,Metal ores,1954,47.30856027184666,MISO2
+Middle East & North Africa,Metal ores,1955,49.053549341421686,MISO2
+Middle East & North Africa,Metal ores,1956,50.90711992756857,MISO2
+Middle East & North Africa,Metal ores,1957,52.970797559214304,MISO2
+Middle East & North Africa,Metal ores,1958,54.98243433387817,MISO2
+Middle East & North Africa,Metal ores,1959,57.137666411266274,MISO2
+Middle East & North Africa,Metal ores,1960,59.62358402875627,MISO2
+Middle East & North Africa,Metal ores,1961,62.232972426098755,MISO2
+Middle East & North Africa,Metal ores,1962,64.99926974470728,MISO2
+Middle East & North Africa,Metal ores,1963,67.8262742792994,MISO2
+Middle East & North Africa,Metal ores,1964,70.98796133478484,MISO2
+Middle East & North Africa,Metal ores,1965,74.80327963662677,MISO2
+Middle East & North Africa,Metal ores,1966,78.55496678345041,MISO2
+Middle East & North Africa,Metal ores,1967,83.50506852242845,MISO2
+Middle East & North Africa,Metal ores,1968,89.30838853355391,MISO2
+Middle East & North Africa,Metal ores,1969,95.30686590622254,MISO2
+Middle East & North Africa,Metal ores,1970,100.88706994033485,MISO2
+Middle East & North Africa,Metal ores,1971,107.20575094050362,MISO2
+Middle East & North Africa,Metal ores,1972,114.16124503134758,MISO2
+Middle East & North Africa,Metal ores,1973,123.49104735277243,MISO2
+Middle East & North Africa,Metal ores,1974,137.2743899722046,MISO2
+Middle East & North Africa,Metal ores,1975,154.50203061570545,MISO2
+Middle East & North Africa,Metal ores,1976,174.15556304417055,MISO2
+Middle East & North Africa,Metal ores,1977,195.11078703406392,MISO2
+Middle East & North Africa,Metal ores,1978,216.31323291638301,MISO2
+Middle East & North Africa,Metal ores,1979,238.19545549408025,MISO2
+Middle East & North Africa,Metal ores,1980,260.68823839717106,MISO2
+Middle East & North Africa,Metal ores,1981,286.6927151894632,MISO2
+Middle East & North Africa,Metal ores,1982,315.9556687120563,MISO2
+Middle East & North Africa,Metal ores,1983,344.00357662626635,MISO2
+Middle East & North Africa,Metal ores,1984,367.7257972958912,MISO2
+Middle East & North Africa,Metal ores,1985,390.92105198810475,MISO2
+Middle East & North Africa,Metal ores,1986,408.00610877476123,MISO2
+Middle East & North Africa,Metal ores,1987,422.06171239847305,MISO2
+Middle East & North Africa,Metal ores,1988,436.8122217754311,MISO2
+Middle East & North Africa,Metal ores,1989,451.79178506757586,MISO2
+Middle East & North Africa,Metal ores,1990,469.0843873828678,MISO2
+Middle East & North Africa,Metal ores,1991,488.4398966538594,MISO2
+Middle East & North Africa,Metal ores,1992,509.2417485080681,MISO2
+Middle East & North Africa,Metal ores,1993,529.3007487716532,MISO2
+Middle East & North Africa,Metal ores,1994,549.0295572810726,MISO2
+Middle East & North Africa,Metal ores,1995,570.1900989695063,MISO2
+Middle East & North Africa,Metal ores,1996,595.2323558415366,MISO2
+Middle East & North Africa,Metal ores,1997,621.1014016343489,MISO2
+Middle East & North Africa,Metal ores,1998,650.7703274036213,MISO2
+Middle East & North Africa,Metal ores,1999,678.3597270467341,MISO2
+Middle East & North Africa,Metal ores,2000,704.2661316369653,MISO2
+Middle East & North Africa,Metal ores,2001,735.225563303853,MISO2
+Middle East & North Africa,Metal ores,2002,769.7289866107004,MISO2
+Middle East & North Africa,Metal ores,2003,809.0925888613276,MISO2
+Middle East & North Africa,Metal ores,2004,851.8266433628723,MISO2
+Middle East & North Africa,Metal ores,2005,899.9449452759957,MISO2
+Middle East & North Africa,Metal ores,2006,952.7598245129624,MISO2
+Middle East & North Africa,Metal ores,2007,1018.0124810397127,MISO2
+Middle East & North Africa,Metal ores,2008,1091.8408688564277,MISO2
+Middle East & North Africa,Metal ores,2009,1156.3640211155584,MISO2
+Middle East & North Africa,Metal ores,2010,1228.1700520040754,MISO2
+Middle East & North Africa,Metal ores,2011,1295.428030934743,MISO2
+Middle East & North Africa,Metal ores,2012,1368.2160705034642,MISO2
+Middle East & North Africa,Metal ores,2013,1439.3064079968974,MISO2
+Middle East & North Africa,Metal ores,2014,1513.2149191028248,MISO2
+Middle East & North Africa,Metal ores,2015,1588.4517993539735,MISO2
+Middle East & North Africa,Metal ores,2016,1661.2378780938197,MISO2
+Middle East & North Africa,Non-metallic minerals,1900,690.8375269077417,MISO2
+Middle East & North Africa,Non-metallic minerals,1901,702.8832846178238,MISO2
+Middle East & North Africa,Non-metallic minerals,1902,715.0372560624365,MISO2
+Middle East & North Africa,Non-metallic minerals,1903,727.2710872570458,MISO2
+Middle East & North Africa,Non-metallic minerals,1904,739.6102461728161,MISO2
+Middle East & North Africa,Non-metallic minerals,1905,751.9770595217788,MISO2
+Middle East & North Africa,Non-metallic minerals,1906,764.5110583567914,MISO2
+Middle East & North Africa,Non-metallic minerals,1907,777.1534598560149,MISO2
+Middle East & North Africa,Non-metallic minerals,1908,789.7923161576501,MISO2
+Middle East & North Africa,Non-metallic minerals,1909,802.6007981409647,MISO2
+Middle East & North Africa,Non-metallic minerals,1910,815.5793102412784,MISO2
+Middle East & North Africa,Non-metallic minerals,1911,828.6708011320201,MISO2
+Middle East & North Africa,Non-metallic minerals,1912,841.9664719674837,MISO2
+Middle East & North Africa,Non-metallic minerals,1913,856.3607328446824,MISO2
+Middle East & North Africa,Non-metallic minerals,1914,870.8858812599494,MISO2
+Middle East & North Africa,Non-metallic minerals,1915,885.554940637142,MISO2
+Middle East & North Africa,Non-metallic minerals,1916,900.4534929148866,MISO2
+Middle East & North Africa,Non-metallic minerals,1917,915.4955593863846,MISO2
+Middle East & North Africa,Non-metallic minerals,1918,930.487849299702,MISO2
+Middle East & North Africa,Non-metallic minerals,1919,945.7676804154128,MISO2
+Middle East & North Africa,Non-metallic minerals,1920,961.5744622997678,MISO2
+Middle East & North Africa,Non-metallic minerals,1921,977.3892542511063,MISO2
+Middle East & North Africa,Non-metallic minerals,1922,994.5590632492583,MISO2
+Middle East & North Africa,Non-metallic minerals,1923,1012.7513973866754,MISO2
+Middle East & North Africa,Non-metallic minerals,1924,1032.1650168402164,MISO2
+Middle East & North Africa,Non-metallic minerals,1925,1053.2716677498624,MISO2
+Middle East & North Africa,Non-metallic minerals,1926,1075.0379450225219,MISO2
+Middle East & North Africa,Non-metallic minerals,1927,1097.867654906603,MISO2
+Middle East & North Africa,Non-metallic minerals,1928,1122.2065003271166,MISO2
+Middle East & North Africa,Non-metallic minerals,1929,1148.7806767323518,MISO2
+Middle East & North Africa,Non-metallic minerals,1930,1177.0696484547186,MISO2
+Middle East & North Africa,Non-metallic minerals,1931,1206.4005243434278,MISO2
+Middle East & North Africa,Non-metallic minerals,1932,1237.4231259970807,MISO2
+Middle East & North Africa,Non-metallic minerals,1933,1269.4621189899922,MISO2
+Middle East & North Africa,Non-metallic minerals,1934,1303.5797679408638,MISO2
+Middle East & North Africa,Non-metallic minerals,1935,1338.5336564059266,MISO2
+Middle East & North Africa,Non-metallic minerals,1936,1372.696317555215,MISO2
+Middle East & North Africa,Non-metallic minerals,1937,1407.903123117956,MISO2
+Middle East & North Africa,Non-metallic minerals,1938,1443.5215199356735,MISO2
+Middle East & North Africa,Non-metallic minerals,1939,1479.255168497051,MISO2
+Middle East & North Africa,Non-metallic minerals,1940,1514.8270344161226,MISO2
+Middle East & North Africa,Non-metallic minerals,1941,1549.8586732707352,MISO2
+Middle East & North Africa,Non-metallic minerals,1942,1586.025877747811,MISO2
+Middle East & North Africa,Non-metallic minerals,1943,1622.413336968077,MISO2
+Middle East & North Africa,Non-metallic minerals,1944,1660.6221794133648,MISO2
+Middle East & North Africa,Non-metallic minerals,1945,1699.4606746143602,MISO2
+Middle East & North Africa,Non-metallic minerals,1946,1739.4175061990004,MISO2
+Middle East & North Africa,Non-metallic minerals,1947,1780.245443788921,MISO2
+Middle East & North Africa,Non-metallic minerals,1948,1827.5781085807791,MISO2
+Middle East & North Africa,Non-metallic minerals,1949,1879.82114158043,MISO2
+Middle East & North Africa,Non-metallic minerals,1950,1947.9425186783744,MISO2
+Middle East & North Africa,Non-metallic minerals,1951,2018.1895628923974,MISO2
+Middle East & North Africa,Non-metallic minerals,1952,2084.2277695210596,MISO2
+Middle East & North Africa,Non-metallic minerals,1953,2154.1064440723558,MISO2
+Middle East & North Africa,Non-metallic minerals,1954,2229.3826293539246,MISO2
+Middle East & North Africa,Non-metallic minerals,1955,2321.542876883967,MISO2
+Middle East & North Africa,Non-metallic minerals,1956,2431.41509960827,MISO2
+Middle East & North Africa,Non-metallic minerals,1957,2545.393688887694,MISO2
+Middle East & North Africa,Non-metallic minerals,1958,2676.5498524071586,MISO2
+Middle East & North Africa,Non-metallic minerals,1959,2823.012809033382,MISO2
+Middle East & North Africa,Non-metallic minerals,1960,2982.067576303426,MISO2
+Middle East & North Africa,Non-metallic minerals,1961,3151.865862900519,MISO2
+Middle East & North Africa,Non-metallic minerals,1962,3319.870166503928,MISO2
+Middle East & North Africa,Non-metallic minerals,1963,3497.051098071528,MISO2
+Middle East & North Africa,Non-metallic minerals,1964,3693.6274154940947,MISO2
+Middle East & North Africa,Non-metallic minerals,1965,3889.8950408837886,MISO2
+Middle East & North Africa,Non-metallic minerals,1966,4096.18663056846,MISO2
+Middle East & North Africa,Non-metallic minerals,1967,4326.413052383056,MISO2
+Middle East & North Africa,Non-metallic minerals,1968,4572.046651963248,MISO2
+Middle East & North Africa,Non-metallic minerals,1969,4836.908416894359,MISO2
+Middle East & North Africa,Non-metallic minerals,1970,5114.693896216269,MISO2
+Middle East & North Africa,Non-metallic minerals,1971,5406.495109496838,MISO2
+Middle East & North Africa,Non-metallic minerals,1972,5728.107726339832,MISO2
+Middle East & North Africa,Non-metallic minerals,1973,6079.4722152427,MISO2
+Middle East & North Africa,Non-metallic minerals,1974,6505.290095538998,MISO2
+Middle East & North Africa,Non-metallic minerals,1975,6983.781930431541,MISO2
+Middle East & North Africa,Non-metallic minerals,1976,7516.722314933597,MISO2
+Middle East & North Africa,Non-metallic minerals,1977,8130.091404467349,MISO2
+Middle East & North Africa,Non-metallic minerals,1978,8753.95328709701,MISO2
+Middle East & North Africa,Non-metallic minerals,1979,9443.167100031516,MISO2
+Middle East & North Africa,Non-metallic minerals,1980,10209.046895291725,MISO2
+Middle East & North Africa,Non-metallic minerals,1981,11093.625182139007,MISO2
+Middle East & North Africa,Non-metallic minerals,1982,12070.674265099806,MISO2
+Middle East & North Africa,Non-metallic minerals,1983,13152.516253266802,MISO2
+Middle East & North Africa,Non-metallic minerals,1984,14247.50270498205,MISO2
+Middle East & North Africa,Non-metallic minerals,1985,15343.176809467956,MISO2
+Middle East & North Africa,Non-metallic minerals,1986,16375.607829911589,MISO2
+Middle East & North Africa,Non-metallic minerals,1987,17340.840553003658,MISO2
+Middle East & North Africa,Non-metallic minerals,1988,18312.972704565214,MISO2
+Middle East & North Africa,Non-metallic minerals,1989,19299.745732607957,MISO2
+Middle East & North Africa,Non-metallic minerals,1990,20320.37253479418,MISO2
+Middle East & North Africa,Non-metallic minerals,1991,21354.63047862977,MISO2
+Middle East & North Africa,Non-metallic minerals,1992,22483.242506278664,MISO2
+Middle East & North Africa,Non-metallic minerals,1993,23744.140061437138,MISO2
+Middle East & North Africa,Non-metallic minerals,1994,25052.415540959537,MISO2
+Middle East & North Africa,Non-metallic minerals,1995,26363.91447873412,MISO2
+Middle East & North Africa,Non-metallic minerals,1996,27714.47251164653,MISO2
+Middle East & North Africa,Non-metallic minerals,1997,29059.599913020418,MISO2
+Middle East & North Africa,Non-metallic minerals,1998,30460.69757079755,MISO2
+Middle East & North Africa,Non-metallic minerals,1999,31884.743621974445,MISO2
+Middle East & North Africa,Non-metallic minerals,2000,33342.62110723779,MISO2
+Middle East & North Africa,Non-metallic minerals,2001,34862.04157124539,MISO2
+Middle East & North Africa,Non-metallic minerals,2002,36441.31509461505,MISO2
+Middle East & North Africa,Non-metallic minerals,2003,38035.3880637414,MISO2
+Middle East & North Africa,Non-metallic minerals,2004,39790.186854049796,MISO2
+Middle East & North Africa,Non-metallic minerals,2005,41722.558559391735,MISO2
+Middle East & North Africa,Non-metallic minerals,2006,43834.86309343272,MISO2
+Middle East & North Africa,Non-metallic minerals,2007,46122.63746567017,MISO2
+Middle East & North Africa,Non-metallic minerals,2008,48621.67771730273,MISO2
+Middle East & North Africa,Non-metallic minerals,2009,51204.59888964578,MISO2
+Middle East & North Africa,Non-metallic minerals,2010,53888.5334923574,MISO2
+Middle East & North Africa,Non-metallic minerals,2011,56554.5330468129,MISO2
+Middle East & North Africa,Non-metallic minerals,2012,59346.70103995001,MISO2
+Middle East & North Africa,Non-metallic minerals,2013,62249.744295323275,MISO2
+Middle East & North Africa,Non-metallic minerals,2014,65179.27530901893,MISO2
+Middle East & North Africa,Non-metallic minerals,2015,68030.903664051,MISO2
+Middle East & North Africa,Non-metallic minerals,2016,70971.58471489564,MISO2
+North America,Metal ores,1900,145.79074389992314,MISO2
+North America,Metal ores,1901,160.28650731225088,MISO2
+North America,Metal ores,1902,176.38663131381387,MISO2
+North America,Metal ores,1903,191.9128846772961,MISO2
+North America,Metal ores,1904,206.31590273600605,MISO2
+North America,Metal ores,1905,227.5355368362184,MISO2
+North America,Metal ores,1906,251.8815372745561,MISO2
+North America,Metal ores,1907,276.09085142879786,MISO2
+North America,Metal ores,1908,289.93815577042034,MISO2
+North America,Metal ores,1909,314.3042889678295,MISO2
+North America,Metal ores,1910,340.12619107259087,MISO2
+North America,Metal ores,1911,362.8753331163651,MISO2
+North America,Metal ores,1912,392.6718271552169,MISO2
+North America,Metal ores,1913,422.4325887026368,MISO2
+North America,Metal ores,1914,443.3990179988825,MISO2
+North America,Metal ores,1915,472.6263199775773,MISO2
+North America,Metal ores,1916,512.4931595747222,MISO2
+North America,Metal ores,1917,553.7450512990233,MISO2
+North America,Metal ores,1918,593.9317203899409,MISO2
+North America,Metal ores,1919,622.7281525268769,MISO2
+North America,Metal ores,1920,658.3059497121353,MISO2
+North America,Metal ores,1921,670.0964904723613,MISO2
+North America,Metal ores,1922,696.2839181598051,MISO2
+North America,Metal ores,1923,732.4748778912979,MISO2
+North America,Metal ores,1924,760.4260948634234,MISO2
+North America,Metal ores,1925,794.9188352183285,MISO2
+North America,Metal ores,1926,831.4342010665598,MISO2
+North America,Metal ores,1927,863.8393585501925,MISO2
+North America,Metal ores,1928,901.1814919967684,MISO2
+North America,Metal ores,1929,942.4003445536439,MISO2
+North America,Metal ores,1930,967.8297613571883,MISO2
+North America,Metal ores,1931,978.724708948997,MISO2
+North America,Metal ores,1932,977.6389924438844,MISO2
+North America,Metal ores,1933,984.4898792780585,MISO2
+North America,Metal ores,1934,993.8443789430974,MISO2
+North America,Metal ores,1935,1009.9040572038663,MISO2
+North America,Metal ores,1936,1038.10392417406,MISO2
+North America,Metal ores,1937,1069.2743370156647,MISO2
+North America,Metal ores,1938,1078.6142496100924,MISO2
+North America,Metal ores,1939,1104.949122681408,MISO2
+North America,Metal ores,1940,1143.4535248550173,MISO2
+North America,Metal ores,1941,1195.539168618691,MISO2
+North America,Metal ores,1942,1250.9629072520054,MISO2
+North America,Metal ores,1943,1308.704398733159,MISO2
+North America,Metal ores,1944,1366.8451266754785,MISO2
+North America,Metal ores,1945,1416.4271766521827,MISO2
+North America,Metal ores,1946,1454.5913080771275,MISO2
+North America,Metal ores,1947,1508.0095911565527,MISO2
+North America,Metal ores,1948,1563.91274199757,MISO2
+North America,Metal ores,1949,1610.6962495590124,MISO2
+North America,Metal ores,1950,1672.213992559453,MISO2
+North America,Metal ores,1951,1738.9613800036927,MISO2
+North America,Metal ores,1952,1794.8079073133288,MISO2
+North America,Metal ores,1953,1864.8836360684274,MISO2
+North America,Metal ores,1954,1913.9860293333372,MISO2
+North America,Metal ores,1955,1986.1117875527696,MISO2
+North America,Metal ores,1956,2056.1957585469427,MISO2
+North America,Metal ores,1957,2123.798742804573,MISO2
+North America,Metal ores,1958,2167.5190951765685,MISO2
+North America,Metal ores,1959,2217.810862179801,MISO2
+North America,Metal ores,1960,2272.2888635622776,MISO2
+North America,Metal ores,1961,2325.1852930493296,MISO2
+North America,Metal ores,1962,2378.194349817546,MISO2
+North America,Metal ores,1963,2439.1650168959386,MISO2
+North America,Metal ores,1964,2514.3219624061126,MISO2
+North America,Metal ores,1965,2596.78690481945,MISO2
+North America,Metal ores,1966,2680.9234820346055,MISO2
+North America,Metal ores,1967,2757.3880066392726,MISO2
+North America,Metal ores,1968,2843.65892486901,MISO2
+North America,Metal ores,1969,2931.8612479846597,MISO2
+North America,Metal ores,1970,3011.4060697862724,MISO2
+North America,Metal ores,1971,3087.341695400683,MISO2
+North America,Metal ores,1972,3174.2510591295572,MISO2
+North America,Metal ores,1973,3271.2437272270463,MISO2
+North America,Metal ores,1974,3363.1925438177113,MISO2
+North America,Metal ores,1975,3425.9206242398914,MISO2
+North America,Metal ores,1976,3498.861008927651,MISO2
+North America,Metal ores,1977,3574.162402898108,MISO2
+North America,Metal ores,1978,3658.92000676184,MISO2
+North America,Metal ores,1979,3740.3187059912325,MISO2
+North America,Metal ores,1980,3793.7825158638184,MISO2
+North America,Metal ores,1981,3859.1439165107877,MISO2
+North America,Metal ores,1982,3881.467922538907,MISO2
+North America,Metal ores,1983,3916.4306454294506,MISO2
+North America,Metal ores,1984,3967.694517579054,MISO2
+North America,Metal ores,1985,4013.2581023066073,MISO2
+North America,Metal ores,1986,4050.7397637098566,MISO2
+North America,Metal ores,1987,4093.431738493915,MISO2
+North America,Metal ores,1988,4144.001540955004,MISO2
+North America,Metal ores,1989,4184.747058946311,MISO2
+North America,Metal ores,1990,4221.871480271218,MISO2
+North America,Metal ores,1991,4245.79098153113,MISO2
+North America,Metal ores,1992,4277.660943545493,MISO2
+North America,Metal ores,1993,4316.281449850809,MISO2
+North America,Metal ores,1994,4366.923848377152,MISO2
+North America,Metal ores,1995,4416.206389347279,MISO2
+North America,Metal ores,1996,4459.5263726443445,MISO2
+North America,Metal ores,1997,4513.764456059091,MISO2
+North America,Metal ores,1998,4578.706297410916,MISO2
+North America,Metal ores,1999,4636.275035095994,MISO2
+North America,Metal ores,2000,4703.46627092816,MISO2
+North America,Metal ores,2001,4749.182269597237,MISO2
+North America,Metal ores,2002,4802.396993388206,MISO2
+North America,Metal ores,2003,4850.911216631359,MISO2
+North America,Metal ores,2004,4919.7004409035035,MISO2
+North America,Metal ores,2005,4982.156082780672,MISO2
+North America,Metal ores,2006,5058.136232077018,MISO2
+North America,Metal ores,2007,5117.6948540876565,MISO2
+North America,Metal ores,2008,5162.796518821682,MISO2
+North America,Metal ores,2009,5163.4103110832,MISO2
+North America,Metal ores,2010,5187.189246641673,MISO2
+North America,Metal ores,2011,5219.627688180518,MISO2
+North America,Metal ores,2012,5256.876737431071,MISO2
+North America,Metal ores,2013,5294.2661647275945,MISO2
+North America,Metal ores,2014,5342.012357285116,MISO2
+North America,Metal ores,2015,5376.018713638407,MISO2
+North America,Metal ores,2016,5415.985494449418,MISO2
+North America,Non-metallic minerals,1900,3030.0515113460074,MISO2
+North America,Non-metallic minerals,1901,3165.8132366194363,MISO2
+North America,Non-metallic minerals,1902,3311.6911577031137,MISO2
+North America,Non-metallic minerals,1903,3465.5825287235853,MISO2
+North America,Non-metallic minerals,1904,3625.614533804126,MISO2
+North America,Non-metallic minerals,1905,3803.0611625594565,MISO2
+North America,Non-metallic minerals,1906,3987.9954871279415,MISO2
+North America,Non-metallic minerals,1907,4189.426734820846,MISO2
+North America,Non-metallic minerals,1908,4380.564894199898,MISO2
+North America,Non-metallic minerals,1909,4591.179802776493,MISO2
+North America,Non-metallic minerals,1910,4809.686464344423,MISO2
+North America,Non-metallic minerals,1911,5035.846718790976,MISO2
+North America,Non-metallic minerals,1912,5269.041559401135,MISO2
+North America,Non-metallic minerals,1913,5515.405073933302,MISO2
+North America,Non-metallic minerals,1914,5763.373450068835,MISO2
+North America,Non-metallic minerals,1915,6014.0455131134,MISO2
+North America,Non-metallic minerals,1916,6277.217384643091,MISO2
+North America,Non-metallic minerals,1917,6548.142371860022,MISO2
+North America,Non-metallic minerals,1918,6817.357609489367,MISO2
+North America,Non-metallic minerals,1919,7107.132270967231,MISO2
+North America,Non-metallic minerals,1920,7427.36601354493,MISO2
+North America,Non-metallic minerals,1921,7749.98524913907,MISO2
+North America,Non-metallic minerals,1922,8154.822097317546,MISO2
+North America,Non-metallic minerals,1923,8648.269010408369,MISO2
+North America,Non-metallic minerals,1924,9148.049004180617,MISO2
+North America,Non-metallic minerals,1925,9685.51950562529,MISO2
+North America,Non-metallic minerals,1926,10234.332286370798,MISO2
+North America,Non-metallic minerals,1927,10843.47976093889,MISO2
+North America,Non-metallic minerals,1928,11456.653669237661,MISO2
+North America,Non-metallic minerals,1929,12102.40176573467,MISO2
+North America,Non-metallic minerals,1930,12676.91772521427,MISO2
+North America,Non-metallic minerals,1931,13181.151512946159,MISO2
+North America,Non-metallic minerals,1932,13584.7339337807,MISO2
+North America,Non-metallic minerals,1933,14007.207691160089,MISO2
+North America,Non-metallic minerals,1934,14444.702790427464,MISO2
+North America,Non-metallic minerals,1935,14917.49698603548,MISO2
+North America,Non-metallic minerals,1936,15479.171698035623,MISO2
+North America,Non-metallic minerals,1937,16119.464795659322,MISO2
+North America,Non-metallic minerals,1938,16716.976746998072,MISO2
+North America,Non-metallic minerals,1939,17346.41878186732,MISO2
+North America,Non-metallic minerals,1940,18011.58954640862,MISO2
+North America,Non-metallic minerals,1941,18696.779126403613,MISO2
+North America,Non-metallic minerals,1942,19374.932043338,MISO2
+North America,Non-metallic minerals,1943,20097.13384728816,MISO2
+North America,Non-metallic minerals,1944,20885.864269700654,MISO2
+North America,Non-metallic minerals,1945,21688.0422926559,MISO2
+North America,Non-metallic minerals,1946,22505.530531296456,MISO2
+North America,Non-metallic minerals,1947,23370.507265294997,MISO2
+North America,Non-metallic minerals,1948,24320.629327511702,MISO2
+North America,Non-metallic minerals,1949,25212.09658341241,MISO2
+North America,Non-metallic minerals,1950,26177.054224206466,MISO2
+North America,Non-metallic minerals,1951,27275.202499893596,MISO2
+North America,Non-metallic minerals,1952,28427.76251180398,MISO2
+North America,Non-metallic minerals,1953,29622.32793288133,MISO2
+North America,Non-metallic minerals,1954,30846.04499269768,MISO2
+North America,Non-metallic minerals,1955,32212.110873471385,MISO2
+North America,Non-metallic minerals,1956,33686.27561811375,MISO2
+North America,Non-metallic minerals,1957,35076.256025724724,MISO2
+North America,Non-metallic minerals,1958,36509.19758679802,MISO2
+North America,Non-metallic minerals,1959,38062.91431653297,MISO2
+North America,Non-metallic minerals,1960,39550.7910388614,MISO2
+North America,Non-metallic minerals,1961,41059.27333711186,MISO2
+North America,Non-metallic minerals,1962,42659.42390770196,MISO2
+North America,Non-metallic minerals,1963,44293.21931461775,MISO2
+North America,Non-metallic minerals,1964,46056.07714339355,MISO2
+North America,Non-metallic minerals,1965,47902.764911872866,MISO2
+North America,Non-metallic minerals,1966,49830.07769894822,MISO2
+North America,Non-metallic minerals,1967,51700.136413483415,MISO2
+North America,Non-metallic minerals,1968,53669.30130960379,MISO2
+North America,Non-metallic minerals,1969,55643.70391273719,MISO2
+North America,Non-metallic minerals,1970,57726.41991593168,MISO2
+North America,Non-metallic minerals,1971,59932.94242116759,MISO2
+North America,Non-metallic minerals,1972,62173.886806297465,MISO2
+North America,Non-metallic minerals,1973,64548.03074769623,MISO2
+North America,Non-metallic minerals,1974,66862.29126478604,MISO2
+North America,Non-metallic minerals,1975,68812.8708163659,MISO2
+North America,Non-metallic minerals,1976,70707.00797735764,MISO2
+North America,Non-metallic minerals,1977,72748.59432358199,MISO2
+North America,Non-metallic minerals,1978,74989.9416776848,MISO2
+North America,Non-metallic minerals,1979,77210.43629327022,MISO2
+North America,Non-metallic minerals,1980,79098.7503700513,MISO2
+North America,Non-metallic minerals,1981,80750.80120220067,MISO2
+North America,Non-metallic minerals,1982,82250.03344710781,MISO2
+North America,Non-metallic minerals,1983,83945.94188450006,MISO2
+North America,Non-metallic minerals,1984,85797.89139358606,MISO2
+North America,Non-metallic minerals,1985,87787.85740566027,MISO2
+North America,Non-metallic minerals,1986,89797.97164878334,MISO2
+North America,Non-metallic minerals,1987,91915.47734347128,MISO2
+North America,Non-metallic minerals,1988,94024.91428210735,MISO2
+North America,Non-metallic minerals,1989,96054.20286930793,MISO2
+North America,Non-metallic minerals,1990,98119.19349738475,MISO2
+North America,Non-metallic minerals,1991,100037.86837214272,MISO2
+North America,Non-metallic minerals,1992,101915.00878084017,MISO2
+North America,Non-metallic minerals,1993,103910.99767114008,MISO2
+North America,Non-metallic minerals,1994,105969.58406002376,MISO2
+North America,Non-metallic minerals,1995,108065.92394013643,MISO2
+North America,Non-metallic minerals,1996,110114.44006990765,MISO2
+North America,Non-metallic minerals,1997,112283.2561981423,MISO2
+North America,Non-metallic minerals,1998,114503.09956883888,MISO2
+North America,Non-metallic minerals,1999,116789.28348833113,MISO2
+North America,Non-metallic minerals,2000,119095.42949085955,MISO2
+North America,Non-metallic minerals,2001,121258.94257162411,MISO2
+North America,Non-metallic minerals,2002,123416.70593702397,MISO2
+North America,Non-metallic minerals,2003,125526.7377557569,MISO2
+North America,Non-metallic minerals,2004,127788.55546694656,MISO2
+North America,Non-metallic minerals,2005,130073.47352276697,MISO2
+North America,Non-metallic minerals,2006,132350.11220345547,MISO2
+North America,Non-metallic minerals,2007,134344.57256272316,MISO2
+North America,Non-metallic minerals,2008,136041.86799594457,MISO2
+North America,Non-metallic minerals,2009,137371.99679074093,MISO2
+North America,Non-metallic minerals,2010,138760.55897380892,MISO2
+North America,Non-metallic minerals,2011,140156.63842992188,MISO2
+North America,Non-metallic minerals,2012,141584.50003894474,MISO2
+North America,Non-metallic minerals,2013,142974.34981758456,MISO2
+North America,Non-metallic minerals,2014,144649.42820532486,MISO2
+North America,Non-metallic minerals,2015,146446.57849976508,MISO2
+North America,Non-metallic minerals,2016,148196.71139353354,MISO2
+Oceania,Metal ores,1900,1.0113612192283594,MISO2
+Oceania,Metal ores,1901,1.1863376015459395,MISO2
+Oceania,Metal ores,1902,1.3686031971417276,MISO2
+Oceania,Metal ores,1903,1.561063143224522,MISO2
+Oceania,Metal ores,1904,1.7618500968809134,MISO2
+Oceania,Metal ores,1905,1.9751638963222926,MISO2
+Oceania,Metal ores,1906,2.2027474278914765,MISO2
+Oceania,Metal ores,1907,2.437262951079004,MISO2
+Oceania,Metal ores,1908,2.6694548913365255,MISO2
+Oceania,Metal ores,1909,2.915846861803358,MISO2
+Oceania,Metal ores,1910,3.1807591603839955,MISO2
+Oceania,Metal ores,1911,3.4542122154431767,MISO2
+Oceania,Metal ores,1912,3.7456117176015726,MISO2
+Oceania,Metal ores,1913,4.050341622866165,MISO2
+Oceania,Metal ores,1914,4.291351290772297,MISO2
+Oceania,Metal ores,1915,4.524630894964735,MISO2
+Oceania,Metal ores,1916,4.788974936503631,MISO2
+Oceania,Metal ores,1917,5.05753377669019,MISO2
+Oceania,Metal ores,1918,5.3716323287681105,MISO2
+Oceania,Metal ores,1919,5.626995041207497,MISO2
+Oceania,Metal ores,1920,5.93620604163977,MISO2
+Oceania,Metal ores,1921,6.216629447053939,MISO2
+Oceania,Metal ores,1922,6.571806718747586,MISO2
+Oceania,Metal ores,1923,6.914379401298724,MISO2
+Oceania,Metal ores,1924,7.3590224534007405,MISO2
+Oceania,Metal ores,1925,7.852832905016044,MISO2
+Oceania,Metal ores,1926,8.320201155049158,MISO2
+Oceania,Metal ores,1927,8.805688562799851,MISO2
+Oceania,Metal ores,1928,9.26115257901459,MISO2
+Oceania,Metal ores,1929,9.756582096555059,MISO2
+Oceania,Metal ores,1930,10.129128128297916,MISO2
+Oceania,Metal ores,1931,10.47219351780706,MISO2
+Oceania,Metal ores,1932,10.787368364382196,MISO2
+Oceania,Metal ores,1933,11.232307397532367,MISO2
+Oceania,Metal ores,1934,11.796076212484664,MISO2
+Oceania,Metal ores,1935,12.534349747343908,MISO2
+Oceania,Metal ores,1936,13.341068416823683,MISO2
+Oceania,Metal ores,1937,14.416003821135174,MISO2
+Oceania,Metal ores,1938,15.52798115573367,MISO2
+Oceania,Metal ores,1939,16.664780821168772,MISO2
+Oceania,Metal ores,1940,17.89274630220323,MISO2
+Oceania,Metal ores,1941,19.473512029855005,MISO2
+Oceania,Metal ores,1942,21.0738977603915,MISO2
+Oceania,Metal ores,1943,22.567636776511645,MISO2
+Oceania,Metal ores,1944,23.907148454518648,MISO2
+Oceania,Metal ores,1945,25.04841186629908,MISO2
+Oceania,Metal ores,1946,26.002843401610317,MISO2
+Oceania,Metal ores,1947,27.01058886604809,MISO2
+Oceania,Metal ores,1948,27.979596364723808,MISO2
+Oceania,Metal ores,1949,28.88982480923174,MISO2
+Oceania,Metal ores,1950,29.84098724808001,MISO2
+Oceania,Metal ores,1951,30.881780363833652,MISO2
+Oceania,Metal ores,1952,32.07536324253929,MISO2
+Oceania,Metal ores,1953,33.62431427136096,MISO2
+Oceania,Metal ores,1954,35.31906478283962,MISO2
+Oceania,Metal ores,1955,36.986168809903184,MISO2
+Oceania,Metal ores,1956,38.78507169128802,MISO2
+Oceania,Metal ores,1957,41.11672911326607,MISO2
+Oceania,Metal ores,1958,43.56637861288869,MISO2
+Oceania,Metal ores,1959,46.20674445348384,MISO2
+Oceania,Metal ores,1960,49.165359627398715,MISO2
+Oceania,Metal ores,1961,52.172685317368774,MISO2
+Oceania,Metal ores,1962,55.46048935609801,MISO2
+Oceania,Metal ores,1963,58.72080670336218,MISO2
+Oceania,Metal ores,1964,63.0401404333251,MISO2
+Oceania,Metal ores,1965,68.01097867039985,MISO2
+Oceania,Metal ores,1966,72.5143788218184,MISO2
+Oceania,Metal ores,1967,77.57857899498198,MISO2
+Oceania,Metal ores,1968,83.07162843493914,MISO2
+Oceania,Metal ores,1969,88.6557655582499,MISO2
+Oceania,Metal ores,1970,94.56393586343917,MISO2
+Oceania,Metal ores,1971,100.57661283189177,MISO2
+Oceania,Metal ores,1972,105.60071943367497,MISO2
+Oceania,Metal ores,1973,111.93690780109415,MISO2
+Oceania,Metal ores,1974,118.9029493907429,MISO2
+Oceania,Metal ores,1975,124.24795738785687,MISO2
+Oceania,Metal ores,1976,129.45954795790655,MISO2
+Oceania,Metal ores,1977,134.01067540506034,MISO2
+Oceania,Metal ores,1978,138.34829911818383,MISO2
+Oceania,Metal ores,1979,143.6591231031793,MISO2
+Oceania,Metal ores,1980,148.69414435278483,MISO2
+Oceania,Metal ores,1981,153.9719996436753,MISO2
+Oceania,Metal ores,1982,158.36361916425375,MISO2
+Oceania,Metal ores,1983,161.53684972877934,MISO2
+Oceania,Metal ores,1984,166.22109450462264,MISO2
+Oceania,Metal ores,1985,170.55590242564068,MISO2
+Oceania,Metal ores,1986,174.74632270667996,MISO2
+Oceania,Metal ores,1987,178.50135480609845,MISO2
+Oceania,Metal ores,1988,182.98362892937308,MISO2
+Oceania,Metal ores,1989,188.0718841902766,MISO2
+Oceania,Metal ores,1990,191.52455975330258,MISO2
+Oceania,Metal ores,1991,194.56410177451542,MISO2
+Oceania,Metal ores,1992,197.66182997435465,MISO2
+Oceania,Metal ores,1993,202.07502969697714,MISO2
+Oceania,Metal ores,1994,206.77313276348954,MISO2
+Oceania,Metal ores,1995,210.7383483227848,MISO2
+Oceania,Metal ores,1996,215.50761279352864,MISO2
+Oceania,Metal ores,1997,220.8341680925814,MISO2
+Oceania,Metal ores,1998,226.64888686035115,MISO2
+Oceania,Metal ores,1999,232.1441932413758,MISO2
+Oceania,Metal ores,2000,236.66409699879284,MISO2
+Oceania,Metal ores,2001,241.72086343595927,MISO2
+Oceania,Metal ores,2002,247.45908872864797,MISO2
+Oceania,Metal ores,2003,254.64123372355076,MISO2
+Oceania,Metal ores,2004,261.97141631348376,MISO2
+Oceania,Metal ores,2005,269.79679014228924,MISO2
+Oceania,Metal ores,2006,277.23030243507264,MISO2
+Oceania,Metal ores,2007,285.29241242972313,MISO2
+Oceania,Metal ores,2008,293.6851839196226,MISO2
+Oceania,Metal ores,2009,298.5978641702586,MISO2
+Oceania,Metal ores,2010,306.55316982681325,MISO2
+Oceania,Metal ores,2011,314.6973631209707,MISO2
+Oceania,Metal ores,2012,323.46159292930463,MISO2
+Oceania,Metal ores,2013,330.5634822918665,MISO2
+Oceania,Metal ores,2014,337.7743551460536,MISO2
+Oceania,Metal ores,2015,345.0333437762014,MISO2
+Oceania,Metal ores,2016,351.7450044729802,MISO2
+Oceania,Non-metallic minerals,1900,90.45502666268486,MISO2
+Oceania,Non-metallic minerals,1901,94.92046976546213,MISO2
+Oceania,Non-metallic minerals,1902,99.5011018523553,MISO2
+Oceania,Non-metallic minerals,1903,104.31514706626236,MISO2
+Oceania,Non-metallic minerals,1904,109.30758883123204,MISO2
+Oceania,Non-metallic minerals,1905,114.46337950104508,MISO2
+Oceania,Non-metallic minerals,1906,119.89239926541406,MISO2
+Oceania,Non-metallic minerals,1907,125.48968770856187,MISO2
+Oceania,Non-metallic minerals,1908,131.12198879254012,MISO2
+Oceania,Non-metallic minerals,1909,137.05167717427364,MISO2
+Oceania,Non-metallic minerals,1910,143.36220273114387,MISO2
+Oceania,Non-metallic minerals,1911,149.853669152354,MISO2
+Oceania,Non-metallic minerals,1912,156.64009997211272,MISO2
+Oceania,Non-metallic minerals,1913,163.7462908347829,MISO2
+Oceania,Non-metallic minerals,1914,170.8167580831053,MISO2
+Oceania,Non-metallic minerals,1915,177.77789858127127,MISO2
+Oceania,Non-metallic minerals,1916,184.945184630178,MISO2
+Oceania,Non-metallic minerals,1917,192.13170057020736,MISO2
+Oceania,Non-metallic minerals,1918,199.29351520969226,MISO2
+Oceania,Non-metallic minerals,1919,206.7999104083548,MISO2
+Oceania,Non-metallic minerals,1920,214.62881301373605,MISO2
+Oceania,Non-metallic minerals,1921,222.48117460453443,MISO2
+Oceania,Non-metallic minerals,1922,230.9995022339325,MISO2
+Oceania,Non-metallic minerals,1923,240.30507305276404,MISO2
+Oceania,Non-metallic minerals,1924,250.37632745587263,MISO2
+Oceania,Non-metallic minerals,1925,261.1089681999524,MISO2
+Oceania,Non-metallic minerals,1926,272.2448917049001,MISO2
+Oceania,Non-metallic minerals,1927,284.25767325652026,MISO2
+Oceania,Non-metallic minerals,1928,296.57488279310235,MISO2
+Oceania,Non-metallic minerals,1929,308.7551636819764,MISO2
+Oceania,Non-metallic minerals,1930,319.2468495936685,MISO2
+Oceania,Non-metallic minerals,1931,327.2964739488873,MISO2
+Oceania,Non-metallic minerals,1932,334.776160323436,MISO2
+Oceania,Non-metallic minerals,1933,343.07445855489215,MISO2
+Oceania,Non-metallic minerals,1934,352.4042775918344,MISO2
+Oceania,Non-metallic minerals,1935,363.01124932494355,MISO2
+Oceania,Non-metallic minerals,1936,374.5887629743411,MISO2
+Oceania,Non-metallic minerals,1937,387.2970331284113,MISO2
+Oceania,Non-metallic minerals,1938,400.7028564731666,MISO2
+Oceania,Non-metallic minerals,1939,414.1758263267424,MISO2
+Oceania,Non-metallic minerals,1940,427.8844725935038,MISO2
+Oceania,Non-metallic minerals,1941,441.9915607139792,MISO2
+Oceania,Non-metallic minerals,1942,456.5438354879105,MISO2
+Oceania,Non-metallic minerals,1943,471.23137374005705,MISO2
+Oceania,Non-metallic minerals,1944,485.7486307815559,MISO2
+Oceania,Non-metallic minerals,1945,500.04228998859446,MISO2
+Oceania,Non-metallic minerals,1946,514.1955055736781,MISO2
+Oceania,Non-metallic minerals,1947,528.4443038271299,MISO2
+Oceania,Non-metallic minerals,1948,543.8735918676268,MISO2
+Oceania,Non-metallic minerals,1949,560.1971472390678,MISO2
+Oceania,Non-metallic minerals,1950,578.7208902622932,MISO2
+Oceania,Non-metallic minerals,1951,599.9668382096925,MISO2
+Oceania,Non-metallic minerals,1952,622.4389225280433,MISO2
+Oceania,Non-metallic minerals,1953,648.1077383281195,MISO2
+Oceania,Non-metallic minerals,1954,677.8262976136251,MISO2
+Oceania,Non-metallic minerals,1955,710.7978196778705,MISO2
+Oceania,Non-metallic minerals,1956,746.8329052221385,MISO2
+Oceania,Non-metallic minerals,1957,785.0982258367682,MISO2
+Oceania,Non-metallic minerals,1958,826.1905916133419,MISO2
+Oceania,Non-metallic minerals,1959,871.072646430999,MISO2
+Oceania,Non-metallic minerals,1960,917.1305405780683,MISO2
+Oceania,Non-metallic minerals,1961,965.0040987476663,MISO2
+Oceania,Non-metallic minerals,1962,1014.0319759116743,MISO2
+Oceania,Non-metallic minerals,1963,1066.4732796816163,MISO2
+Oceania,Non-metallic minerals,1964,1124.8695653225368,MISO2
+Oceania,Non-metallic minerals,1965,1189.2197993919556,MISO2
+Oceania,Non-metallic minerals,1966,1252.6230041635,MISO2
+Oceania,Non-metallic minerals,1967,1315.97057254259,MISO2
+Oceania,Non-metallic minerals,1968,1384.2667631110685,MISO2
+Oceania,Non-metallic minerals,1969,1457.5806138785426,MISO2
+Oceania,Non-metallic minerals,1970,1534.4620348781027,MISO2
+Oceania,Non-metallic minerals,1971,1605.9494723695532,MISO2
+Oceania,Non-metallic minerals,1972,1682.1100846421546,MISO2
+Oceania,Non-metallic minerals,1973,1761.1414426085819,MISO2
+Oceania,Non-metallic minerals,1974,1840.0509691906896,MISO2
+Oceania,Non-metallic minerals,1975,1915.1923212046931,MISO2
+Oceania,Non-metallic minerals,1976,1992.2792123564184,MISO2
+Oceania,Non-metallic minerals,1977,2072.409757913867,MISO2
+Oceania,Non-metallic minerals,1978,2149.3980332327706,MISO2
+Oceania,Non-metallic minerals,1979,2227.1992394882973,MISO2
+Oceania,Non-metallic minerals,1980,2306.0322679207893,MISO2
+Oceania,Non-metallic minerals,1981,2386.441131286789,MISO2
+Oceania,Non-metallic minerals,1982,2461.0493922498786,MISO2
+Oceania,Non-metallic minerals,1983,2532.5574186660774,MISO2
+Oceania,Non-metallic minerals,1984,2609.2120461014356,MISO2
+Oceania,Non-metallic minerals,1985,2691.60071987165,MISO2
+Oceania,Non-metallic minerals,1986,2774.132049464113,MISO2
+Oceania,Non-metallic minerals,1987,2855.4436189497214,MISO2
+Oceania,Non-metallic minerals,1988,2943.1544738410594,MISO2
+Oceania,Non-metallic minerals,1989,3038.569353428338,MISO2
+Oceania,Non-metallic minerals,1990,3133.0934693942027,MISO2
+Oceania,Non-metallic minerals,1991,3216.7182716789857,MISO2
+Oceania,Non-metallic minerals,1992,3299.058517386436,MISO2
+Oceania,Non-metallic minerals,1993,3388.8081066696886,MISO2
+Oceania,Non-metallic minerals,1994,3487.710024304208,MISO2
+Oceania,Non-metallic minerals,1995,3587.688691793848,MISO2
+Oceania,Non-metallic minerals,1996,3678.7627395612367,MISO2
+Oceania,Non-metallic minerals,1997,3772.302259389765,MISO2
+Oceania,Non-metallic minerals,1998,3870.9670698260916,MISO2
+Oceania,Non-metallic minerals,1999,3970.420642376452,MISO2
+Oceania,Non-metallic minerals,2000,4071.608890825996,MISO2
+Oceania,Non-metallic minerals,2001,4160.532785175544,MISO2
+Oceania,Non-metallic minerals,2002,4263.1535577271,MISO2
+Oceania,Non-metallic minerals,2003,4369.7012144440605,MISO2
+Oceania,Non-metallic minerals,2004,4495.376277300419,MISO2
+Oceania,Non-metallic minerals,2005,4625.911163727785,MISO2
+Oceania,Non-metallic minerals,2006,4755.444547029923,MISO2
+Oceania,Non-metallic minerals,2007,4886.468398967156,MISO2
+Oceania,Non-metallic minerals,2008,5023.611565159427,MISO2
+Oceania,Non-metallic minerals,2009,5150.064030062395,MISO2
+Oceania,Non-metallic minerals,2010,5272.890032256921,MISO2
+Oceania,Non-metallic minerals,2011,5424.745755598146,MISO2
+Oceania,Non-metallic minerals,2012,5568.56679907087,MISO2
+Oceania,Non-metallic minerals,2013,5712.461299234849,MISO2
+Oceania,Non-metallic minerals,2014,5855.282178857035,MISO2
+Oceania,Non-metallic minerals,2015,5999.13342081089,MISO2
+Oceania,Non-metallic minerals,2016,6147.478728244991,MISO2
+South Asia,Metal ores,1900,0.8991382547661406,MISO2
+South Asia,Metal ores,1901,1.2588432668787637,MISO2
+South Asia,Metal ores,1902,1.646468819535812,MISO2
+South Asia,Metal ores,1903,2.0466390842386377,MISO2
+South Asia,Metal ores,1904,2.4557112199401248,MISO2
+South Asia,Metal ores,1905,2.897057017714553,MISO2
+South Asia,Metal ores,1906,3.364304783292338,MISO2
+South Asia,Metal ores,1907,3.8424880788140037,MISO2
+South Asia,Metal ores,1908,4.3038710668593145,MISO2
+South Asia,Metal ores,1909,4.802859466795408,MISO2
+South Asia,Metal ores,1910,5.327212383202959,MISO2
+South Asia,Metal ores,1911,5.871706626159639,MISO2
+South Asia,Metal ores,1912,6.534510213717982,MISO2
+South Asia,Metal ores,1913,7.259967616169468,MISO2
+South Asia,Metal ores,1914,7.925550550686236,MISO2
+South Asia,Metal ores,1915,8.517029992788439,MISO2
+South Asia,Metal ores,1916,9.142385159408432,MISO2
+South Asia,Metal ores,1917,9.745782279959547,MISO2
+South Asia,Metal ores,1918,10.319523480576137,MISO2
+South Asia,Metal ores,1919,10.972434955814203,MISO2
+South Asia,Metal ores,1920,11.653268372929997,MISO2
+South Asia,Metal ores,1921,12.31949906254465,MISO2
+South Asia,Metal ores,1922,13.008986365270019,MISO2
+South Asia,Metal ores,1923,13.9750381062411,MISO2
+South Asia,Metal ores,1924,15.22199224419348,MISO2
+South Asia,Metal ores,1925,16.49678482148044,MISO2
+South Asia,Metal ores,1926,17.795980731590305,MISO2
+South Asia,Metal ores,1927,19.35615095948102,MISO2
+South Asia,Metal ores,1928,20.845612256672517,MISO2
+South Asia,Metal ores,1929,22.658506762253182,MISO2
+South Asia,Metal ores,1930,24.166493299066627,MISO2
+South Asia,Metal ores,1931,25.465561105742893,MISO2
+South Asia,Metal ores,1932,26.508903931559743,MISO2
+South Asia,Metal ores,1933,27.650633586996175,MISO2
+South Asia,Metal ores,1934,29.00621769435751,MISO2
+South Asia,Metal ores,1935,30.469943780478058,MISO2
+South Asia,Metal ores,1936,31.989427264033964,MISO2
+South Asia,Metal ores,1937,33.616739284876,MISO2
+South Asia,Metal ores,1938,35.07943942272255,MISO2
+South Asia,Metal ores,1939,36.693308288995055,MISO2
+South Asia,Metal ores,1940,38.492450908689754,MISO2
+South Asia,Metal ores,1941,40.27921570778351,MISO2
+South Asia,Metal ores,1942,41.89054815468477,MISO2
+South Asia,Metal ores,1943,43.41650673884472,MISO2
+South Asia,Metal ores,1944,44.68791211766972,MISO2
+South Asia,Metal ores,1945,45.94091853080731,MISO2
+South Asia,Metal ores,1946,47.193667893780514,MISO2
+South Asia,Metal ores,1947,48.5133953501833,MISO2
+South Asia,Metal ores,1948,49.75074743155248,MISO2
+South Asia,Metal ores,1949,51.10107529993361,MISO2
+South Asia,Metal ores,1950,52.4792385150342,MISO2
+South Asia,Metal ores,1951,54.063181287079274,MISO2
+South Asia,Metal ores,1952,55.6784461123658,MISO2
+South Asia,Metal ores,1953,57.28759661255875,MISO2
+South Asia,Metal ores,1954,59.0965580087919,MISO2
+South Asia,Metal ores,1955,60.9364600804137,MISO2
+South Asia,Metal ores,1956,62.89892957895711,MISO2
+South Asia,Metal ores,1957,64.9190328449842,MISO2
+South Asia,Metal ores,1958,67.02695644304046,MISO2
+South Asia,Metal ores,1959,70.11814745455781,MISO2
+South Asia,Metal ores,1960,74.36684573262843,MISO2
+South Asia,Metal ores,1961,79.34246220529376,MISO2
+South Asia,Metal ores,1962,85.10879861530948,MISO2
+South Asia,Metal ores,1963,91.19590279830011,MISO2
+South Asia,Metal ores,1964,97.21351079376034,MISO2
+South Asia,Metal ores,1965,103.38501095574222,MISO2
+South Asia,Metal ores,1966,109.03501103006876,MISO2
+South Asia,Metal ores,1967,114.32956755106657,MISO2
+South Asia,Metal ores,1968,119.57202530006109,MISO2
+South Asia,Metal ores,1969,124.52986409226749,MISO2
+South Asia,Metal ores,1970,129.31617824123344,MISO2
+South Asia,Metal ores,1971,134.65975083422765,MISO2
+South Asia,Metal ores,1972,140.4026095872883,MISO2
+South Asia,Metal ores,1973,146.01635915189436,MISO2
+South Asia,Metal ores,1974,151.45779603968924,MISO2
+South Asia,Metal ores,1975,156.83858392919976,MISO2
+South Asia,Metal ores,1976,162.23034895869776,MISO2
+South Asia,Metal ores,1977,168.0254947205969,MISO2
+South Asia,Metal ores,1978,174.41807492115382,MISO2
+South Asia,Metal ores,1979,181.58976865878654,MISO2
+South Asia,Metal ores,1980,188.57768810225022,MISO2
+South Asia,Metal ores,1981,197.79656870237153,MISO2
+South Asia,Metal ores,1982,206.30531065910452,MISO2
+South Asia,Metal ores,1983,214.82687188959778,MISO2
+South Asia,Metal ores,1984,223.30490329245626,MISO2
+South Asia,Metal ores,1985,233.23915511541244,MISO2
+South Asia,Metal ores,1986,244.66667130087137,MISO2
+South Asia,Metal ores,1987,255.90864241542306,MISO2
+South Asia,Metal ores,1988,267.4852338764667,MISO2
+South Asia,Metal ores,1989,278.8787473424217,MISO2
+South Asia,Metal ores,1990,290.5551489288889,MISO2
+South Asia,Metal ores,1991,301.4717924037209,MISO2
+South Asia,Metal ores,1992,315.105986489153,MISO2
+South Asia,Metal ores,1993,326.7115715050861,MISO2
+South Asia,Metal ores,1994,342.8987406871282,MISO2
+South Asia,Metal ores,1995,361.5127207195963,MISO2
+South Asia,Metal ores,1996,381.4944597145688,MISO2
+South Asia,Metal ores,1997,401.00032547448853,MISO2
+South Asia,Metal ores,1998,420.0115636192164,MISO2
+South Asia,Metal ores,1999,437.79289233302023,MISO2
+South Asia,Metal ores,2000,454.210189764361,MISO2
+South Asia,Metal ores,2001,471.19184049916294,MISO2
+South Asia,Metal ores,2002,488.44699023103925,MISO2
+South Asia,Metal ores,2003,506.4509263912935,MISO2
+South Asia,Metal ores,2004,526.8652898837713,MISO2
+South Asia,Metal ores,2005,559.5934161923008,MISO2
+South Asia,Metal ores,2006,595.7686904803475,MISO2
+South Asia,Metal ores,2007,635.3571101079278,MISO2
+South Asia,Metal ores,2008,677.3018813778382,MISO2
+South Asia,Metal ores,2009,725.2549362432426,MISO2
+South Asia,Metal ores,2010,778.4653627359527,MISO2
+South Asia,Metal ores,2011,833.8107746608673,MISO2
+South Asia,Metal ores,2012,893.2242928956846,MISO2
+South Asia,Metal ores,2013,952.6576842952335,MISO2
+South Asia,Metal ores,2014,1014.5091455839192,MISO2
+South Asia,Metal ores,2015,1084.0881580629205,MISO2
+South Asia,Metal ores,2016,1157.602007930704,MISO2
+South Asia,Non-metallic minerals,1900,5881.310315106196,MISO2
+South Asia,Non-metallic minerals,1901,5938.097851789277,MISO2
+South Asia,Non-metallic minerals,1902,5994.867352636214,MISO2
+South Asia,Non-metallic minerals,1903,6051.798982470004,MISO2
+South Asia,Non-metallic minerals,1904,6108.888295762861,MISO2
+South Asia,Non-metallic minerals,1905,6166.153112178392,MISO2
+South Asia,Non-metallic minerals,1906,6223.395164262924,MISO2
+South Asia,Non-metallic minerals,1907,6280.705083646092,MISO2
+South Asia,Non-metallic minerals,1908,6338.1192930691395,MISO2
+South Asia,Non-metallic minerals,1909,6395.893840489762,MISO2
+South Asia,Non-metallic minerals,1910,6453.549757154255,MISO2
+South Asia,Non-metallic minerals,1911,6511.007702079067,MISO2
+South Asia,Non-metallic minerals,1912,6568.161875892301,MISO2
+South Asia,Non-metallic minerals,1913,6625.086850968286,MISO2
+South Asia,Non-metallic minerals,1914,6681.385744015487,MISO2
+South Asia,Non-metallic minerals,1915,6737.325729420902,MISO2
+South Asia,Non-metallic minerals,1916,6792.892650005116,MISO2
+South Asia,Non-metallic minerals,1917,6847.928592005766,MISO2
+South Asia,Non-metallic minerals,1918,6902.418606888038,MISO2
+South Asia,Non-metallic minerals,1919,6956.635980873054,MISO2
+South Asia,Non-metallic minerals,1920,7010.364392113744,MISO2
+South Asia,Non-metallic minerals,1921,7064.362388980048,MISO2
+South Asia,Non-metallic minerals,1922,7119.0339323210155,MISO2
+South Asia,Non-metallic minerals,1923,7174.688831206266,MISO2
+South Asia,Non-metallic minerals,1924,7231.146045122089,MISO2
+South Asia,Non-metallic minerals,1925,7288.885730729703,MISO2
+South Asia,Non-metallic minerals,1926,7347.248825722982,MISO2
+South Asia,Non-metallic minerals,1927,7407.0919538247745,MISO2
+South Asia,Non-metallic minerals,1928,7466.600299358187,MISO2
+South Asia,Non-metallic minerals,1929,7526.7824467659575,MISO2
+South Asia,Non-metallic minerals,1930,7587.341578968848,MISO2
+South Asia,Non-metallic minerals,1931,7648.704139412176,MISO2
+South Asia,Non-metallic minerals,1932,7710.01873443864,MISO2
+South Asia,Non-metallic minerals,1933,7771.67284337399,MISO2
+South Asia,Non-metallic minerals,1934,7834.498335337259,MISO2
+South Asia,Non-metallic minerals,1935,7898.234622367789,MISO2
+South Asia,Non-metallic minerals,1936,7962.695070287141,MISO2
+South Asia,Non-metallic minerals,1937,8028.5505551528695,MISO2
+South Asia,Non-metallic minerals,1938,8096.525460233724,MISO2
+South Asia,Non-metallic minerals,1939,8164.947491619183,MISO2
+South Asia,Non-metallic minerals,1940,8234.05052469167,MISO2
+South Asia,Non-metallic minerals,1941,8303.465838729195,MISO2
+South Asia,Non-metallic minerals,1942,8373.02603188132,MISO2
+South Asia,Non-metallic minerals,1943,8442.680203113841,MISO2
+South Asia,Non-metallic minerals,1944,8512.405086164592,MISO2
+South Asia,Non-metallic minerals,1945,8582.194089499635,MISO2
+South Asia,Non-metallic minerals,1946,8652.060434908677,MISO2
+South Asia,Non-metallic minerals,1947,8722.81639461638,MISO2
+South Asia,Non-metallic minerals,1948,8793.317813893613,MISO2
+South Asia,Non-metallic minerals,1949,8869.838159325122,MISO2
+South Asia,Non-metallic minerals,1950,8946.100044902432,MISO2
+South Asia,Non-metallic minerals,1951,9030.243495554007,MISO2
+South Asia,Non-metallic minerals,1952,9118.624441002843,MISO2
+South Asia,Non-metallic minerals,1953,9210.074850710216,MISO2
+South Asia,Non-metallic minerals,1954,9307.493126884801,MISO2
+South Asia,Non-metallic minerals,1955,9414.486191525779,MISO2
+South Asia,Non-metallic minerals,1956,9534.289149500095,MISO2
+South Asia,Non-metallic minerals,1957,9664.04431884371,MISO2
+South Asia,Non-metallic minerals,1958,9800.331923503023,MISO2
+South Asia,Non-metallic minerals,1959,9948.376533804763,MISO2
+South Asia,Non-metallic minerals,1960,10115.807039658728,MISO2
+South Asia,Non-metallic minerals,1961,10291.70705373937,MISO2
+South Asia,Non-metallic minerals,1962,10467.968905697759,MISO2
+South Asia,Non-metallic minerals,1963,10653.055525443535,MISO2
+South Asia,Non-metallic minerals,1964,10855.787569012546,MISO2
+South Asia,Non-metallic minerals,1965,11074.571910843972,MISO2
+South Asia,Non-metallic minerals,1966,11297.060441765818,MISO2
+South Asia,Non-metallic minerals,1967,11524.089951022097,MISO2
+South Asia,Non-metallic minerals,1968,11762.738009485667,MISO2
+South Asia,Non-metallic minerals,1969,12029.938045907524,MISO2
+South Asia,Non-metallic minerals,1970,12308.47773205113,MISO2
+South Asia,Non-metallic minerals,1971,12610.308968765956,MISO2
+South Asia,Non-metallic minerals,1972,12924.352045819025,MISO2
+South Asia,Non-metallic minerals,1973,13246.907349902103,MISO2
+South Asia,Non-metallic minerals,1974,13554.825738615758,MISO2
+South Asia,Non-metallic minerals,1975,13865.325399535823,MISO2
+South Asia,Non-metallic minerals,1976,14214.611171123683,MISO2
+South Asia,Non-metallic minerals,1977,14580.287663935493,MISO2
+South Asia,Non-metallic minerals,1978,14962.61922229655,MISO2
+South Asia,Non-metallic minerals,1979,15356.835908508068,MISO2
+South Asia,Non-metallic minerals,1980,15759.62519112854,MISO2
+South Asia,Non-metallic minerals,1981,16197.3234194168,MISO2
+South Asia,Non-metallic minerals,1982,16648.021913559638,MISO2
+South Asia,Non-metallic minerals,1983,17125.875602385597,MISO2
+South Asia,Non-metallic minerals,1984,17616.326412249357,MISO2
+South Asia,Non-metallic minerals,1985,18134.591580881108,MISO2
+South Asia,Non-metallic minerals,1986,18690.509949678646,MISO2
+South Asia,Non-metallic minerals,1987,19299.13089329611,MISO2
+South Asia,Non-metallic minerals,1988,19964.019715417762,MISO2
+South Asia,Non-metallic minerals,1989,20655.76103818563,MISO2
+South Asia,Non-metallic minerals,1990,21372.458275359088,MISO2
+South Asia,Non-metallic minerals,1991,22167.44647504095,MISO2
+South Asia,Non-metallic minerals,1992,22980.81063724611,MISO2
+South Asia,Non-metallic minerals,1993,23820.52453862742,MISO2
+South Asia,Non-metallic minerals,1994,24697.59557548438,MISO2
+South Asia,Non-metallic minerals,1995,25646.9806748697,MISO2
+South Asia,Non-metallic minerals,1996,26681.44490388942,MISO2
+South Asia,Non-metallic minerals,1997,27755.82820968971,MISO2
+South Asia,Non-metallic minerals,1998,28887.620561929776,MISO2
+South Asia,Non-metallic minerals,1999,30128.30957702976,MISO2
+South Asia,Non-metallic minerals,2000,31404.523146021253,MISO2
+South Asia,Non-metallic minerals,2001,32708.40891463133,MISO2
+South Asia,Non-metallic minerals,2002,34062.86234854686,MISO2
+South Asia,Non-metallic minerals,2003,35504.11289550585,MISO2
+South Asia,Non-metallic minerals,2004,37016.816610019916,MISO2
+South Asia,Non-metallic minerals,2005,38648.862942348314,MISO2
+South Asia,Non-metallic minerals,2006,40440.51437576248,MISO2
+South Asia,Non-metallic minerals,2007,42402.48960441411,MISO2
+South Asia,Non-metallic minerals,2008,44544.71286671016,MISO2
+South Asia,Non-metallic minerals,2009,46871.66303515623,MISO2
+South Asia,Non-metallic minerals,2010,49362.81218589046,MISO2
+South Asia,Non-metallic minerals,2011,52082.632349521664,MISO2
+South Asia,Non-metallic minerals,2012,54903.438795824346,MISO2
+South Asia,Non-metallic minerals,2013,57869.11961387678,MISO2
+South Asia,Non-metallic minerals,2014,60972.18005368492,MISO2
+South Asia,Non-metallic minerals,2015,64116.99465471596,MISO2
+South Asia,Non-metallic minerals,2016,67462.72163364319,MISO2
+Sub-Saharan Africa,Metal ores,1900,0.45526884969671716,MISO2
+Sub-Saharan Africa,Metal ores,1901,0.827607132087303,MISO2
+Sub-Saharan Africa,Metal ores,1902,1.2155915632835494,MISO2
+Sub-Saharan Africa,Metal ores,1903,1.618148431866624,MISO2
+Sub-Saharan Africa,Metal ores,1904,2.0289461417130177,MISO2
+Sub-Saharan Africa,Metal ores,1905,2.4690305876424548,MISO2
+Sub-Saharan Africa,Metal ores,1906,2.9327182441126984,MISO2
+Sub-Saharan Africa,Metal ores,1907,3.4062735970985023,MISO2
+Sub-Saharan Africa,Metal ores,1908,3.8661122183990093,MISO2
+Sub-Saharan Africa,Metal ores,1909,4.3415478581880595,MISO2
+Sub-Saharan Africa,Metal ores,1910,4.843764981591673,MISO2
+Sub-Saharan Africa,Metal ores,1911,5.360617926816958,MISO2
+Sub-Saharan Africa,Metal ores,1912,5.908145358835862,MISO2
+Sub-Saharan Africa,Metal ores,1913,6.477820571744205,MISO2
+Sub-Saharan Africa,Metal ores,1914,6.96255606440022,MISO2
+Sub-Saharan Africa,Metal ores,1915,7.359507494792285,MISO2
+Sub-Saharan Africa,Metal ores,1916,7.813572235282084,MISO2
+Sub-Saharan Africa,Metal ores,1917,8.24500915409989,MISO2
+Sub-Saharan Africa,Metal ores,1918,8.628518633581947,MISO2
+Sub-Saharan Africa,Metal ores,1919,9.055685571918717,MISO2
+Sub-Saharan Africa,Metal ores,1920,9.520863723337614,MISO2
+Sub-Saharan Africa,Metal ores,1921,9.915375746944157,MISO2
+Sub-Saharan Africa,Metal ores,1922,10.387323286162129,MISO2
+Sub-Saharan Africa,Metal ores,1923,10.877546856177204,MISO2
+Sub-Saharan Africa,Metal ores,1924,11.417692479912358,MISO2
+Sub-Saharan Africa,Metal ores,1925,11.997757710451712,MISO2
+Sub-Saharan Africa,Metal ores,1926,12.597702672657634,MISO2
+Sub-Saharan Africa,Metal ores,1927,13.243781430550195,MISO2
+Sub-Saharan Africa,Metal ores,1928,13.923417907184323,MISO2
+Sub-Saharan Africa,Metal ores,1929,14.652876598762612,MISO2
+Sub-Saharan Africa,Metal ores,1930,15.317474665098526,MISO2
+Sub-Saharan Africa,Metal ores,1931,15.895337099539917,MISO2
+Sub-Saharan Africa,Metal ores,1932,16.3938318411031,MISO2
+Sub-Saharan Africa,Metal ores,1933,16.87742914175385,MISO2
+Sub-Saharan Africa,Metal ores,1934,17.45110370311027,MISO2
+Sub-Saharan Africa,Metal ores,1935,18.078199543778624,MISO2
+Sub-Saharan Africa,Metal ores,1936,18.822591480731475,MISO2
+Sub-Saharan Africa,Metal ores,1937,19.75153777981818,MISO2
+Sub-Saharan Africa,Metal ores,1938,20.60741335880275,MISO2
+Sub-Saharan Africa,Metal ores,1939,21.469025996069526,MISO2
+Sub-Saharan Africa,Metal ores,1940,22.391222219988194,MISO2
+Sub-Saharan Africa,Metal ores,1941,23.307994281268964,MISO2
+Sub-Saharan Africa,Metal ores,1942,24.261536796857047,MISO2
+Sub-Saharan Africa,Metal ores,1943,25.29309203535106,MISO2
+Sub-Saharan Africa,Metal ores,1944,26.33903483089167,MISO2
+Sub-Saharan Africa,Metal ores,1945,27.410768816088797,MISO2
+Sub-Saharan Africa,Metal ores,1946,28.45318259263063,MISO2
+Sub-Saharan Africa,Metal ores,1947,29.575221331560297,MISO2
+Sub-Saharan Africa,Metal ores,1948,30.796745565001665,MISO2
+Sub-Saharan Africa,Metal ores,1949,32.107241017964164,MISO2
+Sub-Saharan Africa,Metal ores,1950,33.53477767698543,MISO2
+Sub-Saharan Africa,Metal ores,1951,35.189319314856036,MISO2
+Sub-Saharan Africa,Metal ores,1952,37.118008525001365,MISO2
+Sub-Saharan Africa,Metal ores,1953,39.159031606089165,MISO2
+Sub-Saharan Africa,Metal ores,1954,41.37592510098035,MISO2
+Sub-Saharan Africa,Metal ores,1955,43.802323136774895,MISO2
+Sub-Saharan Africa,Metal ores,1956,46.32809069026673,MISO2
+Sub-Saharan Africa,Metal ores,1957,49.15432351013612,MISO2
+Sub-Saharan Africa,Metal ores,1958,52.004989475206656,MISO2
+Sub-Saharan Africa,Metal ores,1959,55.022190208930546,MISO2
+Sub-Saharan Africa,Metal ores,1960,58.44836065408616,MISO2
+Sub-Saharan Africa,Metal ores,1961,62.300691326741266,MISO2
+Sub-Saharan Africa,Metal ores,1962,66.33640747636018,MISO2
+Sub-Saharan Africa,Metal ores,1963,71.17087655809489,MISO2
+Sub-Saharan Africa,Metal ores,1964,77.17325657927076,MISO2
+Sub-Saharan Africa,Metal ores,1965,83.95720645159882,MISO2
+Sub-Saharan Africa,Metal ores,1966,89.78718200022699,MISO2
+Sub-Saharan Africa,Metal ores,1967,96.20829044873906,MISO2
+Sub-Saharan Africa,Metal ores,1968,103.41554074606987,MISO2
+Sub-Saharan Africa,Metal ores,1969,111.05341277398836,MISO2
+Sub-Saharan Africa,Metal ores,1970,119.94671898627836,MISO2
+Sub-Saharan Africa,Metal ores,1971,129.7824160378292,MISO2
+Sub-Saharan Africa,Metal ores,1972,138.96449877522969,MISO2
+Sub-Saharan Africa,Metal ores,1973,149.71756729186194,MISO2
+Sub-Saharan Africa,Metal ores,1974,160.97077192193163,MISO2
+Sub-Saharan Africa,Metal ores,1975,173.0007887456139,MISO2
+Sub-Saharan Africa,Metal ores,1976,186.0372683621059,MISO2
+Sub-Saharan Africa,Metal ores,1977,196.29778937885524,MISO2
+Sub-Saharan Africa,Metal ores,1978,206.11797144058113,MISO2
+Sub-Saharan Africa,Metal ores,1979,215.5958319457745,MISO2
+Sub-Saharan Africa,Metal ores,1980,227.10236886277724,MISO2
+Sub-Saharan Africa,Metal ores,1981,240.26263968175468,MISO2
+Sub-Saharan Africa,Metal ores,1982,248.01636496343977,MISO2
+Sub-Saharan Africa,Metal ores,1983,255.45396533632646,MISO2
+Sub-Saharan Africa,Metal ores,1984,262.4842584309061,MISO2
+Sub-Saharan Africa,Metal ores,1985,271.9195543992008,MISO2
+Sub-Saharan Africa,Metal ores,1986,278.45109436480175,MISO2
+Sub-Saharan Africa,Metal ores,1987,287.3048402994025,MISO2
+Sub-Saharan Africa,Metal ores,1988,294.3227462585944,MISO2
+Sub-Saharan Africa,Metal ores,1989,301.38160533221316,MISO2
+Sub-Saharan Africa,Metal ores,1990,308.53756224786014,MISO2
+Sub-Saharan Africa,Metal ores,1991,318.14407559060436,MISO2
+Sub-Saharan Africa,Metal ores,1992,325.5116181674304,MISO2
+Sub-Saharan Africa,Metal ores,1993,331.88915186240456,MISO2
+Sub-Saharan Africa,Metal ores,1994,338.36359219569067,MISO2
+Sub-Saharan Africa,Metal ores,1995,345.22280211290496,MISO2
+Sub-Saharan Africa,Metal ores,1996,350.79801568918066,MISO2
+Sub-Saharan Africa,Metal ores,1997,357.8219236446081,MISO2
+Sub-Saharan Africa,Metal ores,1998,364.39140030024765,MISO2
+Sub-Saharan Africa,Metal ores,1999,369.4807947229843,MISO2
+Sub-Saharan Africa,Metal ores,2000,374.7308214670432,MISO2
+Sub-Saharan Africa,Metal ores,2001,382.2134593785761,MISO2
+Sub-Saharan Africa,Metal ores,2002,390.24944400386687,MISO2
+Sub-Saharan Africa,Metal ores,2003,399.0062286934873,MISO2
+Sub-Saharan Africa,Metal ores,2004,408.0330813726997,MISO2
+Sub-Saharan Africa,Metal ores,2005,418.5879843100175,MISO2
+Sub-Saharan Africa,Metal ores,2006,433.824825722822,MISO2
+Sub-Saharan Africa,Metal ores,2007,448.83056560775304,MISO2
+Sub-Saharan Africa,Metal ores,2008,464.04856282977414,MISO2
+Sub-Saharan Africa,Metal ores,2009,483.64483829684724,MISO2
+Sub-Saharan Africa,Metal ores,2010,508.9212597467409,MISO2
+Sub-Saharan Africa,Metal ores,2011,539.3333857415415,MISO2
+Sub-Saharan Africa,Metal ores,2012,566.7734480881699,MISO2
+Sub-Saharan Africa,Metal ores,2013,597.9091679054301,MISO2
+Sub-Saharan Africa,Metal ores,2014,627.7197412799242,MISO2
+Sub-Saharan Africa,Metal ores,2015,655.7725485086488,MISO2
+Sub-Saharan Africa,Metal ores,2016,675.765273295918,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1900,349.2509766458522,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1901,355.58450674574044,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1902,362.34380709992524,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1903,369.8773131080192,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1904,377.4955884067955,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1905,385.45290441466085,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1906,393.78514245648324,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1907,402.14789348641017,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1908,409.81870497547635,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1909,417.7290235731842,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1910,425.15077271848634,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1911,432.7001570840396,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1912,440.4440099617457,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1913,448.34122181322505,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1914,456.39747487142165,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1915,464.6152653511077,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1916,473.00186416130197,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1917,481.54275028545794,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1918,490.236318212241,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1919,499.1293603903388,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1920,508.26313057116147,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1921,517.0975603152754,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1922,526.4484926177855,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1923,536.2480215973461,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1924,546.7549090588903,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1925,557.8542565265437,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1926,569.7750005095056,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1927,582.978390016395,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1928,597.4405639792125,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1929,612.9401120300237,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1930,628.2630481786009,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1931,642.0594831610089,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1932,654.2733112659531,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1933,667.1111496575878,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1934,681.4368722989235,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1935,698.5877096320675,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1936,717.8258208728007,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1937,739.2858978764216,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1938,760.2342618860181,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1939,781.9874044572782,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1940,804.5186634443851,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1941,827.5899069796643,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1942,851.108259467575,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1943,875.0144684708612,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1944,899.3954847458647,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1945,924.1878132652186,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1946,949.4649822564976,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1947,975.213926376161,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1948,1005.7178707908336,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1949,1039.0770960792524,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1950,1077.904267041433,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1951,1122.6899574926051,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1952,1168.0438483665882,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1953,1216.093048972841,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1954,1268.9661315198903,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1955,1326.5464697220837,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1956,1387.1287840966354,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1957,1449.7890787701265,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1958,1513.8979391419905,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1959,1578.1070633609004,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1960,1641.5795664420934,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1961,1705.2743282370448,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1962,1772.5607488164908,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1963,1844.3715233738376,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1964,1925.200720471064,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1965,2016.6540662528532,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1966,2114.167192156782,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1967,2212.734829313487,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1968,2320.883284800282,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1969,2441.6771871330034,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1970,2585.4579404803403,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1971,2739.1712894384164,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1972,2901.562577284016,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1973,3072.587665365273,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1974,3249.4260865857086,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1975,3428.7868469079754,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1976,3605.973279535152,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1977,3804.2067723537402,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1978,3997.9252496671797,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1979,4201.131383490645,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1980,4413.875159477281,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1981,4642.023532717674,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1982,4863.97008614209,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1983,5070.190288138953,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1984,5267.48237747196,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1985,5456.573304575497,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1986,5654.747665077289,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1987,5866.099386996351,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1988,6084.5342700410765,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1989,6302.060050461635,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1990,6513.2056281443265,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1991,6813.315173315162,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1992,7106.109121660637,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1993,7406.66796576805,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1994,7702.505046181314,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1995,8029.240631695801,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1996,8385.097042700401,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1997,8748.760186821484,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1998,9144.749036357614,MISO2
+Sub-Saharan Africa,Non-metallic minerals,1999,9533.790801199088,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2000,9937.116783206975,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2001,10354.853152042298,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2002,10785.15829679292,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2003,11239.661800127475,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2004,11749.737290867308,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2005,12314.428900616038,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2006,12897.615019730241,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2007,13517.162517129995,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2008,14205.377649823178,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2009,14918.341771304347,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2010,15678.017121893345,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2011,16498.019781259707,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2012,17393.741963816872,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2013,18368.76249536665,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2014,19455.89037819031,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2015,20611.061183548423,MISO2
+Sub-Saharan Africa,Non-metallic minerals,2016,21843.250371591934,MISO2

@@ -4,7 +4,7 @@
 ## as a line instead of the Min-Max / P25-P75 bands:
 ##   grey  = all runs
 ##   green = low material growth: bottom LOW_SHARE of total material growth
-##           2024-FORECAST_END (mf_total_cagr, as in Figures 3 and 5)
+##           2024-FORECAST_END (mf_total_cagr, as in Figures 3 and 4)
 ##   dashed = median of all runs, in the line's Figure 2 colour
 ## Historical lines as in Figure 2. Every run starts from the HIST_END historical
 ## value (Figure 2 SECTION F2), so projections fan out from where history ends.

@@ -155,12 +155,12 @@ p_pyramid <- pyramid_data %>%
 p_pyramid
 
 # fmt: skip
-ggsave("Figures/Ext-Data-Figures/ExtFig03_AgeProfile_2024.png", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
+ggsave("Figures/Supporting-Figures/S09_AgeProfile_2024.png", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
 # fmt: skip
-ggsave("Figures/SVG/Ext-Data-Figures/ExtFig03_AgeProfile_2024.svg", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
-clean_svg("Figures/SVG/Ext-Data-Figures/ExtFig03_AgeProfile_2024.svg")
+ggsave("Figures/SVG/Supporting-Figures/S09_AgeProfile_2024.svg", ggplot2::last_plot(), units = 'cm', dpi = 600, width = 8.7*2, height = 8.7)
+clean_svg("Figures/SVG/Supporting-Figures/S09_AgeProfile_2024.svg")
 dir.create("Figures/Ext-Data-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
-readr::write_csv(pyramid_data, "Figures/Ext-Data-Figures/RawData/ExtFig03_AgeProfile_2024.csv")
+readr::write_csv(pyramid_data, "Figures/Supporting-Figures/RawData/S09_AgeProfile_2024.csv")
 
 # -- Plot 2: 2024 age distribution faceted by region (Buildings vs Civil infrastructure) --------------------------------
 
@@ -305,7 +305,7 @@ age_ticks_df_msl <- pyramid_data_msl %>% distinct(cohort_bin)
 
 total_stock_msl <- pyramid_data_msl |> group_by(end_use) |> reframe(stock_Gt = sum(stock_Gt)) |> ungroup()
 
-# Marginal age-profile lines (same design as S07; baseline scaled to this figure's Gt range)
+# Marginal age-profile lines (same design as S09; baseline scaled to this figure's Gt range)
 dens_base_msl <- 2.6 # Gt, axis position of the line baseline
 dens_width_msl <- 0.9 # Gt, width given to the largest share
 age_dist_msl <- pyramid_data_msl |>

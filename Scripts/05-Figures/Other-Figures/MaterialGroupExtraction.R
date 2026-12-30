@@ -1,5 +1,5 @@
 ## MaterialGroupExtraction.R  -> Figures/MaterialFlows/OtherMaterials_DE_World.png (not in SI)
-## Same figures as Supporting-Figures/S17 - MetalOreExtraction.R for the other three material groups
+## Same figures as Supporting-Figures/S12 - MetalOreExtraction.R for the other three material groups
 ## (biomass, fossil fuels, non-metallic minerals): domestic extraction by Level 3
 ## material, world and by region, stacked areas sorted largest (bottom) to
 ## smallest (top), plus a stacked bar with latest-year shares.

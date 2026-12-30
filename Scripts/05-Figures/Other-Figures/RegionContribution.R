@@ -1,7 +1,7 @@
 ## =============================================================================
 ## RegionContribution.R  -> Figures/Simulation/RegionMixShares.png (not in SI)
 ## Regional composition figures across the MC uncertainty space.
-## Same structure as Supporting-Figures/S10 - MaterialContribution.R, but stacked fill = region
+## Same structure as 98-Exploratory/46-MaterialContribution_Cumulative.R, but stacked fill = region
 ## (PALETTE_REGIONS, 8 levels) instead of material category.
 ##
 ## Part A — Contribution by DMC level: stacked area showing how the regional

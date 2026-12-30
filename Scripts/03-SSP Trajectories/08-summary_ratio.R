@@ -246,6 +246,14 @@ for (v in levels(fig_data$var_label)) {
   fig_data_v <- fig_data %>% filter(var_label == v)
   fig_marker_v <- fig_marker %>% filter(var_label == v)
   fig_region_labels_v <- fig_region_labels %>% filter(var_label == v)
+  # Bars cut at X_MAX: their maximum, written at the right end above the bar
+  # (below it when another cut bar sits just above in the same SSP cluster)
+  fig_beyond_v <- fig_data_v %>%
+    filter(Max > X_MAX) %>%
+    group_by(SSP) %>%
+    arrange(y) %>%
+    mutate(lab_vjust = if_else(row_number() == 1, -0.4, 1.4)) %>%
+    ungroup()
 
   plots_ratio[[v]] <- ggplot(fig_data_v) +
     geom_vline(xintercept = 1, linetype = "dashed", colour = "grey60", linewidth = 0.3) +
@@ -260,6 +268,10 @@ for (v in levels(fig_data$var_label)) {
     geom_point(
       data = fig_marker_v, aes(x = rel, y = y, colour = region),
       shape = 21, fill = "white", stroke = 0.5, size = fig_marker_v$pt_size
+    ) +
+    geom_text(
+      data = fig_beyond_v, aes(x = X_MAX - 0.03, y = y, label = sprintf("%.1f", Max), colour = Region, vjust = lab_vjust),
+      hjust = 1, size = pb_annot_size("wide", 7)
     ) +
     scale_colour_manual(values = PALETTE_R10, guide = "none") +
     scale_linewidth_manual(values = c(`TRUE` = 1.3, `FALSE` = 0.35), guide = "none") +
@@ -296,16 +308,16 @@ fig_ratio <- patchwork::wrap_plots(plots_ratio, ncol = 2, nrow = 4) +
   )
 
 fig_name <- paste0("summary_ratio_", END_YEAR, "_", RATIO_BASE_YEAR)
-ggsave("Figures/Supporting-Figures/S08_SSP_IntensityRatio_2060_2025.png", fig_ratio, units = "cm", dpi = 600, width = 17, height = 23)
-ggsave("Figures/SVG/Supporting-Figures/S08_SSP_IntensityRatio_2060_2025.svg", fig_ratio, units = "cm", width = 17, height = 23)
-group_svg_layers("Figures/SVG/Supporting-Figures/S08_SSP_IntensityRatio_2060_2025.svg")
+ggsave("Figures/Supporting-Figures/S03_SSP_IntensityRatio_2060_2025.png", fig_ratio, units = "cm", dpi = 600, width = 17, height = 20)
+ggsave("Figures/SVG/Supporting-Figures/S03_SSP_IntensityRatio_2060_2025.svg", fig_ratio, units = "cm", width = 17, height = 20)
+group_svg_layers("Figures/SVG/Supporting-Figures/S03_SSP_IntensityRatio_2060_2025.svg")
 dir.create("Figures/Supporting-Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
 readr::write_csv(
   fig_data %>% dplyr::select(Variable, var_label, SSP, Region, Min, Max) %>%
     left_join(fig_marker %>% dplyr::select(Variable = metric, Region = region, SSP = ssp, marker_ratio = rel), by = c("Variable", "Region", "SSP")),
-  "Figures/Supporting-Figures/RawData/S08_SSP_IntensityRatio_2060_2025.csv"
+  "Figures/Supporting-Figures/RawData/S03_SSP_IntensityRatio_2060_2025.csv"
 )
 
-cat("  Saved", "Figures/Supporting-Figures/S08_SSP_IntensityRatio_2060_2025.png", "\n")
+cat("  Saved", "Figures/Supporting-Figures/S03_SSP_IntensityRatio_2060_2025.png", "\n")
 
 # EoF

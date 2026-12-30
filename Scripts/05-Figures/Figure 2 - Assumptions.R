@@ -27,6 +27,15 @@ library(patchwork)
 
 # ── Constants ----------------------------------------------------------------
 
+# Figure size. Rows of unequal panel height (ROW_H_CM, used as relative heights):
+# row 2 is the tallest, panel d has three labels stacked over its near-zero lines.
+# The fixed label angles further down were set on a 26.1 cm tall figure with panels
+# about 5 cm tall: ANGLE_ADJ flattens them by the change in panel height of each row
+FIG_W_CM <- 17.4
+FIG_H_CM <- 20
+ROW_H_CM <- c(3.0, 4.8, 3.9, 3.4)
+ANGLE_ADJ <- ROW_H_CM / 5
+
 HIST_END <- 2024L
 PROJ_END <- FORECAST_END # central projection horizon, Scripts/00-CommonParameters.R
 CI_LO <- 0.25
@@ -656,26 +665,23 @@ stock_env <- stock_env |>
   )
 
 
-# ── SECTION F3: Near-median composition bars for panels g/h -------------------
-# One stacked bar right of each panel at PROJ_END: the composition averaged over
-# every run whose PROJ_END total is within NEAR_MEDIAN_TOL of the median across
-# runs (not one run's mix), split by material (g) or end use (h), stacked to the
+# ── SECTION F3: Mean composition bars for panels g/h --------------------------
+# One stacked bar right of each panel at PROJ_END: the mean of the per-run shares
+# over all runs (same statistic as Figure 3 panel b and S08; not one run's mix),
+# split by material (g) or end use (h), stacked to the
 # median total in the same order as the historical areas, labelled with % shares.
 
-cat("F3: Near-median composition bars\n")
-
-NEAR_MEDIAN_TOL <- 0.02 # runs within +/-2% of the median PROJ_END total
+cat("F3: Mean composition bars\n")
 
 run_total_g <- results |>
   filter(year == PROJ_END) |>
   group_by(run_id) |>
   summarise(v = sum(primary_consumption_Mt, na.rm = TRUE), .groups = "drop")
-near_runs_g <- run_total_g$run_id[abs(run_total_g$v / median(run_total_g$v) - 1) <= NEAR_MEDIAN_TOL]
 
 # One bar at PROJ_END, outside the box; the HIST_END composition is
 # labelled directly on the historical stack (hist_lab_g / hist_lab_h below)
 bar_g <- results |>
-  filter(year == PROJ_END, run_id %in% near_runs_g) |>
+  filter(year == PROJ_END) |>
   mutate(
     mat_group = case_when(
       material_group == "biomass" ~ "Biomass",
@@ -702,10 +708,9 @@ run_total_h <- results |>
   filter(year == PROJ_END, material_group %in% c("metal_ores", "nonmetallic_minerals")) |>
   group_by(run_id) |>
   summarise(v = sum(in_use_stock_Mt, na.rm = TRUE), .groups = "drop")
-near_runs_h <- run_total_h$run_id[abs(run_total_h$v / median(run_total_h$v) - 1) <= NEAR_MEDIAN_TOL]
 
 bar_h <- results |>
-  filter(year == PROJ_END, run_id %in% near_runs_h, material_group %in% c("metal_ores", "nonmetallic_minerals")) |>
+  filter(year == PROJ_END, material_group %in% c("metal_ores", "nonmetallic_minerals")) |>
   mutate(
     end_use_label = case_when(
       material_key %in% c("Residential", "Non-residential") ~ "Buildings",
@@ -730,8 +735,6 @@ bar_h <- results |>
   ungroup() |>
   mutate(x0 = PROJ_END + 1)
 stopifnot(!anyNA(bar_g$mat_group), !anyNA(bar_h$end_use_label))
-
-cat("  Runs within", NEAR_MEDIAN_TOL * 100, "% of the median total -- (g):", length(near_runs_g), "| (h):", length(near_runs_h), "\n")
 
 # HIST_END shares, written on the historical stacked areas (same stacking order)
 hist_lab_g <- dmc_total_hist |>
@@ -916,21 +919,21 @@ p1 <- ggplot() +
     linewidth = PROJ_LW,
     linetype = "dashed"
   ) +
-  # custom legend (upper-left, above all historical data): nested Min-Max / P25-P75 bands + median,
-  # rows spaced 1.0 apart (was 0.5) for more vertical separation and legend height
+  # custom legend (lower-right, below the projection): nested Min-Max / P25-P75 bands + median,
+  # rows spaced 1.2 apart
   # fmt: skip
-  annotate("rect",xmin = 1978,xmax = 1989,ymin = 6.7,ymax = 9.7,fill = "grey50",alpha = RIBBON_ALPHA_MINMAX,colour = NA) +
+  annotate("rect",xmin = 2031,xmax = 2042,ymin = 0.9,ymax = 5.7,fill = "grey50",alpha = RIBBON_ALPHA_MINMAX,colour = NA) +
   # fmt: skip
-  annotate("rect",xmin = 1978,xmax = 1989,ymin = 7.45,ymax = 8.95,fill = "grey50",alpha = RIBBON_ALPHA_IQR,colour = NA) +
+  annotate("rect",xmin = 2031,xmax = 2042,ymin = 2.1,ymax = 4.5,fill = "grey50",alpha = RIBBON_ALPHA_IQR,colour = NA) +
   # fmt: skip
-  annotate("segment", x = 1977, xend = 1990, y = 8.2, yend = 8.2, colour = "grey35", linewidth = PROJ_LW,linetype="dashed") +
-  annotate("text", x = 1991, y = 9.7, label = "Max", hjust = 0, vjust = 0.5, size = LABEL_SZ, colour = "grey30") +
+  annotate("segment", x = 2030, xend = 2043, y = 3.3, yend = 3.3, colour = "grey35", linewidth = PROJ_LW,linetype="dashed") +
+  annotate("text", x = 2044, y = 5.7, label = "Max", hjust = 0, vjust = 0.5, size = LABEL_SZ, colour = "grey30") +
   # fmt: skip
-  annotate("text", x = 1991, y = 8.95,  label = paste0(round(CI_HI * 100), "%ile") , hjust = 0, vjust = 0.5, size = LABEL_SZ, colour = "grey30") +
-  annotate("text", x = 1991, y = 8.2, label = "median", hjust = 0, vjust = 0.5, size = LABEL_SZ, colour = "grey30") +
+  annotate("text", x = 2044, y = 4.5,  label = paste0(round(CI_HI * 100), "%ile") , hjust = 0, vjust = 0.5, size = LABEL_SZ, colour = "grey30") +
+  annotate("text", x = 2044, y = 3.3, label = "median", hjust = 0, vjust = 0.5, size = LABEL_SZ, colour = "grey30") +
   # fmt: skip
-  annotate("text", x = 1991, y = 7.45,  label = paste0(round(CI_LO * 100), "%ile") , hjust = 0, vjust = 0.5, size = LABEL_SZ, colour = "grey30") +
-  annotate("text", x = 1991, y = 6.7, label = "Min", hjust = 0, vjust = 0.5, size = LABEL_SZ, colour = "grey30") +
+  annotate("text", x = 2044, y = 2.1,  label = paste0(round(CI_LO * 100), "%ile") , hjust = 0, vjust = 0.5, size = LABEL_SZ, colour = "grey30") +
+  annotate("text", x = 2044, y = 0.9, label = "Min", hjust = 0, vjust = 0.5, size = LABEL_SZ, colour = "grey30") +
   present_line_bot +
   x_sc +
   y_sc +
@@ -1024,7 +1027,7 @@ p3 <- ggplot() +
         ),
         by = "label_x"
       ),
-    aes(x = x, y = y, colour = material_category, label = label_x, angle = angle),
+    aes(x = x, y = y, colour = material_category, label = label_x, angle = atan(ANGLE_ADJ[2] * tan(angle * pi / 180)) * 180 / pi),
     size = LABEL_SZ, show.legend = FALSE
   ) +
   present_line +
@@ -1089,7 +1092,7 @@ p3_gdp <- ggplot() +
         ),
         by = "label_x"
       ),
-    aes(x = x, y = y, colour = material_category, label = label_x, angle = angle),
+    aes(x = x, y = y, colour = material_category, label = label_x, angle = atan(ANGLE_ADJ[2] * tan(angle * pi / 180)) * 180 / pi),
     size = LABEL_SZ, show.legend = FALSE
   ) +
   present_line +
@@ -1101,7 +1104,7 @@ p3_gdp <- ggplot() +
   scale_colour_manual(values = PALETTE_MATERIALS, guide = "none") +
   scale_fill_manual(values = PALETTE_MATERIALS, guide = "none") +
   panel_tag("c", side = "right") +
-  labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "Biomass material flow intensity") +
+  labs(x = NULL, y = "Material consumption\nper GDP (kg/$)", title = "Biomass material flow intensity") +
   theme_pb_large() +
   FONT_BUMP
 
@@ -1148,7 +1151,7 @@ p4 <- ggplot() +
       "Natural Gas", 1982, 0.0268, 0,
       "Other fossil fuels", 1987, 0.0073, 0
     ),
-    aes(x = x, y = y, colour = material_category, label = material_category, angle = angle),
+    aes(x = x, y = y, colour = material_category, label = material_category, angle = atan(ANGLE_ADJ[3] * tan(angle * pi / 180)) * 180 / pi),
     size = LABEL_SZ, show.legend = FALSE
   ) +
   present_line +
@@ -1160,7 +1163,7 @@ p4 <- ggplot() +
   scale_colour_manual(values = PALETTE_MATERIALS, guide = "none") +
   scale_fill_manual(values = PALETTE_MATERIALS, guide = "none") +
   panel_tag("e", side = "right") +
-  labs(x = NULL, y = "Material consumption per GDP (kg/$)", title = "Fossil fuels material flow intensity") +
+  labs(x = NULL, y = "Material consumption\nper GDP (kg/$)", title = "Fossil fuels material flow intensity") +
   theme_pb_large() +
   FONT_BUMP
 
@@ -1210,18 +1213,18 @@ p5 <- ggplot() +
       "Machinery", 2014.5, 0.0490, 0,
       "Non-residential Bldg", 1998, 0.0341, -14,
       "Vehicles", 1978.5, 0.0323, 7.6,
-      "Packaging", 1981.3, 0.0188, 0,
+      "Packaging", 1981.3, 0.0200, 0,
       "Durables", 1988.1, 0.0121, 0,
       "Power sector", 2010.9, 0.0113, 0
     ),
-    aes(x = x, y = y, label = end_use_label, colour = end_use_label, angle = angle),
+    aes(x = x, y = y, label = end_use_label, colour = end_use_label, angle = atan(ANGLE_ADJ[2] * tan(angle * pi / 180)) * 180 / pi),
     size = LABEL_SZ, show.legend = FALSE
   ) +
   # Leader lines from the Packaging / Power sector labels to their near-zero lines
   geom_segment(
     data = tibble::tribble(
       ~end_use_label, ~x, ~y, ~xend, ~yend,
-      "Packaging", 1977.4, 0.0142, 1981.9, 0.00045,
+      "Packaging", 1977.4, 0.0154, 1981.9, 0.00045,
       "Power sector", 2010.6, 0.0082, 2013.9, 0.0028
     ),
     aes(x = x, y = y, xend = xend, yend = yend, colour = end_use_label),
@@ -1236,7 +1239,7 @@ p5 <- ggplot() +
   scale_colour_manual(values = PALETTE_SUBENDUSE, guide = "none") +
   scale_fill_manual(values = PALETTE_SUBENDUSE, guide = "none") +
   panel_tag("d", side = "right") +
-  labs(x = "", y = "Metal stock per GDP (kg metal/$)", title = "Metals stock intensity") + # stock is metal mass, not ore
+  labs(x = "", y = "Metal stock per GDP\n(kg metal/$)", title = "Metals stock intensity") + # stock is metal mass, not ore
   theme_pb_large() +
   FONT_BUMP
 
@@ -1281,13 +1284,22 @@ p6 <- ggplot() +
     data = tibble::tribble(
       ~end_use_label, ~x, ~y, ~angle,
       "Roads", 1993, 3.40, 0,
-      "Residential Bldg", 1998.2, 1.72, 25,
-      "Non-residential Bldg", 1987.9, 0.94, 19.3,
-      "Civil eng.", 2015.6, 1.33, 22.8,
+      "Residential Bldg", 1987, 1.53, 17,
+      "Non-residential Bldg", 1999, 2.32, 0,
+      "Civil eng.", 2015, 1.06, 17,
       "Power sector", 2007.3, 0.21, 0
     ),
-    aes(x = x, y = y, label = end_use_label, colour = end_use_label, angle = angle),
+    aes(x = x, y = y, label = end_use_label, colour = end_use_label, angle = atan(ANGLE_ADJ[3] * tan(angle * pi / 180)) * 180 / pi),
     size = LABEL_SZ, show.legend = FALSE
+  ) +
+  # Line from the Non-residential Bldg label (between Roads and Residential) to its line
+  geom_segment(
+    data = tibble::tribble(
+      ~end_use_label, ~x, ~y, ~xend, ~yend,
+      "Non-residential Bldg", 2011, 2.21, 2019, 1.86
+    ),
+    aes(x = x, y = y, xend = xend, yend = yend, colour = end_use_label),
+    linewidth = 0.25, show.legend = FALSE
   ) +
   present_line +
   x_sc +
@@ -1326,7 +1338,7 @@ p7 <- ggplot() +
         ),
         by = "label"
       ),
-    aes(x = x, y = y, label = label, colour = mat_group, angle = angle),
+    aes(x = x, y = y, label = label, colour = mat_group, angle = atan(ANGLE_ADJ[4] * tan(angle * pi / 180)) * 180 / pi),
     size = LABEL_SZ, hjust = 0.5, vjust = 0.5, fontface = "bold", show.legend = FALSE
   ) +
   annotate("segment", x = 2000.5, y = 63.5, xend = 2005, yend = 65, colour = PALETTE_MATERIAL_GROUPS[["Metal ores"]], alpha = 0.5, linewidth = 0.18) +
@@ -1338,7 +1350,7 @@ p7 <- ggplot() +
     linewidth = PROJ_LW,
     linetype = "dashed"
   ) +
-  # Near-median PROJ_END composition by material (SECTION F3)
+  # Mean PROJ_END composition by material (SECTION F3)
   geom_rect(
     data = bar_g,
     aes(xmin = x0, xmax = x0 + SIDE_BAR_W, ymin = ymin, ymax = ymax, fill = mat_group),
@@ -1346,8 +1358,11 @@ p7 <- ggplot() +
   ) +
   geom_text(
     data = bar_g |> filter(share >= 0.05),
-    aes(x = x0 + SIDE_BAR_W + 0.3, y = (ymin + ymax) / 2, label = scales::percent(share, accuracy = 1), colour = mat_group),
-    angle = 90, hjust = 0.5, vjust = 1, size = LABEL_SZ # rotated, reading upward, right of the bar
+    aes(
+      x = x0 + SIDE_BAR_W + 0.3, y = (ymin + ymax) / 2, label = scales::percent(share, accuracy = 1), colour = mat_group,
+      hjust = ifelse(ymax == max(ymax), 0, 0.5) # top segment: label starts at its middle (clear of the label below)
+    ),
+    angle = 90, vjust = 1, size = LABEL_SZ # rotated, reading upward, right of the bar
   ) +
   # HIST_END shares on the historical stack (no bar)
   geom_text(
@@ -1385,7 +1400,7 @@ p8 <- ggplot() +
       "Civil infrastructure", 2004.8, 0.115, 0,
       "Buildings", 2014.3, 0.752, 23
     ),
-    aes(x = x, y = y, label = end_use_label, colour = end_use_label, angle = angle),
+    aes(x = x, y = y, label = end_use_label, colour = end_use_label, angle = atan(ANGLE_ADJ[4] * tan(angle * pi / 180)) * 180 / pi),
     size = LABEL_SZ, hjust = 0.5, vjust = 0.5, fontface = "bold", show.legend = FALSE
   ) +
   geom_ribbon(data = stock_env, aes(x = year, ymin = p25, ymax = p75), fill = "grey60", alpha = RIBBON_ALPHA_IQR) +
@@ -1396,7 +1411,7 @@ p8 <- ggplot() +
     linewidth = PROJ_LW,
     linetype = "dashed"
   ) +
-  # Near-median PROJ_END composition by end use (SECTION F3)
+  # Mean PROJ_END composition by end use (SECTION F3)
   geom_rect(
     data = bar_h,
     aes(xmin = x0, xmax = x0 + SIDE_BAR_W, ymin = ymin, ymax = ymax, fill = end_use_label),
@@ -1429,15 +1444,18 @@ p8 <- ggplot() +
 
 cat("H: Assembling figure\n")
 
-fig <- wrap_plots(p1, p2, p3_gdp, p5, p4, p6, p7, p8, ncol = 2) &
+# No x axis title (some panels carried an empty one that took a line) and small
+# top/bottom margins: the height goes to the panels
+fig <- wrap_plots(p1, p2, p3_gdp, p5, p4, p6, p7, p8, ncol = 2, heights = ROW_H_CM) &
   theme(
     plot.background = element_rect(fill = "transparent", color = NA),
     panel.background = element_rect(fill = "transparent", color = NA),
-    plot.margin = margin(5.5, 16, 5.5, 5.5) # right: room for the g/h composition-bar labels
+    axis.title.x = element_blank(),
+    plot.margin = margin(3, 16, 3, 5.5) # right: room for the g/h composition-bar labels
   )
 
-ggsave("Figures/Fig2 - Assumptions.png", fig, units = "cm", dpi = 600, width = 8.7 * 2, height = 8.7 * 3)
-ggsave("Figures/SVG/Fig2 - Assumptions.svg", fig, units = "cm", width = 8.7 * 2, height = 8.7 * 3)
+ggsave("Figures/Fig2 - Assumptions.png", fig, units = "cm", dpi = 600, width = FIG_W_CM, height = FIG_H_CM)
+ggsave("Figures/SVG/Fig2 - Assumptions.svg", fig, units = "cm", width = FIG_W_CM, height = FIG_H_CM)
 group_svg_layers("Figures/SVG/Fig2 - Assumptions.svg")
 
 cat("  Saved: Figures/Fig2 - Assumptions.png\n")
@@ -1448,7 +1466,7 @@ ggsave("Figures/Exploratory/Fig2c_Biomass_perCapita.png", p3, units = "cm", dpi 
 
 
 ## Save figure data, one file per panel ----------------------------------------
-## series = historical | projection (MC envelope) | range_2060 | near_median_2060 (mean shares of runs within 2% of the median total)
+## series = historical | projection (MC envelope) | range_2060 | near_median_2060 (series name kept; now the mean of the per-run shares over all runs)
 
 dir.create("Figures/RawData/", showWarnings = FALSE, recursive = TRUE)
 
