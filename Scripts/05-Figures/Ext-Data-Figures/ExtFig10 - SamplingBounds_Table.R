@@ -1,16 +1,30 @@
 ## ExtFig10 - SamplingBounds_Table.R (table version of Extended Data Figure 10)
 ## One row per sampled parameter x region (x SSP for fossil fuel flow intensity): 2024 value, min, central, max.
-## Biomass rows: bounds of the 2060/2025 ratio of use per person, pooled over SSPs.
+## Biomass rows: use per person (kg/person), bounds pooled over SSPs.
 ## Run after ExtFig10 - SamplingBounds.R.
 ##
 ## Inputs:  Figures/Ext-Data-Figures/RawData/ExtFig10_SamplingBounds.csv
+##          Parameters/Simulation/flow_ratio_bounds.csv (median of the scenarios: central of the fossil fuel and biomass rows)
 ##          Scripts/00-CommonParameters.R (2024 ore grades)
+##          Scripts/04-Simulation/00-Parameters.R (STOCK_PC_CAP_CONSTRUCTION, from Inputs/MC_Assumptions.xlsx)
 ## Outputs: Figures/Ext-Data-Figures/RawData/Table_SamplingBounds.csv
 
 source("Scripts/00-Libraries.R", encoding = "UTF-8")
+source("Scripts/04-Simulation/00-Parameters.R", encoding = "UTF-8")
 
 s10 <- read_csv("Figures/Ext-Data-Figures/RawData/ExtFig10_SamplingBounds.csv", show_col_types = FALSE)
 region_order <- c("North America", "Europe & Russia", "Oceania", "East Asia", "Latin America", "Middle East & North Africa", "South Asia", "Sub-Saharan Africa")
+
+# Median of the scenarios (ratio_central, 01-Sampling.R), with the parameter names of this table
+flow_median <- read_csv("Parameters/Simulation/flow_ratio_bounds.csv", show_col_types = FALSE) |>
+  transmute(
+    variable = unname(c(
+      "coal" = "Coal", "oil" = "Petroleum", "gas" = "Natural gas",
+      "crops" = "Crops (and crop residues)", "grazed_biomass" = "Grazed biomass and fodder crops", "wood" = "Wood"
+    )[mat_key]),
+    region, ssp, ratio_central
+  ) |>
+  filter(!is.na(variable))
 
 # SSP drivers -------------------
 tab_ssp <- s10 |>
@@ -24,25 +38,28 @@ tab_ssp <- s10 |>
     Detail = "2060; set by one SSP draw"
   )
 
-# Fossil fuel flow intensity per GDP, by SSP (central = midpoint, uniform draw) -------------------
+# Fossil fuel flow intensity per GDP, by SSP (central = median of the scenarios) -------------------
 tab_flow <- s10 |>
   filter(panel == "Flow intensity (kg/$)") |>
+  left_join(flow_median, by = c("variable", "region", "ssp")) |>
   transmute(
     Group = "Flow intensity",
     Parameter = variable, Region = region, SSP = ssp,
-    Value_2024 = now, Min = lo, Central = (lo + hi) / 2, Max = hi,
+    Value_2024 = now, Min = lo, Central = now * ratio_central, Max = hi,
     Unit = "kg/$", Detail = "2060; one draw, all regions"
   )
 
-# Biomass: bounds of the 2060/2025 change in use per person, pooled over SSPs (ratio = endpoint / 2024 value) -------------------
+# Biomass: use per person in kg/person, bounds pooled over SSPs (central = 2024 value x median of the scenarios) -------------------
 tab_bio <- s10 |>
   filter(panel == "Flow intensity (kg/person)") |>
+  left_join(flow_median |> select(-ssp), by = c("variable", "region")) |>
   transmute(
     Group = "Biomass use per person",
     Parameter = variable, Region = region, SSP = "Pooled",
-    Value_2024 = NA_real_, Min = lo / now, Central = (lo + hi) / (2 * now), Max = hi / now,
-    Unit = "ratio 2060/2025", Detail = "Change in kg per person; one draw, all regions"
+    Value_2024 = now, Min = lo, Central = now * ratio_central, Max = hi,
+    Unit = "kg/person", Detail = "2060; one draw, all regions"
   )
+stopifnot(!anyNA(tab_flow$Central), !anyNA(tab_bio$Central), nrow(tab_flow) == 96, nrow(tab_bio) == 24)
 
 # Stock intensity -------------------
 tab_stock <- s10 |>
@@ -74,6 +91,13 @@ tab_conv <- s10 |>
     Unit = "year", Detail = "Year endpoint is reached"
   )
 
+# Ceiling on construction stock per person (STOCK_PC_CAP_CONSTRUCTION), row after the recycling convergence year
+tab_cap <- tibble(
+  Group = "Recovery rates", Parameter = "Ceiling on construction stock per person", Region = "All", SSP = "All",
+  Value_2024 = NA_real_, Min = STOCK_PC_CAP_CONSTRUCTION_MIN, Central = STOCK_PC_CAP_CONSTRUCTION_CENTRAL, Max = STOCK_PC_CAP_CONSTRUCTION_MAX,
+  Unit = "t/person", Detail = "Non-metallic minerals in buildings and civil infrastructure; never below the region's 2024 value"
+)
+
 # Ore grade -------------------
 grade_2024 <- c("Fe" = GRADE_ORE_FE_2024, "Cu" = GRADE_ORE_CU_2024, "Al" = GRADE_ORE_AL_2024, "Other non-Fe" = GRADE_ORE_OTHERNONFE_2024)
 tab_grade <- s10 |>
@@ -104,7 +128,7 @@ tab_life <- s10 |>
   )
 
 # Combine, order and round -------------------
-tab <- bind_rows(tab_ssp, tab_flow, tab_bio, tab_stock, tab_rec, tab_conv, tab_grade, tab_room, tab_life) |>
+tab <- bind_rows(tab_ssp, tab_flow, tab_bio, tab_stock, tab_rec, tab_conv, tab_cap, tab_grade, tab_room, tab_life) |>
   mutate(
     group_order = match(Group, c("SSP drivers", "Flow intensity", "Biomass use per person", "Stock intensity", "Recovery rates", "Ore grade", "Secondary room", "Mean lifetime", "Weibull shape k")),
     region_order = match(Region, c(region_order, "Global", "All")),

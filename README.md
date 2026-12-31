@@ -1,4 +1,4 @@
-# Global material consumption persists despite optimal efficiency and circularity
+# Drivers of future global material consumption
 
 If you identify any error in the source code or have any further suggestions please contact Pablo Busch at pmbuschh@gmail.com.
 
