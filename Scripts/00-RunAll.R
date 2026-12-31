@@ -50,6 +50,7 @@ scripts <- c(
   "Scripts/04-Simulation/03-RunSimulations.R",
   "Scripts/04-Simulation/04-Diagnostics.R",
   "Scripts/04-Simulation/05-Decoupling.R",
+  "Scripts/04-Simulation/06-FossilPowerElasticity.R",
   "Scripts/04-Simulation/03c-RunRecoverySimulations.R", # extra runs for ExtFig09 (-> Results/MC_Recovery)
 
   # Stage 5: main figures and table (-> Figures/)

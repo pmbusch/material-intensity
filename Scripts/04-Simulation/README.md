@@ -10,7 +10,7 @@ Monte Carlo simulation with Latin hypercube sampling: `N_RUNS` = 10,000 runs, ea
   - Waste is recycled (metals) or downcycled (minerals) into secondary supply, and primary = inflow − secondary.
 - **Power sector**: generation capacity (13 technologies) and batteries as explicit stocks. They follow the run's fossil-fuel draws and add no new sampled parameters.
 
-Run order: `01-Sampling.R` → `02-PowerSector.R` → `03-RunSimulations.R` → `04-Diagnostics.R` → `05-Decoupling.R`. `00-Parameters.R` is sourced by all of them.
+Run order: `01-Sampling.R` → `02-PowerSector.R` → `03-RunSimulations.R` → `04-Diagnostics.R` → `05-Decoupling.R` → `06-FossilPowerElasticity.R`. `00-Parameters.R` is sourced by all of them.
 
 ## `00-Parameters.R`: configuration
 
@@ -228,3 +228,17 @@ Variants:
 
 - **Inputs**: `Results/MC/mc_results.parquet`; `Parameters/Simulation/mc_input_matrix.csv`; `Parameters/Worldbank-GDP/gdp_region.csv`; `Parameters/UN-Population/population_region_historical.csv`; `Parameters/IIASA-Trajectories/ssp_drivers.csv`.
 - **Outputs**: `Results/MC/mc_decoupling.parquet` (one row per run × material group × variant).
+
+## `06-FossilPowerElasticity.R`: material demand per unit of fossil fuel reduced
+
+**Goal**: estimate, across the runs, the kg of power-sector and EV battery primary material gained per kg (and per GJ) of fossil fuel reduced, at world level, cumulative 2025-2060.
+
+1. Cumulative fossil fuel use per run, in mass (Mt) and in energy (EJ; coal, natural gas and petroleum only, other fossil fuels have no energy density).
+2. Cumulative primary consumption per run of the 4 power end uses (metals in ore equivalent), split into metal ores and non-metallic minerals.
+3. EV batteries are reported inside the Vehicles end use, so they are rebuilt: EV battery inflow × the primary consumption per unit of inflow of the Vehicles row of the same run × region × material × year.
+4. One regression per scope (power sector, EV batteries, both) and material (metal ores, non-metallic minerals, total): cumulative primary material on cumulative fossil fuels, controlling for the run's SSP position. Each SSP pair (`ssp_lo`-`ssp_hi`) has its own intercept and its own slope on `ssp_share_lo`, so runs are compared at the same population and GDP. The reported value is minus the slope on fossil fuels, with its 95% confidence interval.
+
+Power capacity follows the ScenarioMIP scenarios bracketing each run's fossil index, so the coefficient describes the scenario set, not a model mechanism.
+
+- **Inputs**: `Results/MC/mc_results.parquet`, `mc_power_materials.csv`, `mc_power_capacity.csv`, `mc_ssp_assignment.csv`; `Parameters/Simulation/power_material_intensity.csv`.
+- **Outputs**: `Results/MC/fossil_power_elasticity.csv` (one row per scope × material × fossil unit).
